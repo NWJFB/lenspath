@@ -1,49 +1,102 @@
 # Lenspath · 3D 运镜分镜台
 
-**[打开 Lenspath](https://nwjfb.github.io/lenspath/) · [下载离线版](https://nwjfb.github.io/lenspath/Lenspath-offline.zip) · [12 秒分镜包](https://nwjfb.github.io/lenspath/Lenspath-12s.zip) · [参与开发](TASKS.md) · [English](#english)**
+**[在线试拍](https://nwjfb.github.io/lenspath/) · [下载离线版](https://nwjfb.github.io/lenspath/Lenspath-offline.zip) · [12 秒分镜包](https://nwjfb.github.io/lenspath/Lenspath-12s.zip) · [开发任务](TASKS.md) · [English](#english)**
 
-想看从峡谷远景切到宇航员的头盔特写会不会太跳？写三句镜头描述，先看一遍运镜，再调整机位。确认后，把每镜首帧和提示词一起带到视频生成工具中。
+林岚走到天台边上，周野从另一侧靠近。等他们开口，摄影机应该越过谁的肩膀？把两句对白粘进 Lenspath，在三维场景里排一遍，再把带切点的相机交给 Blender，或把无声预演和字幕交给剪辑。
 
 ![Lenspath 的三维取景器、分镜序列和镜头参数](https://nwjfb.github.io/lenspath/preview.png)
 
-## 试拍一条 12 秒的分镜
+Lenspath 在浏览器里工作。离线版解压后直接打开 `index.html`，无需登录、API 密钥或在线模型。编辑器为中文，运镜描述支持中文和英文。三维预览需要 WebGL 2，视频编码还需要浏览器提供相应的 WebCodecs 编码器。
 
-打开页面后按空格，先看内置的 5 镜、24 秒示例《荒星来信》。把下面这段话粘到「AI 分镜」中，点「生成分镜」替换当前序列。可以撤销。
+## 把动作视频变成能转动机位的白模
+
+拍一段全身入镜的单人动作，试试同一个转身从正面和侧面看有什么差别。尽量固定摄影机，让手脚始终留在画面内，避开切镜与遮挡。
+
+1. 点「视频转白模」，选择或拖入本机视频。优先尝试浏览器能解码的 H.264 MP4 或 VP9 WebM。播放到动作开始处，点「用当前帧」，再选取 1–15 秒的整数时长。
+2. 点「提取动作」。浏览器每秒采样 12 次，5 秒得到 60 个采样时刻。左侧显示参考视频和检测点，右侧显示三维白模。点「对照播放」，拖动进度条对齐手脚落点，切到「侧面」或拖动白模查看纵深。
+3. 需要原地表演时取消「保留位移」。这会锁住水平和前后平移，仍保留蹲起和估算的跳跃。切换「镜像」或三档平滑强度可用已检测的数据重新计算。
+4. 点「动画 GLB」保存可播放的白模，或点「关节 JSON」保存 33 个关节点的轨迹。点「新建白模分镜」则把当前观察角度带入动作棚，生成一个同长度的固定机位镜头。可撤销回原工程。
+5. 在分镜台按空格检查动作，重新布置机位、切换场景或导出 24 fps 预演。跨设备编辑请保存完整 ZIP。原始参考视频和声音不会进入分镜包，关节 JSON 需单独下载。
+
+姿态模型、运行库和 WebAssembly 已随页面打包，视频在本机处理。单目估算容易把摄影机运动当成人物移动，快速转身和长时间遮挡可能造成抖动、脚滑或关节错位。白模用于排练动作与构图，无法还原原人物外貌、服装、精确步距或表情。详见[采样、坐标和模型来源](docs/ai.md#视频转白模)。
+
+## 先看一场 24 秒的戏
+
+点击左上角项目名，选择「示例 · 雨夜接头」，按空格播放。五镜共 576 帧，时间线按 24 fps 计。拖动进度条可以逐段检查。
+
+| 时间 | 场面 | 试着修改 |
+| --- | --- | --- |
+| 0–5 秒 | 两人从天台两侧走近 | 在「走位」中切换起点和终点，拖动圆点调整停下时的间距 |
+| 5–9 秒 | 林岚问车还会不会来 | 看画面边缘的肩膀有没有挡住说话人的头盔 |
+| 9–13 秒 | 周野回答 | 切回上一镜，比较两人的视线方向 |
+| 13–18 秒 | 摄影机绕过两人并升高 | 在镜头中段改变焦距，比较加帧前后的背景透视 |
+| 18–24 秒 | 两人走向远处 | 切成 9:16，检查转身时谁先离开画面 |
+
+在「AI 分镜」点「写对白」，粘贴下面三行，点「生成正反打」。这会用两名说话人和新镜头替换当前调度，可撤销。
+
+```text
+林岚：车还会来吗？
+周野：最后一班，去城外。
+林岚：那就走吧。
+```
+
+这三句会排成 2 秒、3 秒、2 秒的三个镜头。逐镜修改时长，让切点对上实际表演。对白按镜头时长导出成字幕，预演视频不含配音或烧录字幕。
+
+## 从预设到自定义机位
+
+- **镜头**　拖动画面改变方位，滚轮改变距离。可选固定、推进、拉远、环绕、横移、升起。点「滑动变焦」试拍一次 32 → 80 mm、3.2 → 8 m 的同步后拉，观察目标平面大小与背景的变化。
+- **关键帧**　按 K 建立首尾帧。拖到中间，再按 K 或调整镜头参数即可插帧。每镜最多 8 个关键帧，可分别改变焦距、距离、方位、仰俯和目标高度。选择基础运镜预设会清除这组关键帧。
+- **走位**　每个工程最多 4 个角色。为每镜设置起点、终点和朝向，用「沿用上一镜落点」接续走位，用「跟随」让摄影机随角色移动。人物重叠、穿模和越轴需要手动检查。
+- **场景**　可在「霓虹天台」「荒漠星门」「动作棚」间切换，逐镜指定日间、黄昏或月夜。天台积水会反射角色和灯牌，动作棚用一米网格辅助判断空间关系。画幅可选 16:9、2.39:1、9:16、1:1。
+- **导入 GLB**　选择自带二进制数据的 GLB 2.0，单个文件最多 32 MiB。使用三角网格和内嵌 PNG 或 JPEG 贴图，导出时关闭 Draco、Meshopt 等压缩。若有动画，播放第一段。尺寸和复杂度限制见[模型载入代码](src/actors.js)。
+
+想用文字试拍运镜，可打开「示例 · 荒星来信」，在「AI 分镜」的运镜模式输入下面这段，再点「生成分镜」。
 
 > 黄昏，24mm 远景缓慢推进 5 秒；接着从侧面环绕宇航员 4 秒；最后用 85mm 正面特写定格 3 秒。
 
-| 时间 | 操作 | 看哪里 |
-| --- | --- | --- |
-| 0–5 秒 | 24 mm 远景推进 | 人物和星门的相对大小怎样变化 |
-| 5–9 秒 | 从侧面环绕 65° | 剪切时视线方向是否连贯 |
-| 9–12 秒 | 85 mm 正面定格 | 面罩有没有出框，红围巾的运动是否干扰视线 |
+本地分类器判断景别和摄影机运动，数字、光线与对白调度由规则处理。一次最多生成 8 镜运镜或 12 镜对白。文字不会生成新的三维模型、角色表演或合成影像。参见[输入说明、算法与失败案例](docs/ai.md)。
 
-1. 拖动画面旋转机位，滚轮改变距离，也可以输入数值。点缩略图切镜，用左右移位按钮或拖放调整顺序。
-2. 试着把第一镜焦距从 24 mm 改成 50 mm。先看原地改焦距的效果，再把距离改为约 12.3 m，让人物恢复接近原来的大小。比较星门在背景中的大小。
-3. 点「导出分镜 → 完整分镜包」。解压后打开 `storyboard.md`，每镜有首帧、时码和独立提示词。将对应的 `01.png` 等文件在视频工具中绑定为 `@图1`。
-4. 在项目菜单中打开 `project.json` 即可继续编辑。浏览器只保留最近一份本地草稿，换设备前请导出。
+## 切镜前检查连续性
 
-快捷键包括空格播放/暂停，← 和 → 切镜，G 显示三分线，F 放大取景器，Ctrl/Cmd+Z 撤销，Ctrl/Cmd+S 保存工程。
+点底部「连续性」（手机端显示取景框图标），再点提示跳到对应帧。切到竖屏后重新检查一次，画幅变化也会改变构图。
 
-## 能做什么
+- 按 24 fps 逐帧检查头部和胸部位置。跟随模式检查目标角色。未跟随时，只有所有可见角色的头胸都出画才提示。
+- 对比上镜最后一帧与下镜第一帧，提示超过 0.75 m 的走位跳变，并检查双人连线两侧的机位变化。越轴可能是有意安排，点击切点回看后再决定是否修改。
+- 在面板里点当前镜的「全员入画」，尝试拉远摄影机或缩短焦距，让可见角色从头到脚留出余量。检查依据是站位和身高，无法判断前景遮挡、伸出的手臂和复杂模型的真实轮廓。
 
-- **镜头规划**。两个小型 TF–IDF 最近邻分类器识别中英文景别和运镜，规则提取数字、方位与光线。输入一次最多生成 8 镜，一个工程最多容纳 12 镜。详见[模型与失败案例](docs/ai.md)。
-- **实时预演**。Three.js 实时渲染原创峡谷、星门与宇航员。支持固定、推进、拉远、环绕、横移、升起，3 种光线和 4 种画幅。按 24 fps 显示时间码，实时帧率取决于设备。
-- **本地交付**。无需 API 密钥，描述和工程都留在浏览器。离线版是一个 HTML 文件，需要启用 WebGL 2。独立导出 PNG 会保存当前播放位置，ZIP 则保存每镜首帧，长边均为 1920 像素。
+## 导出与继续编辑
 
-当前只有一个固定场景和一个人物。输入不会创建新角色、地形或表演。每镜执行一种预设运动，视频提示词由参数模板生成。极低机位可能被岩石遮挡，头盔反射为近似效果。此版本不导出视频。
+**换设备或使用自带模型时，优先保存完整 ZIP。** 浏览器草稿和 JSON 只记录模型标识。点击项目名 →「打开工程 · ZIP / JSON」可直接读回 Lenspath 导出的原始 ZIP。请保留原包，重新压缩的 ZIP 可能无法识别。旧版 JSON 可直接打开。同一浏览器存有可用的旧版草稿时，项目菜单还会显示恢复入口。
+
+| 需要什么 | 导出内容 |
+| --- | --- |
+| 交给剪辑 | 24 fps 无声预演视频，长边 1280 或 1920 px。优先尝试 MP4/H.264，设备不支持时尝试 WebM/VP9。视频单独导出，未放入 ZIP |
+| 校对白 | 有台词时可导出 SRT。每句覆盖本镜时段，无台词的镜头保留时间间隔 |
+| 交给三维师 | Blender 摄影机脚本。将自己导出的 `camera.py` 在 Blender 的 Scripting 工作区打开并运行，创建独立场景，含逐帧相机位置、旋转、焦距和剪切标记。布景、角色与灯光需另行准备 |
+| 要一张定帧 | PNG 保存当前时刻，长边 1920 px。三分线、安全框等编辑辅助线不进入画面 |
+| 留档或交接 | 完整分镜包内含 `project.json`、`storyboard.md`、`camera.py`、每镜首尾 PNG，以及用到的 GLB 和已有的 `dialogue.srt` |
+
+在解压后的 `storyboard.md` 中查看每镜时码与提示词。首帧 `01.png` 对应 `@图1`，末帧 `01-end.png` 对应 `@图2`，取该镜结束前 1/24 秒的画面。需要在目标视频工具内自行绑定参考图。只导出 Markdown 时不含图片。
+
+**常用键**　空格播放或暂停，← / → 切镜，K 开启或插入关键帧，G 切换三分线，S 切换安全框，F 放大预览，Ctrl/Cmd+Z 撤销，Ctrl/Cmd+S 保存 JSON。实时播放速度取决于设备，导出视频按时间线逐帧采样。
 
 ## English
 
-Lenspath is an offline 3D camera planner for filmmakers. Write a short Chinese or English shot list, preview the cuts in a procedural scene and export a ZIP containing PNG start frames, a Markdown shot list with Chinese video prompts, and a JSON project. The editor UI is in Chinese. Try the [live demo](https://nwjfb.github.io/lenspath/), press Space to play, then paste this into **AI 分镜** and select **生成分镜**.
+Lenspath is an offline, browser-based 3D shot planner. Open the [live editor](https://nwjfb.github.io/lenspath/) or unzip the [offline build](https://nwjfb.github.io/lenspath/Lenspath-offline.zip). The interface is in Chinese. Press Space to play the rooftop scene. Drag to orbit, scroll to dolly, press K for camera keys, G for thirds and S for safe areas.
 
-> At dusk, 24mm wide shot, slowly push in for 5s. Then circle around the astronaut from the side for 4s. Finally, 85mm front close-up, hold still for 3s.
+Try the desert scene under the project menu, **示例 · 荒星来信**. Paste this into **AI 分镜** and select **生成分镜**.
 
-Drag to orbit, scroll to dolly, press G for thirds or F to enlarge. Use **导出分镜 → 完整分镜包** for a ZIP. The compact classifiers recognize framing and camera intent. One fixed set and one subject are included. It does not synthesize video.
+> At dusk, 24mm wide shot, slowly push in for five seconds. Then circle around the astronaut from the side for four seconds. Finally, 85mm front close-up, hold still for three seconds.
+
+Two small classifiers infer framing and camera movement. **写对白** uses rules to stage a two-person conversation, one line per shot. Block up to four characters, import self-contained GLB files and set up to eight camera keys per shot. The editor renders the staged scene directly, without calling an AI video service.
+
+Use **导出分镜 → 完整分镜包** for a portable ZIP with the project, referenced GLBs, first and last frames, Chinese prompts, Blender camera script and optional SRT. Reopen the original ZIP from the project menu. Drafts and standalone JSON only reference the models. Silent 24 fps MP4 or WebM previews are separate downloads and require matching WebCodecs support.
+
+**视频转白模** turns a local, single-person video into an animated 3D mannequin. Select 1–15 seconds and click **提取动作**. Compare the 12 Hz pose track with the source, rotate the view and export an animated GLB or joint JSON. **新建白模分镜** opens the take in a neutral studio with a static camera. The bundled MediaPipe model runs locally. Single-camera depth and foot contact are estimates. The source video and audio stay out of the project ZIP.
 
 ## Build and test
 
-Use Node.js 22.12+ and npm. The smoke test uses Google Chrome via Playwright.
+Use Node.js 22.12+ and npm. The smoke test launches Google Chrome through Playwright.
 
 ```sh
 git clone https://github.com/NWJFB/lenspath.git
@@ -54,17 +107,25 @@ npm run build
 npm run smoke
 ```
 
-Open `dist/index.html` directly. It bundles the renderer, classifier, UI, icons and licenses. The smoke test runs the build offline in a fresh browser context. It checks playback, undo/redo, ZIP contents, project round trips and portrait PNG output.
+The first build downloads the [Pose Landmarker Lite float16 v1 weights](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) and [MediaPipe license](https://github.com/google-ai-edge/mediapipe/blob/v0.10.21/LICENSE). [build.js](build.js) checks their pinned SHA-256 digests. The WebAssembly loader and binary come from [@mediapipe/tasks-vision 0.10.21](https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.21).
+
+For a disconnected build, install the locked dependencies first and provide verified copies of `pose_landmarker_lite.task` and `mediapipe-0.10.21-LICENSE` in `LENSPATH_POSE_CACHE` or the default `node_modules/.cache/lenspath`. Use a cache outside `node_modules` to survive a fresh `npm ci`.
+
+Open `dist/index.html` directly. The runtime needs no model downloads. Motion capture uses WebAssembly and gzip decompression through `DecompressionStream`.
 
 | Source | Responsibility |
 | --- | --- |
-| [director.js](src/director.js) | Training examples, classification, shot prompts |
-| [model.js](src/model.js) | Project validation, film gate, trajectories and timeline |
-| [stage.js](src/stage.js) · [landscape.js](src/landscape.js) · [explorer.js](src/explorer.js) | WebGL renderer, environment and character |
-| [main.js](src/main.js) · [export.js](src/export.js) | Editing, undo history, local drafts and exports |
+| [director.js](src/director.js) | Training examples, classification, dialogue coverage and prompts |
+| [model.js](src/model.js) | Project validation, camera interpolation, blocking and timeline |
+| [check.js](src/check.js) | Frame-by-frame composition checks, cut continuity and group framing |
+| [stage.js](src/stage.js) · [city.js](src/city.js) · [landscape.js](src/landscape.js) · [studio.js](src/studio.js) | Renderer, procedural locations and lighting |
+| [actors.js](src/actors.js) · [explorer.js](src/explorer.js) | Character animation and GLB import |
+| [capture.js](src/capture.js) · [detect.js](src/detect.js) · [track.js](src/track.js) · [mannequin.js](src/mannequin.js) | Video comparison, pose detection, motion recovery and animated GLB generation |
+| [main.js](src/main.js) · [panel.js](src/panel.js) | Editing, stage controls, undo and drafts |
+| [export.js](src/export.js) · [video.js](src/video.js) | Portable packages, subtitles, video encoding and Blender cameras |
 
-See [contribution notes](CONTRIBUTING.md), [task list](TASKS.md), [permissions](AGENTS.md), [security](SECURITY.md) and [changelog](CHANGELOG.md).
+See [contributing](CONTRIBUTING.md), [development tasks](TASKS.md), [permissions](AGENTS.md), [security](SECURITY.md) and [changelog](CHANGELOG.md).
 
 ## License
 
-[MIT](LICENSE). The standalone build includes notices for [Three.js](https://github.com/mrdoob/three.js), [Tabler Icons](https://github.com/tabler/tabler-icons) and [fflate](https://github.com/101arrowz/fflate).
+Lenspath code is [MIT licensed](LICENSE). The single-file build includes third-party notices for [Three.js](https://github.com/mrdoob/three.js), [Tabler Icons](https://github.com/tabler/tabler-icons), [fflate](https://github.com/101arrowz/fflate), [mp4-muxer](https://github.com/Vanilagy/mp4-muxer), [webm-muxer](https://github.com/Vanilagy/webm-muxer) and [MediaPipe](https://github.com/google-ai-edge/mediapipe/tree/v0.10.21).
