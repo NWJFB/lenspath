@@ -1,19 +1,35 @@
 import * as THREE from 'three'
 import { createLandscape } from './landscape.js'
-import { createExplorer } from './explorer.js'
-import { pose, aspects } from './model.js'
+import { createCity } from './city.js'
+import { makeActors } from './actors.js'
+import { pose } from './model.js'
 
 export function makeStage(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
-  const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.04, 500)
-  const world = createLandscape(scene, THREE)
-  const hero = createExplorer(THREE)
-  scene.add(hero)
-  let light
+  const roster = makeActors()
+  const sets = new Map()
+  let scene, world, light
+  function setProject(project = {}) {
+    const key = project.set === 'city' ? 'city' : 'desert'
+    if (!sets.has(key)) {
+      const next = new THREE.Scene()
+      const create = key === 'city' ? createCity : createLandscape
+      sets.set(key, { scene: next, world: create(next, THREE) })
+    }
+    const chosen = sets.get(key)
+    if (scene !== chosen.scene) {
+      scene = chosen.scene
+      world = chosen.world
+      light = null
+      scene.add(roster.layer)
+    }
+    roster.setCast(project.actors)
+  }
   function render(s, phase, aspect, time, extent) {
+    if (!scene) setProject()
     const p = pose(s, phase, aspect)
     const w = Math.round(extent * Math.min(1, p.ratio))
     const h = Math.round(extent / Math.max(1, p.ratio))
@@ -27,7 +43,8 @@ export function makeStage(canvas) {
     camera.fov = p.fov
     camera.aspect = p.ratio
     camera.updateProjectionMatrix()
-    hero.userData.update?.(time)
+    const subjects = roster.update(s, phase, time)
+    world.contacts?.(subjects)
     world.update(time)
     renderer.render(scene, camera)
   }
@@ -44,5 +61,6 @@ export function makeStage(canvas) {
     out.getContext('2d').drawImage(canvas, 0, 0)
     return out
   }
-  return { draw, snapshot }
+  const { importGLB, registerGLB, assetBytes, hasAsset } = roster
+  return { draw, snapshot, setProject, importGLB, registerGLB, assetBytes, hasAsset }
 }
