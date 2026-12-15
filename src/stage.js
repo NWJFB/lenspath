@@ -1,3 +1,4 @@
+import { createStudio } from './studio.js'
 import * as THREE from 'three'
 import { createLandscape } from './landscape.js'
 import { createCity } from './city.js'
@@ -13,10 +14,10 @@ export function makeStage(canvas) {
   const sets = new Map()
   let scene, world, light
   function setProject(project = {}) {
-    const key = project.set === 'city' ? 'city' : 'desert'
+    const key = ['city', 'studio'].includes(project.set) ? project.set : 'desert'
     if (!sets.has(key)) {
       const next = new THREE.Scene()
-      const create = key === 'city' ? createCity : createLandscape
+      const create = key === 'studio' ? createStudio : key === 'city' ? createCity : createLandscape
       sets.set(key, { scene: next, world: create(next, THREE) })
     }
     const chosen = sets.get(key)
