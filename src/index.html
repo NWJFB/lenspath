@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#131415">
-<meta name="description" content="Lenspath 3D 运镜分镜台，输入中英文镜头描述，预览相机运动，离线导出首帧、工程和视频提示词。">
+<meta name="description" content="Lenspath 3D 运镜分镜台，输入中英文镜头描述，预览相机运动，视频转动作白模，编排双人对话与角色走位，离线导出预演视频、工程和视频提示词。">
 <title>Lenspath · 3D 运镜分镜台</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23151616' rx='7'/%3E%3Cpath d='M5 24L13 8H19L11 24M15 24L23 8H29L21 24' fill='%23c5f865'/%3E%3C/svg%3E">
 <!--style-->
@@ -13,8 +13,9 @@
 <header>
   <div class="brand"><span class="logo" aria-hidden="true"></span>Lenspath</div>
   <span class="sep"></span>
-  <button id="file" title="项目菜单"><i data-i="folder"></i><strong id="title">荒星来信</strong><i data-i="chevron-down"></i></button>
+  <button id="file" title="项目菜单"><i data-i="folder"></i><strong id="title">雨夜接头</strong><i data-i="chevron-down"></i></button>
   <span class="grow"></span>
+  <button id="openLab" title="参考视频转三维动作白模"><i data-i="video"></i><span>视频转白模</span></button>
   <button id="undo" title="撤销 (Ctrl+Z)" data-i="arrow-back-up" disabled></button>
   <button id="redo" title="重做 (Ctrl+Shift+Z)" data-i="arrow-forward-up" disabled></button>
   <span class="sep tools"></span>
@@ -26,9 +27,12 @@
     <div class="stagebar">
       <span class="live"></span><strong>3D 取景器</strong><span class="sep"></span><span id="shotLabel"></span>
       <span class="grow"></span>
+      <label class="aspect scene"><i data-i="cube"></i><span id="venue"></span><i data-i="chevron-down"></i>
+<select id="set" aria-label="切换场景"><option value="city">霓虹天台</option><option value="desert">荒漠星门</option><option value="studio">动作棚</option></select></label>
       <label class="aspect"><i data-i="aspect-ratio"></i><span id="ratio">16:9</span><i data-i="chevron-down"></i>
         <select id="aspect" aria-label="项目画幅"><option>16:9</option><option>2.39:1</option><option>9:16</option><option>1:1</option></select>
       </label>
+      <button id="safe" title="安全框 (S)" aria-pressed="false" data-i="focus-centered"></button>
       <button id="grid" title="三分线 (G)" aria-pressed="false" data-i="grid-3x3"></button>
       <button id="capture" title="导出当前画面 (PNG)" data-i="camera"></button>
       <button id="expand" title="放大预览 (F)" data-i="maximize"></button>
@@ -37,7 +41,7 @@
       <div id="gate">
         <canvas id="canvas" aria-label="3D 预览，拖动旋转，滚轮调整距离"></canvas>
         <div class="thirds" hidden></div>
-        <div class="marks"></div>
+        <div id="safety" hidden></div><div id="subtitle"></div><div class="marks"></div>
         <div id="readout"></div>
       </div>
       <div id="loading" role="status">正在搭建三维场景…</div>
@@ -55,6 +59,7 @@
   <section class="board" aria-label="分镜序列">
     <div class="boardbar"><i data-i="movie"></i><strong>分镜序列</strong><span id="count"></span>
       <span class="grow"></span>
+      <button id="check" title="连续性检查" aria-label="连续性检查"><i data-i="focus-centered"></i><span class="wide">连续性</span></button>
       <button id="left" data-i="chevron-left" title="镜头前移"></button>
       <button id="right" data-i="chevron-right" title="镜头后移"></button>
       <span class="sep"></span>
@@ -65,24 +70,79 @@
   </section>
   <aside>
     <section class="director">
-      <div class="line"><i class="accent" data-i="sparkles"></i><h2>AI 分镜</h2><span class="grow"></span><button id="example">换个示例<i data-i="refresh"></i></button></div>
+      <div class="line"><i class="accent" data-i="sparkles"></i><h2>AI 分镜</h2><button id="switchMode" title="切换运镜描述和双人对白">写对白</button><span class="grow"></span><button id="example">换个示例<i data-i="refresh"></i></button></div>
       <div class="compose">
-        <textarea id="brief" aria-label="用中文或英文描述运镜" rows="3" maxlength="1200" placeholder="描述一组镜头，用分号或换行分隔…">黄昏，远景缓慢推进 5 秒；从侧面环绕宇航员 4 秒；最后用 85mm 正面特写定格 3 秒。</textarea>
-        <div class="line"><small>本地推理</small><span class="grow"></span><button id="generate" class="primary"><i data-i="wand"></i>生成分镜</button></div>
+        <textarea id="brief" aria-label="用中文或英文描述运镜" rows="3" maxlength="1200" placeholder="描述一组镜头，用分号或换行分隔…">夜景，远景缓慢推进 5 秒；从侧面环绕主角 4 秒；最后用 85mm 正面特写定格 3 秒。</textarea>
+        <div class="line"><small id="modeHint">本地推理</small><span class="grow"></span><button id="generate" class="primary"><i data-i="wand"></i>生成分镜</button></div>
       </div>
+      <div id="feedback" hidden></div>
     </section>
-    <section class="settings">
+    <div class="tabs"><button id="shotTab" aria-pressed="true"><i data-i="camera"></i>镜头</button><button id="blockTab" aria-pressed="false"><i data-i="route"></i>走位</button><button id="loadModel"><i data-i="cube"></i>导入 GLB</button></div>
+    <div id="assetsNotice" hidden></div>
+    <section class="settings" id="cameraPanel">
       <div class="line"><i data-i="adjustments-horizontal"></i><h2>镜头参数</h2><span class="grow"></span><button id="prompt" title="查看当前分镜的视频提示词"><i data-i="file-text"></i>提示词</button></div>
       <div class="line name"><span id="index">01</span><input id="name" aria-label="镜头名称" maxlength="30"><i data-i="pencil"></i></div>
       <div class="label">运镜方式</div><div id="motions"></div>
-      <div id="ranges"></div>
+      <div class="line toolsRow">
+<button id="keyframe" title="开启关键帧或在当前时刻插入一帧 (K)"><i data-i="keyframe"></i>关键帧</button>
+<span class="grow"></span><button id="dolly">滑动变焦</button></div>
+<div id="keys" hidden></div>
+<div id="ranges"></div>
       <div class="label">环境光线</div><div id="lights"></div>
+    <div class="label sublabel">本镜台词 · SRT</div>
+      <input class="field" id="cue" placeholder="角色名：台词" maxlength="240" aria-label="本镜台词">
+    </section>
+    <section id="actorPanel" hidden>
+      <div class="line"><h2>场面调度</h2><span class="grow"></span><button id="newActor"><i data-i="user-plus"></i>添加角色</button></div>
+      <div class="line cast"><select id="actor" aria-label="选择角色"></select><button id="visible">隐藏</button><button id="dropActor" data-i="trash" title="从整个工程移除角色"></button></div>
+      <div class="tabs"><button id="from">起点</button><button id="to">终点</button><button id="follow">跟随</button></div>
+      <canvas id="map" width="640" height="440" aria-label="俯视走位图，拖动圆点设置人物位置"></canvas>
+      <div class="line mapTools"><small>拖动圆点 · 每格 1 米</small><span class="grow"></span><button id="mapZoom">缩小</button><button id="hold">原地</button></div>
+      <div id="coords"></div><div class="line"><button id="carry">沿用上一镜落点</button><span class="grow"></span><button id="relink">替换模型</button></div>
+      <div class="hint">身高、模型与显隐用于全部镜头。走位只影响本镜。自带模型需要保存完整 ZIP 才能跨设备继续编辑。</div>
     </section>
   </aside>
 </main>
+<dialog id="lab" aria-labelledby="labTitle">
+<div class="line labHeader"><i class="accent" data-i="video"></i><h2 id="labTitle">视频转白模</h2><span class="badge">单人 · 本机处理</span><span class="grow"></span><button id="exitLab" data-i="x" title="关闭动作工作台"></button></div>
+<div class="labViews">
+<div class="take">
+  <div class="takeTitle">01　参考视频<span class="grow"></span><button id="browse">选择视频</button></div>
+  <div id="dropVideo" class="monitor">
+    <button id="chooseVideo"><i data-i="movie"></i><strong>选择或拖入动作视频</strong><span>MP4 · WebM · 浏览器可播放的格式</span></button>
+    <video id="sourceVideo" hidden muted playsinline preload="metadata" controls></video>
+    <canvas id="joints" hidden></canvas>
+  </div>
+</div>
+<div class="take">
+  <div class="takeTitle">02　白模预演<span class="grow"></span><button id="resetPose">正面</button><button id="sidePose">侧面</button></div>
+  <div class="monitor">
+  <canvas id="modelView" aria-label="拖动旋转白模预览" hidden></canvas>
+  <div id="modelHint"><i data-i="cube"></i>采集后可拖动查看不同角度</div></div>
+</div>
+</div>
+<div class="line labScrub"><button id="compare" disabled>对照播放</button><input id="syncTime" type="range" min="0" max="1" step="0.001" value="0" disabled aria-label="同步回看"><output id="syncLabel">0.00 s</output></div>
+<div class="labSetup">
+<label>起点（秒）<input id="clipStart" type="number" min="0" step=".1" value="0"></label><button id="useTime" disabled>用当前帧</button>
+<label>时长（秒）<input id="clipLength" type="number" min="1" max="15" step="1" value="5"></label>
+<label>平滑<select id="smooth"><option value=".18">保留速度</option><option value=".5" selected>标准</option><option value=".83">强稳定</option></select></label>
+<label class="tick"><input type="checkbox" id="travel" checked>保留位移</label>
+<label class="tick"><input type="checkbox" id="mirror">镜像</label>
+<button class="primary" id="processVideo" disabled>提取动作</button>
+</div>
+<progress id="scan" hidden></progress>
+<div id="labInfo" role="status">选择单人、全身可见、无切镜的 1–15 秒片段。背景固定时，走位估算更准。</div>
+<div class="labFooter">
+<span>原视频与声音仅用于本地参考，不写入分镜包。</span><span class="grow"></span>
+<button id="landmarkFile" disabled>关节 JSON</button>
+<button id="whiteFile" disabled>动画 GLB</button>
+<button id="applyClip" class="primary" disabled>新建白模分镜</button>
+</div>
+<input id="referenceFile" hidden type="file" accept="video/*,.mp4,.webm,.mov,.m4v">
+</dialog>
 <dialog id="modal"><div class="line"><h2 id="heading"></h2><span class="grow"></span><button id="close" title="关闭" data-i="x"></button></div><div id="content"></div></dialog>
-<input type="file" id="input" accept=".json" hidden>
-<div id="toast" hidden role="status"></div>
+<input type="file" id="input" accept=".json,.zip" hidden>
+<input type="file" id="glb" accept=".glb" hidden><div id="toast" hidden role="status"></div>
 <noscript>使用 Lenspath 需要 JavaScript 和 WebGL 2。</noscript>
 <!--bundle-->
 </body></html>
