@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.2.0
+
+### Video to mannequin
+
+- Added local single-person pose capture for 1–15 seconds of browser-decodable video. MediaPipe runs at 12 samples per second. Compare the reference with a 3D mannequin, scrub the clip and check the motion from the side.
+- Added missing-frame interpolation, per-joint repair, smoothing, anatomical mirroring and optional travel. Depth and jump height are approximate. The source video and audio are excluded from the project.
+- Added separate animated GLB and 33-landmark JSON downloads. The current viewing angle can become a static camera in a new single-shot project on a one-metre grid.
+- The offline build embeds MediaPipe Tasks Vision 0.10.21, its WebAssembly runtime and Pose Landmarker Lite float16 v1. The build verifies cached or downloaded weights and the license notice against pinned hashes.
+
+### Staging and camera work
+
+- Added *雨夜接头*, a five-shot, 24-second scene on a neon rooftop. Reflections include staged characters. Rain, airborne traffic and built-in animation use the timeline clock.
+- Added a four-character cast, per-shot start and end marks, heading controls, camera following and an option to carry the preceding shot’s end position forward.
+- Added self-contained GLB 2.0 import with embedded PNG/JPEG textures and playback of the first animation clip. File, geometry, texture and animation limits apply.
+- Added two to eight camera keyframes per shot with interpolation of focal length, distance, azimuth, elevation and target height. Added a dolly zoom preset and safe-area guides.
+- Added a continuity panel that links to sampled framing problems, position jumps over 0.75 m at cuts and potential axis crossings. The current shot can be reframed to fit visible actors using their positions and heights. It does not test occlusion or mesh silhouettes.
+
+### Planning and delivery
+
+- Added rule-based shot/reverse-shot planning for two speakers, editable lines and timed SRT export. English duration words through fifteen are recognized before “second” and “seconds”. Out-of-range timings and focal lengths with explicit units can now display adjustment notes.
+- Added silent 24 fps previews at 1280 or 1920 px on the long edge. Video support depends on the browser and available encoders. The editor probes MP4/H.264 first, then WebM/VP9.
+- Added Blender Python export to a separate, camera-only scene with frame-by-frame position, orientation, focal length and timeline markers.
+- Expanded the ZIP to include each shot’s first and last sampled frames, Markdown, project JSON, the camera script, referenced models and optional subtitles. The original ZIP can be reopened directly. Preview videos are exported separately.
+
+### Compatibility
+
+Version 1 JSON projects and available legacy drafts can be opened in the new editor. Version 2 JSON and browser drafts store references to imported meshes. Keep the original Lenspath ZIP to move the project and models together. Manual review is still needed for occlusion, blocking, timing and continuity.
+
 ## 0.1.0
 
 The first public version focuses on one question — how will a camera instruction cut against the next one?
