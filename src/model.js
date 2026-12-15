@@ -90,6 +90,186 @@ export function demo() {
   }
 }
 
+export const cameraFields = Object.keys(controls).filter((k) => k !== 'duration')
+export const movement = (s) => (s.keys ? '关键帧' : motions[s.motion])
+export const wrap = (deg) => ((deg + 540) % 360) - 180
+const numbers = (value, lo, hi) => {
+  if (!Number.isFinite(value) || value < lo || value > hi) throw Error('调度参数超出范围')
+  return value
+}
+const code = (value) => {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(value)) throw Error('标识符无效')
+  return value
+}
+function cast(actors) {
+  if (
+    !Array.isArray(actors) ||
+    actors.length < 1 ||
+    actors.length > 4 ||
+    new Set(actors.map((a) => a.id)).size !== actors.length
+  )
+    throw Error('角色列表无效')
+  return actors.map((a) => {
+    if (typeof a.visible !== 'boolean') throw Error('角色可见性无效')
+    return {
+      id: code(a.id),
+      asset: code(a.asset),
+      name: plainText(a.name, 20),
+      height: numbers(a.height, 0.2, 8),
+      visible: a.visible,
+      x: numbers(a.x, -10, 10),
+      z: numbers(a.z, -10, 10),
+      yaw: numbers(a.yaw, -180, 180),
+    }
+  })
+}
+function extendShot(shot, s, actors) {
+  if (s.line !== undefined) shot.line = plainText(s.line, 240)
+  if (s.blocking !== undefined) {
+    if (
+      !Array.isArray(s.blocking) ||
+      s.blocking.length > actors.length ||
+      new Set(s.blocking.map((b) => b.id)).size !== s.blocking.length
+    )
+      throw Error('重复走位')
+    shot.blocking = s.blocking.map((b) => {
+      if (!actors.some((a) => a.id === b.id)) throw Error('走位目标不存在')
+      return {
+        id: b.id,
+        x: numbers(b.x, -10, 10),
+        z: numbers(b.z, -10, 10),
+        yaw: numbers(b.yaw, -180, 180),
+        toX: numbers(b.toX, -10, 10),
+        toZ: numbers(b.toZ, -10, 10),
+        toYaw: numbers(b.toYaw, -180, 180),
+      }
+    })
+  }
+  if (s.focus !== undefined) {
+    if (!shot.blocking?.some((b) => b.id === s.focus)) throw Error('缺少跟随目标的走位')
+    shot.focus = s.focus
+  }
+  if (s.keys !== undefined) {
+    const ks = s.keys
+    if (!Array.isArray(ks) || ks.length < 2 || ks.length > 8 || ks[0].t !== 0 || ks.at(-1).t !== 1)
+      throw Error('关键帧须包含首尾')
+    shot.keys = ks.map((k, i) => {
+      const result = { t: numbers(k.t, 0, 1) }
+      if (i && k.t <= ks[i - 1].t) throw Error('关键帧顺序错误')
+      for (const field of cameraFields) {
+        const [, , max] = controls[field]
+        result[field] = numbers(k[field], controls[field][1], max)
+      }
+      return result
+    })
+  }
+  return shot
+}
+export function actor(id, name, asset = 'explorer', x = 0, yaw = 0) {
+  return { id, name, asset, x, z: 0, yaw, height: 1.9, visible: true }
+}
+export function upgrade(p) {
+  return p.version === 2 ? p : { ...p, version: 2, set: 'desert', actors: [actor('a', '领航员')] }
+}
+export function mark(s, a) {
+  s.blocking ??= []
+  let b = s.blocking.find((item) => item.id === a.id)
+  if (!b) {
+    const { id, x, z, yaw } = a
+    b = { id, x, z, yaw, toX: x, toZ: z, toYaw: yaw }
+    s.blocking.push(b)
+  }
+  return b
+}
+export function keyFrom(s, t) {
+  const k = { t }
+  for (const field of cameraFields) k[field] = s[field]
+  return k
+}
+export function cameraAt(s, t) {
+  if (!s.keys) return s
+  t = clamp(t, 0, 1)
+  const i = Math.max(
+    1,
+    s.keys.findIndex((k) => k.t >= t),
+  )
+  const a = s.keys[i - 1],
+    b = s.keys[i]
+  if (t === a.t) return a
+  if (t === b.t) return b
+  const u = (t - a.t) / (b.t - a.t)
+  const w = u * u * (3 - 2 * u)
+  const out = { t }
+  for (const field of cameraFields) out[field] = a[field] + (b[field] - a[field]) * w
+  out.azimuth = wrap(a.azimuth + wrap(b.azimuth - a.azimuth) * w)
+  return out
+}
+export function initKeys(s, zoom = false) {
+  const a = keyFrom(s, 0),
+    b = keyFrom(s, 1)
+  if (zoom) {
+    Object.assign(a, { lens: 32, distance: 3.2 })
+    Object.assign(b, { lens: 80, distance: 8 })
+  } else {
+    if (s.motion === 'orbit') b.azimuth = wrap(s.azimuth + 65)
+    if (s.motion === 'push' || s.motion === 'pull')
+      b.distance = clamp(s.distance * (s.motion === 'push' ? 0.68 : 1.45), 1.5, 24)
+    if (s.motion === 'rise') b.elevation = clamp(s.elevation + 12, -10, 65)
+  }
+  s.keys = [a, b]
+  s.motion = 'still'
+}
+export function addKey(s, t) {
+  const nearest = s.keys.find((k) => Math.abs(k.t - t) < 0.5 / (s.duration * 24))
+  if (nearest) return nearest
+  if (s.keys.length >= 8) return null
+  const k = keyFrom(cameraAt(s, t), t)
+  s.keys.push(k)
+  s.keys.sort((a, b) => a.t - b.t)
+  return k
+}
+export function nightDemo() {
+  const p = upgrade(demo())
+  p.title = '雨夜接头'
+  p.set = 'city'
+  p.actors = [actor('a', '林岚', 'explorer', -1.1, -90), actor('b', '周野', 'partner', 1.1, 90)]
+  const [open, first, second, turn, end] = p.shots
+  for (const s of p.shots) s.light = 'night'
+  Object.assign(open, { name: '雨幕会合', distance: 8.5, lens: 34, azimuth: 0, elevation: 2, targetY: 1.23 })
+  initKeys(open)
+  Object.assign(mark(open, p.actors[0]), { x: -2.45 })
+  Object.assign(mark(open, p.actors[1]), { x: 2.45 })
+  for (const [i, s] of [first, second].entries()) {
+    const a = p.actors[i]
+    mark(s, a)
+    Object.assign(s, {
+      name: a.name + ' · 过肩',
+      motion: 'still',
+      focus: a.id,
+      azimuth: i ? -75 : 62,
+      elevation: 1,
+      targetY: 1.52,
+      lens: 58,
+      distance: 3.4,
+      line: i ? '周野：最后一班，去城外。' : '林岚：车还会来吗？',
+    })
+  }
+  Object.assign(turn, {
+    name: '无人区信号',
+    motion: 'still',
+    azimuth: -36,
+    elevation: 3,
+    lens: 30,
+    distance: 4.8,
+    targetY: 1.14,
+  })
+  initKeys(turn)
+  Object.assign(turn.keys[1], { azimuth: 36, elevation: 19, distance: 7.3, lens: 39 })
+  Object.assign(end, { name: '消失在霓虹里', distance: 7.6, elevation: 4, lens: 32, targetY: 1.3 })
+  for (const a of p.actors) Object.assign(mark(end, a), { yaw: 0, toYaw: 0, toZ: -4.5 })
+  return p
+}
+
 // Gate imports and stored drafts through the same allowlist. Do not merge untrusted keys.
 function plainText(s, max) {
   if (typeof s !== 'string' || !s.trim() || s.length > max || /[\x00-\x1f\x7f]/.test(s))
@@ -97,10 +277,11 @@ function plainText(s, max) {
   return s.trim()
 }
 export function parseProject(raw) {
-  if (typeof raw !== 'string' || raw.length > 65536) throw Error('工程文件过大')
+  if (typeof raw !== 'string' || raw.length > 262144) throw Error('工程文件过大')
   const p = JSON.parse(raw)
   if (
-    p?.version !== 1 ||
+    ![1, 2].includes(p?.version) ||
+    (p.version === 1 && raw.length > 65536) ||
     typeof p.aspect !== 'string' ||
     !Object.hasOwn(aspects, p.aspect) ||
     !Array.isArray(p.shots) ||
@@ -108,6 +289,7 @@ export function parseProject(raw) {
     p.shots.length > limit
   )
     throw Error('工程版本、画幅或镜头数量不受支持')
+  const actors = p.version === 2 ? cast(p.actors) : null
   const shots = p.shots.map((s) => {
     if (
       typeof s?.motion !== 'string' ||
@@ -123,8 +305,12 @@ export function parseProject(raw) {
         throw Error(label + ' 超出范围')
       shot[key] = value
     }
-    return shot
+    return actors ? extendShot(shot, s, actors) : shot
   })
+  if (actors) {
+    if (!['city', 'desert', 'studio'].includes(p.set)) throw Error('未知场景')
+    return { version: 2, title: plainText(p.title, 40), set: p.set, actors, aspect: p.aspect, shots }
+  }
   return { version: 1, title: plainText(p.title, 40), aspect: p.aspect, shots }
 }
 
@@ -144,6 +330,10 @@ export function pose(s, phase, aspect) {
   const rad = Math.PI / 180
   const t = clamp(phase, 0, 1)
   const u = t * t * (3 - 2 * t)
+  const focus = s.blocking?.find((b) => b.id === s.focus)
+  const tx = focus ? focus.x + (focus.toX - focus.x) * u : 0,
+    tz = focus ? focus.z + (focus.toZ - focus.z) * u : 0
+  if (s.keys) s = { ...s, ...cameraAt(s, t), motion: 'still' }
   const angle = (s.azimuth + (s.motion === 'orbit' ? 65 * u : 0)) * rad
   const el = s.elevation * rad
   const dist = s.distance * (s.motion === 'push' ? 1 - 0.32 * u : s.motion === 'pull' ? 1 + 0.45 * u : 1)
@@ -153,7 +343,7 @@ export function pose(s, phase, aspect) {
   const fov = (2 * Math.atan(gate / (2 * s.lens))) / rad
   const width = (dist * gate * ratio) / s.lens
   const ease = clamp((width - 3.5) / 5.3, 0, 1)
-  const dx = 0.9 * ease * ease * (3 - 2 * ease)
+  const dx = focus || s.keys ? 0 : 0.9 * ease * ease * (3 - 2 * ease)
   const pan = s.motion === 'track' ? (u - 0.5) * width * 0.22 : 0
   const x = Math.sin(angle),
     z = Math.cos(angle)
@@ -161,10 +351,10 @@ export function pose(s, phase, aspect) {
     fov,
     ratio,
     eye: [
-      x * dist * Math.cos(el) + z * pan,
+      tx + x * dist * Math.cos(el) + z * pan,
       Math.max(0.25, s.targetY + dist * Math.sin(el) + rise),
-      z * dist * Math.cos(el) - x * pan,
+      tz + z * dist * Math.cos(el) - x * pan,
     ],
-    target: [z * (dx + pan), s.targetY, -x * (dx + pan)],
+    target: [tx + z * (dx + pan), s.targetY, tz - x * (dx + pan)],
   }
 }

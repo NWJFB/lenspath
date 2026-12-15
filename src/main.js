@@ -1,3 +1,8 @@
+import { setupMotionLab } from './capture.js'
+import { review, fitAll } from './check.js'
+import { blockingPanel } from './panel.js'
+import { renderVideo, exportBlender } from './video.js'
+import { nightDemo, upgrade, cameraAt, movement, initKeys, addKey, cameraFields } from './model.js'
 import {
   demo,
   aspects,
@@ -13,8 +18,8 @@ import {
   locate,
 } from './model.js'
 import { makeStage } from './stage.js'
-import { planShots, shotPrompt } from './director.js'
-import { save, projectFile, markdown, exportPack } from './export.js'
+import { planWithNotes, planDialogue, shotPrompt } from './director.js'
+import { save, projectFile, markdown, exportPack, openPack, subtitles } from './export.js'
 
 const $ = (id) => document.getElementById(id)
 const text = (id, t) => {
@@ -25,11 +30,11 @@ const svg = (name) => ICONS[name] // Only static, bundled Tabler assets are pass
 const icon = (id, name) => {
   $(id).innerHTML = svg(name)
 }
-const key = 'lenspath:draft:v1'
+const key = 'lenspath:draft:v2'
 const modal = $('modal'),
   canvas = $('canvas'),
   strip = $('strip')
-let project = demo(),
+let project = nightDemo(),
   index = 0,
   phase = 0,
   stage,
@@ -41,7 +46,7 @@ let storage = true,
   toastTimer
 try {
   const draft = localStorage.getItem(key)
-  if (draft) project = parseProject(draft)
+  if (draft) project = upgrade(parseProject(draft))
 } catch {
   storage = false
   initialWarning = '草稿不可用，本次请手动导出工程。'
@@ -116,7 +121,7 @@ bind('undo', () => travel(back, ahead))
 bind('redo', () => travel(ahead, back))
 function replace(p) {
   begin()
-  project = p
+  project = upgrade(p)
   index = 0
   phase = 0
   refresh()
@@ -138,7 +143,10 @@ function draw() {
   $('scrub').value = t
   position($('scrub'))
   text('current', frameTime(t))
-  text('readout', current().lens + ' mm  ·  ' + motions[current().motion])
+  text('readout', +cameraAt(current(), phase).lens.toFixed(1) + ' mm  ·  ' + movement(current()))
+  text('subtitle', current().line ?? '')
+  if (current().keys) lensControls()
+  panel.draw()
   stage?.draw(current(), phase, project.aspect, t, playing)
 }
 function pause() {
@@ -201,6 +209,15 @@ $('scrub').oninput = () => {
   pause()
   seek(Number($('scrub').value))
 }
+bind('safe', () => {
+  $('safety').hidden = !$('safety').hidden
+  $('safe').setAttribute('aria-pressed', String(!$('safety').hidden))
+})
+$('set').onchange = () => {
+  begin()
+  project.set = $('set').value
+  refresh()
+}
 bind('grid', () => {
   const g = document.querySelector('.thirds')
   g.hidden = !g.hidden
@@ -219,6 +236,8 @@ $('aspect').onchange = () => {
   begin()
   project.aspect = $('aspect').value
   refresh()
+  if (review(project).some((w) => w.message.includes('出画')))
+    notify('角色可能出画，点击分镜栏的连续性检查可定位并调整')
 }
 
 const cache = new Map()
@@ -229,7 +248,7 @@ function queuePreviews(delay = 50) {
     if (playing || !stage || modal.open) return
     for (const [i, s] of project.shots.entries()) {
       const img = strip.children[i].querySelector('img')
-      const id = JSON.stringify([s, elapsed(i), project.aspect])
+      const id = JSON.stringify([s, elapsed(i), project.aspect, project.set, project.actors])
       if (img.dataset.key === id) continue
       if (!cache.has(id)) {
         const c = stage.snapshot(s, 0, project.aspect, elapsed(i), 360)
@@ -268,8 +287,8 @@ function renderStrip() {
     node(still, 'small', s.duration + 's')
     const info = node(btn, 'div', null, 'line')
     node(info, 'strong', s.name)
-    node(info, 'em', motions[s.motion])
-    const id = JSON.stringify([s, elapsed(i), project.aspect])
+    node(info, 'em', movement(s))
+    const id = JSON.stringify([s, elapsed(i), project.aspect, project.set, project.actors])
     if (cache.has(id)) {
       img.src = cache.get(id)
       img.dataset.key = id
@@ -331,13 +350,45 @@ const motionButtons = group(
   'motion',
 )
 const lightButtons = group('lights', lights, ['sunset', 'sun', 'moon'], 'light')
-function inspector() {
-  const s = current()
+function lensControls() {
+  const s = { ...current(), ...cameraAt(current(), phase) }
+  for (const btn of $('keys').querySelectorAll('[data-t]'))
+    btn.setAttribute(
+      'aria-pressed',
+      String(Math.abs(phase - Number(btn.dataset.t)) < 0.5 / (24 * s.duration)),
+    )
   for (const [field, [input, num]] of Object.entries(sliders)) {
-    input.value = num.value = s[field]
+    if (document.activeElement !== num) input.value = num.value = +s[field].toFixed(2)
     position(input)
   }
-  for (const b of motionButtons) b.setAttribute('aria-pressed', String(b.dataset.value === s.motion))
+}
+function inspector() {
+  const s = current()
+  $('keyframe').lastChild.textContent = s.keys ? '添加关键帧' : '开启关键帧'
+  const ks = $('keys')
+  ks.replaceChildren()
+  ks.hidden = !s.keys
+  if (s.keys) {
+    for (const k of s.keys) {
+      const btn = node(ks, 'button', +(k.t * s.duration).toFixed(2) + 's')
+      btn.dataset.t = k.t
+      btn.onclick = () => setPhase(k.t)
+    }
+    const del = node(ks, 'button', '删除点')
+    del.title = '删除当前中间帧，首尾关键帧请切换运镜预设来清除'
+    del.onclick = () => {
+      const i = s.keys.findIndex((k) => Math.abs(k.t - phase) < 0.5 / (24 * s.duration))
+      if (i <= 0 || i === s.keys.length - 1)
+        return notify('请先选择中间关键帧，点击上方运镜预设可清除全部关键帧')
+      begin()
+      s.keys.splice(i, 1)
+      edited()
+    }
+  }
+  lensControls()
+  panel.update()
+  for (const b of motionButtons)
+    b.setAttribute('aria-pressed', String(!s.keys && b.dataset.value === s.motion))
   for (const b of lightButtons) b.setAttribute('aria-pressed', String(b.dataset.value === s.light))
 }
 function sync() {
@@ -345,6 +396,7 @@ function sync() {
   text('index', two(index + 1))
   text('shotLabel', two(index + 1) + '  ' + current().name)
   $('name').value = current().name
+  $('cue').value = current().line ?? ''
   $('previous').disabled = $('left').disabled = index === 0
   $('next').disabled = $('right').disabled = index === project.shots.length - 1
   $('remove').disabled = project.shots.length === 1
@@ -359,6 +411,9 @@ function sync() {
   if (rect.right > view.right) strip.scrollLeft += rect.right - view.right + 4
 }
 function refresh() {
+  stage?.setProject(project)
+  $('set').value = project.set
+  text('venue', { city: '霓虹天台', desert: '荒漠星门', studio: '动作棚' }[project.set])
   text('title', project.title)
   text('ratio', project.aspect)
   $('aspect').value = project.aspect
@@ -373,22 +428,77 @@ function edited() {
   inspector()
   const card = strip.children[index]
   card.querySelector('small').textContent = current().duration + 's'
-  card.querySelector('em').textContent = motions[current().motion]
+  card.querySelector('em').textContent = movement(current())
   timing()
   draw()
   storeDraft()
   queuePreviews(200)
 }
-function adjust(field, value) {
-  if (current()[field] === value) {
-    inspector()
+function setPhase(t) {
+  pause()
+  phase = t
+  draw()
+}
+function editableCamera() {
+  if (!current().keys) {
+    phase = 0
+    return current()
+  }
+  const dest = addKey(current(), Math.round(phase * 24 * current().duration) / (24 * current().duration))
+  if (!dest) {
+    notify('每镜最多 8 个关键帧，请先选择已有关键帧')
     return
   }
-  begin(field + index)
-  current()[field] = value
-  phase = 0
+  phase = dest.t
+  return dest
+}
+function adjust(field, value) {
+  const s = current()
+  if (!s.keys && s[field] === value) return inspector()
+  begin(field + index + phase)
+  if (field === 'motion' && s.keys) {
+    const k = s.keys[0]
+    for (const f of cameraFields) s[f] = Math.round(k[f] / controls[f][3]) * controls[f][3]
+    s.targetY = +s.targetY.toFixed(2)
+    s.distance = +s.distance.toFixed(2)
+    delete s.keys
+    phase = 0
+  }
+  const target = cameraFields.includes(field) ? editableCamera() : s
+  if (target) target[field] = value
   edited()
 }
+bind('keyframe', () => {
+  begin()
+  if (!current().keys) {
+    initKeys(current())
+    notify('首尾已设定。拖时间轴再调参数会自动加帧，点预设可退出。')
+  }
+  if (phase > 0 && phase < 1) editableCamera()
+  edited()
+})
+bind('dolly', () => {
+  begin()
+  initKeys(current(), true)
+  phase = 0
+  edited()
+  notify('32 → 80 mm 同步后拉，目标平面的构图比例保持不变')
+})
+$('cue').onchange = () => {
+  begin()
+  const val = $('cue').value.trim()
+  if (val) current().line = val
+  else delete current().line
+  refresh()
+}
+const panel = blockingPanel({
+  get: () => ({ project, shot: current(), stage, phase, index }),
+  begin,
+  refresh,
+  edited,
+  seekPhase: setPhase,
+  notify,
+})
 $('name').onchange = () => {
   const name = $('name').value.trim()
   if (name && name !== current().name) {
@@ -415,7 +525,7 @@ function insert(copy) {
   }
   begin()
   const s = copy
-    ? { ...current(), name: current().name.slice(0, 24) + ' 副本' }
+    ? { ...structuredClone(current()), name: current().name.slice(0, 24) + ' 副本' }
     : { ...demo().shots[0], motion: 'still', light: current().light, name: '新镜头' }
   project.shots.splice(++index, 0, s)
   phase = 0
@@ -442,8 +552,8 @@ canvas.onpointerdown = (e) => {
     id: e.pointerId,
     x: e.clientX,
     y: e.clientY,
-    a: current().azimuth,
-    h: current().elevation,
+    a: cameraAt(current(), phase).azimuth,
+    h: cameraAt(current(), phase).elevation,
     started: false,
   }
   canvas.setPointerCapture(e.pointerId)
@@ -455,27 +565,51 @@ canvas.onpointermove = (e) => {
   if (!drag.started) {
     if (Math.hypot(x, y) < 3) return
     begin()
-    phase = 0
+    drag.target = editableCamera()
     drag.started = true
   }
-  current().azimuth =
+  if (!drag.target) return
+  drag.target.azimuth =
     ((((Math.round(drag.a - (x * 240) / canvas.clientWidth) + 540) % 360) + 360) % 360) - 180
-  current().elevation = clamp(Math.round(drag.h + (y * 100) / canvas.clientHeight), -10, 65)
+  drag.target.elevation = clamp(Math.round(drag.h + (y * 100) / canvas.clientHeight), -10, 65)
   edited()
 }
 canvas.onlostpointercapture = () => (drag = null)
 canvas.onwheel = (e) => {
   e.preventDefault()
-  adjust('distance', clamp(Math.round((current().distance + Math.sign(e.deltaY) * 0.4) * 10) / 10, 1.5, 24))
+  adjust(
+    'distance',
+    clamp(Math.round((cameraAt(current(), phase).distance + Math.sign(e.deltaY) * 0.4) * 10) / 10, 1.5, 24),
+  )
 }
 const examples = [
   $('brief').value,
   '月夜，广角远景缓慢拉远 6 秒；侧后方低机位横移 4 秒；最后升起俯瞰星门 5 秒。',
   'Daylight, 35mm wide push in for 5s. Then orbit from the side for 4s. Finally a front close-up, hold still for 3s.',
 ]
-let sample = 0
+let sample = 0,
+  dialogue = false
+const lines = [
+  '林岚：你听见了吗？\n周野：是末班车。\n林岚：可这座城，十年前就停运了。',
+  '程屿：信号是从哪儿发来的？\n苏晴：从我们脚下。\n程屿：再发一次。\n苏晴：他们已经听见了。',
+]
+const drafts = [examples[0], lines[0]]
+bind('switchMode', () => {
+  drafts[+dialogue] = $('brief').value
+  dialogue = !dialogue
+  text('modeHint', dialogue ? '两人 · 每行一句' : '本地推理')
+  text('switchMode', dialogue ? '写运镜' : '写对白')
+  $('generate').lastChild.textContent = dialogue ? '生成正反打' : '生成分镜'
+  $('brief').value = drafts[+dialogue]
+  $('brief').rows = dialogue ? 5 : 3
+  $('brief').placeholder = dialogue ? '角色名：台词' : '用分号或换行分隔镜头'
+  $('brief').setAttribute('aria-label', $('brief').placeholder)
+  $('brief').oninput()
+  $('feedback').hidden = !dialogue
+  text('feedback', '按前两位角色重新安排站位并替换镜头，可撤销。')
+})
 bind('example', () => {
-  $('brief').value = examples[++sample % examples.length]
+  $('brief').value = dialogue ? lines[++sample % lines.length] : examples[++sample % examples.length]
   $('generate').disabled = false
 })
 $('brief').oninput = () => {
@@ -483,9 +617,28 @@ $('brief').oninput = () => {
 }
 bind('generate', () => {
   if (!$('brief').value.trim()) return
-  const shots = planShots($('brief').value)
-  replace({ ...project, shots })
-  notify('已替换为 ' + shots.length + ' 镜 · ' + total(project) + ' 秒，可撤销')
+  try {
+    const input = $('brief').value
+    let notes = []
+    if (dialogue) replace(planDialogue(input, project))
+    else {
+      const { shots, messages } = planWithNotes(input)
+      notes = messages
+      for (const s of shots) {
+        const a = project.actors.find((a) => a.visible)
+        if (a && project.actors.length > 1 && (s.distance * 20.25) / s.lens < 2.5) {
+          s.focus = a.id
+          s.blocking = [{ id: a.id, x: a.x, z: a.z, yaw: a.yaw, toX: a.x, toZ: a.z, toYaw: a.yaw }]
+        }
+      }
+      replace({ ...project, shots })
+    }
+    $('feedback').hidden = !notes.length
+    text('feedback', notes.join(' · '))
+    notify('已替换为 ' + project.shots.length + ' 镜 · ' + total(project) + ' 秒，可撤销')
+  } catch (err) {
+    notify(err.message)
+  }
 })
 
 const content = $('content')
@@ -523,15 +676,58 @@ function help() {
   node(
     content,
     'p',
-    '此版本只预演荒漠星门场景。导出分镜包后，把每镜 PNG 作为 @图1，再将配套提示词送入你的视频工具。',
+    '点“写对白”粘贴两人台词，按行生成正反打。点“走位”切换起点与终点，拖动圆点，开启跟随。S 切换安全框。',
   )
-  node(content, 'p', '工程仅保存在本浏览器。清理数据或更换设备前请下载 JSON。所有推理和渲染在本地进行。')
+  node(
+    content,
+    'p',
+    '按 K 设置关键帧，拖时间轴再调参数即可插帧。点击基础运镜可清除关键帧。浏览器草稿和 JSON 仅保存模型引用，导入 GLB 后请导出完整 ZIP。',
+  )
   const a = node(content, 'a', 'GitHub · 源码与使用说明')
   a.href = 'https://github.com/NWJFB/lenspath'
   a.target = '_blank'
   a.rel = 'noopener noreferrer'
 }
 bind('help', help)
+bind('check', () => {
+  show('连续性检查 · ' + project.aspect)
+  const warnings = review(project)
+  node(
+    content,
+    'p',
+    !project.actors.some((a) => a.visible)
+      ? '没有可见角色'
+      : warnings.length
+        ? '选中下方提示可定位到对应帧。'
+        : '逐帧检查未发现明显的出画、跳位或切镜越轴。',
+  )
+  for (const item of warnings) {
+    const { index: i, phase: t, message } = item
+    option(
+      two(i + 1) + ' · ' + frameTime(elapsed(i) + t * project.shots[i].duration) + ' ' + message,
+      'map-pin',
+      () => {
+        jump(i)
+        setPhase(t)
+      },
+    )
+  }
+  node(
+    content,
+    'p',
+    '按角色头胸估算出画，检查切镜前后 0.75 米以上的跳位和双人轴线变化。请另外检查遮挡、服装与道具。',
+  )
+  option('第 ' + two(index + 1) + ' 镜 · 全员入画', 'focus-centered', () => {
+    const fitted = fitAll(project, index)
+    if (!fitted) return notify('无法自动适配，请检查角色位置和朝向')
+    if (JSON.stringify(fitted) === JSON.stringify(current())) return notify('当前已能容纳所有角色')
+    begin()
+    project.shots[index] = fitted
+    refresh()
+    notify('已调整本镜构图，可撤销')
+  })
+  node(content, 'p', '全员入画会尝试拉远或缩短焦距，给全身留出余量。')
+})
 function rename() {
   show('重命名项目')
   const input = node(content, 'input')
@@ -553,13 +749,27 @@ function rename() {
 function filename() {
   return project.title.replace(/[\\/:*?"<>|]/g, '-') + '-Lenspath'
 }
-const downloadProject = () => save(projectFile(project), filename() + '.json')
+function downloadProject() {
+  save(projectFile(project), filename() + '.json')
+  if (project.actors.some((a) => !['explorer', 'partner'].includes(a.asset)))
+    notify('JSON 不含模型，请另存完整分镜包')
+}
 bind('file', () => {
   show('项目')
   option('重命名项目', 'pencil', rename)
-  option('从 JSON 打开工程', 'file-import', () => $('input').click())
+  option('打开工程 · ZIP / JSON', 'file-import', () => $('input').click())
   option('保存工程 JSON', 'device-floppy', downloadProject)
-  option('恢复示例分镜', 'restore', () => {
+  option('示例 · 雨夜接头', 'movie', () => replace(nightDemo()))
+  try {
+    const old = localStorage.getItem('lenspath:draft:v1')
+    if (old) {
+      const legacy = parseProject(old)
+      option('打开旧版草稿 · ' + legacy.title, 'restore', () => replace(legacy))
+    }
+  } catch {
+    /* Ignore corrupt legacy drafts. */
+  }
+  option('示例 · 荒星来信', 'restore', () => {
     replace(demo())
     notify('已恢复示例，可撤销')
   })
@@ -570,11 +780,18 @@ $('input').onchange = async (e) => {
   if (!file) return
   e.target.value = ''
   try {
-    if (file.size > 65536) throw Error()
-    replace(parseProject(await file.text()))
+    let next
+    if (/\.zip$/i.test(file.name)) {
+      next = await openPack(file, stage?.registerGLB)
+      cache.clear()
+    } else {
+      if (file.size > 524288) throw Error('文件过大')
+      next = parseProject(await file.text())
+    }
+    replace(next)
     notify('已载入工程，可撤销')
-  } catch {
-    notify('无法打开，请使用 Lenspath 导出的有效 JSON 文件。')
+  } catch (e) {
+    notify('无法打开。' + (e instanceof SyntaxError ? '请选择有效工程' : e.message))
   }
 }
 bind('prompt', () => {
@@ -583,7 +800,7 @@ bind('prompt', () => {
   area.readOnly = true
   area.rows = 11
   area.setAttribute('aria-label', '当前提示词')
-  area.value = shotPrompt(current(), project.aspect)
+  area.value = shotPrompt(current(), project.aspect, project)
   const copy = primary('复制提示词', async () => {
     try {
       await navigator.clipboard.writeText(area.value)
@@ -613,12 +830,17 @@ async function pack() {
   const progress = node(content, 'p', '准备首帧…')
   canvas.style.visibility = 'hidden'
   try {
-    const zip = await exportPack(project, stage.snapshot, (i, n) => {
-      progress.textContent = '渲染首帧 ' + i + ' / ' + n
-    })
+    const zip = await exportPack(
+      project,
+      stage.snapshot,
+      (i, n) => {
+        progress.textContent = '渲染首尾帧 ' + i + ' / ' + n
+      },
+      stage.assetBytes,
+    )
     save(zip, filename() + '.zip')
-  } catch {
-    notify('导出失败，请尝试减少镜头数量')
+  } catch (e) {
+    notify('导出失败。' + e.message)
   } finally {
     canvas.style.visibility = ''
     draw()
@@ -627,10 +849,54 @@ async function pack() {
     modal.close()
   }
 }
+async function video(extent) {
+  show('逐帧渲染 · 24 fps')
+  const controller = new AbortController()
+  $('close').hidden = true
+  modal.oncancel = (e) => {
+    e.preventDefault()
+    controller.abort()
+  }
+  const bar = node(content, 'progress')
+  const note = node(content, 'p', '初始化本地编码器…')
+  primary('取消导出', () => controller.abort())
+  canvas.style.visibility = 'hidden'
+  try {
+    const output = await renderVideo(project, stage.snapshot, {
+      extent,
+      signal: controller.signal,
+      onProgress: (n, total) => {
+        bar.max = total
+        bar.value = n
+        note.textContent = n + ' / ' + total + ' 帧 · ' + Math.floor((n / total) * 100) + '%'
+      },
+    })
+    save(output.blob, filename() + '.' + output.format)
+    notify('视频已导出 · ' + output.width + ' × ' + output.height + ' · ' + output.frames + ' 帧')
+  } catch (e) {
+    notify(controller.signal.aborted ? '已取消' : e.message)
+  } finally {
+    canvas.style.visibility = ''
+    $('close').hidden = false
+    modal.oncancel = null
+    modal.close()
+    draw()
+  }
+}
 bind('export', () => {
   show('导出分镜')
-  option('完整分镜包 · ZIP', 'file-zip', pack).disabled = !stage
-  node(content, 'p', '含每镜首帧 PNG、Markdown 分镜表、视频提示词和可编辑的 JSON 工程。首帧长边 1920 像素。')
+  const missing = project.actors.some((a) => !stage?.hasAsset(a.asset))
+  if (missing) node(content, 'p', '场景或模型未就绪，重新载入完整工程后可导出视频。')
+  for (const extent of [1280, 1920])
+    option('预演视频 · ' + extent + ' px', 'video', () => video(extent)).disabled = missing
+  node(content, 'p', '长边像素 · 24 fps · 无声。优先 MP4，设备不支持时尝试 WebM。字幕单独导出。')
+  option('完整分镜包 · ZIP', 'file-zip', pack).disabled = missing
+  node(content, 'p', '含 1920 像素首尾帧、分镜表与提示词、工程、模型、相机脚本及已有字幕。可直接重新打开。')
+  option('Blender 摄影机 · Python', 'file-code', () =>
+    save(new Blob([exportBlender(project)]), filename() + '.py'),
+  )
+  if (project.shots.some((s) => s.line))
+    option('对白字幕 · SRT', 'text-caption', () => save(new Blob([subtitles(project)]), filename() + '.srt'))
   option('当前画面 · PNG', 'photo', capture).disabled = !stage
   option('分镜表与提示词 · Markdown', 'file-text', () =>
     save(new Blob([markdown(project)], { type: 'text/markdown;charset=utf-8' }), filename() + '.md'),
@@ -639,7 +905,13 @@ bind('export', () => {
 })
 
 window.addEventListener('keydown', (e) => {
-  if (modal.open || e.isComposing || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return
+  if (
+    $('lab').open ||
+    modal.open ||
+    e.isComposing ||
+    ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)
+  )
+    return
   const k = e.key.toLowerCase()
   if (e.ctrlKey || e.metaKey) {
     if (k === 'z') {
@@ -663,8 +935,11 @@ window.addEventListener('keydown', (e) => {
     delete: 'remove',
     f: 'expand',
     g: 'grid',
+    s: 'safe',
+    k: 'keyframe',
     '?': 'help',
   }
+  if ((e.metaKey || e.ctrlKey) && k !== 'z' && k !== 'y' && k !== 's') return
   if (k === 'escape' && $('stage').classList.contains('expand')) expand()
   if (Object.hasOwn(hotkeys, k)) {
     e.preventDefault()
@@ -682,10 +957,22 @@ canvas.addEventListener('webglcontextlost', (e) => {
   text('loading', '图形上下文丢失，请先保存 JSON 再刷新页面。')
   $('loading').hidden = false
 })
+setupMotionLab({
+  getStage: () => stage,
+  pause,
+  apply: (p) => {
+    cache.clear()
+    replace(p)
+    $('shotTab').click()
+    notify('白模已载入，按空格播放。可撤销回原工程，记得保存完整 ZIP。')
+  },
+})
 refresh()
 requestAnimationFrame(() => {
   try {
     stage = makeStage(canvas)
+    stage.setProject(project)
+    panel.update()
     draw()
     queuePreviews()
     $('loading').hidden = true

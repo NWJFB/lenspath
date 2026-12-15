@@ -1,61 +1,142 @@
-# 自然语言分镜 · Local shot planner
+# 本地分镜与动作识别 · Local planning and pose tracking
 
-Lenspath fits two small supervised classifiers in the browser. They infer a camera move and a shot size from Chinese or English. Numeric settings and lighting use deterministic parsing. No API key, network request or downloaded model is needed. The planner controls a built-in 3D scene and exports Chinese prompts for a separate video generator.
+Lenspath recognizes camera moves and shot sizes with two local classifiers. A separate rule-based planner maps two speakers’ lines to camera coverage. Both work offline. The editor renders a staged 3D scene, then exports prompts and reference frames for use in a separate video tool.
+
+| 想解决的问题 | 选择模式 | 得到什么 |
+| --- | --- | --- |
+| 从远景推进，切到侧面环绕，再拍正面特写 | 写运镜 | 一次 1–8 镜，替换镜头列表 |
+| 两人对话怎么切，哪句需要更近的机位 | 写对白 | 两名说话人，每行一镜，最多 12 镜，同时重排角色 |
+| 摄影机边后拉边变焦 | 镜头面板 | 使用「滑动变焦」，或按 K 自己设首尾和中间关键帧 |
+| 想从侧面看同一个跳跃或转身 | 视频转白模 | 单人动作 GLB、关节 JSON 或一个新动作棚镜头 |
+
+## 视频转白模
+
+从顶部「视频转白模」进入。选择能在当前浏览器播放的视频，点「用当前帧」设置起点，选择 1–15 秒，再点「提取动作」。建议保持单人全身入镜，背景和摄影机静止。观察对照画面中的手腕、脚踝与头部，再切换侧面检查纵深。
+
+### 时间和坐标
+
+- [视频采样](../src/detect.js)对所选范围按 12 Hz 定位。第 `i` 个采样点从 0 开始计时，对应原视频 `start + i / 12` 秒。5 秒产生 60 个采样点，最后一个距片段末端 1/12 秒。24 fps 的分镜导出在采样之间插值，最后一个姿态保持至片段结束。
+- 每个有效采样包含 33 个归一化图像点和 33 个世界坐标点。图像点服务于原片叠加与位移估算。世界点优先用于躯干、四肢和头部相对髋部的三维姿态。
+- [轨迹解算](../src/track.js)以米为单位，+X 向右、+Y 向上、+Z 朝向观察者。按整段躯干和腿长估计比例，目标身高约 1.8 m。离地高度参考脚底与脚踝的位置变化，前后位移参考躯干投影大小。绝对身高、步距、纵深和跳跃高度都没有现场标定。
+- 对于可见度低于 0.35 或位置异常的关节，优先从相邻观测插值。首尾空缺沿用最近有效点。整段缺失的部分末端关节使用人体比例与默认方向估计。没有任何有效人体时停止生成。
+- 「保留位移」关闭后锁住髋部 X、Z 平移，保留肢体运动与离地变化。「镜像」反转水平轴并互换左右语义点。「保留速度」「标准」「强稳定」改变时序平滑强度，较强平滑可能削弱快速挥手等短动作。这些设置利用本次检测结果重算。
+
+### 哪个文件交给谁
+
+| 输出 | 内容与用途 |
+| --- | --- |
+| `Lenspath-Motion.glb` | [白模生成器](../src/mannequin.js)输出带蒙皮和动画的三维模型。可交给三维师检查或作为角色导入 Lenspath |
+| `Lenspath-Joints.json` | `schema` 为 `lenspath-motion-v1`。按 MediaPipe Pose 0–32 顺序写出 `frames[采样索引][关节点索引] = [x, y, z]`，另含 `fps`、`duration`、`detected`、`missing`。这是处理后的轨迹，不能作为分镜工程打开 |
+| 新建白模分镜 | [动作工作台](../src/capture.js)将当前方位与仰俯带入[动作棚](../src/studio.js)，默认 16:9、45 mm、固定机位。镜头时长等于选段时长，后续可以手动加入运镜 |
+| 完整 ZIP | 新建分镜后从主编辑器导出，保留动画 GLB 与可编辑镜头。源片、源音频和单独的关节 JSON 不写入包中 |
+
+`detected` 和 `missing` 统计有效与补齐的**采样帧数**，无法衡量每个关节是否定位正确。多人交叉可能换人，遮挡可能造成手脚翻转，摄影机推进可能被误判为人物靠近。三维白模不重建原人的脸、衣物、肌肉或精细手指表演。动作棚的一米网格适合相对比较。
+
+### 模型和离线构建
+
+[构建脚本](../build.js)从 npm 锁定的 [MediaPipe Tasks Vision 0.10.21](https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.21) 取 JavaScript 与 WebAssembly。模型为 Google 托管的 [Pose Landmarker Lite float16 v1](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task)，构建同时获取 [MediaPipe 许可文本](https://github.com/google-ai-edge/mediapipe/blob/v0.10.21/LICENSE)。模型与许可文件在下载和读取缓存时都会校验 SHA-256。
+
+首次构建需要联网或预置缓存。可设置 `LENSPATH_POSE_CACHE` 指向放有 `pose_landmarker_lite.task` 和 `mediapipe-0.10.21-LICENSE` 的目录。默认目录为 `node_modules/.cache/lenspath`，重新安装依赖时可被清理。生成的 `dist/index.html` 自带上述资源，用户点提取时在本地解压并用 CPU 推理。浏览器需要支持 WebAssembly、`DecompressionStream('gzip')`、三维显示和输入视频的解码。
+
+用 `node --test test/track.test.js test/mannequin.test.js` 验证[轨迹](../test/track.test.js)和[骨架动画](../test/mannequin.test.js)。如需测试完整链路，在构建后将环境变量 `REFERENCE` 指向本机至少 5 秒、左手腕有明显上下运动的单人视频，再运行 `node test/motion.js`。可用 `START` 指定起点，起点后保留至少 5 秒。这个[浏览器用例](../test/motion.js)检查本地提取、对照、导出、ZIP 回读与预演视频，需要 Chrome 和可用的视频编码器。
 
 ## 先试一个 12 秒段落
 
-同一段落可以用中文或英文描述。每镜写一种主要运动，句子之间用分号、换行或转场词分隔。
+从项目菜单打开「示例 · 荒星来信」。在「AI 分镜」的运镜模式下，任选一个段落，点「生成分镜」。每镜写一种主要运动，用分号、换行或转场词分隔。
 
 > 黄昏，24mm 远景缓慢推进 5 秒；接着从侧面环绕宇航员 4 秒；最后用 85mm 正面特写定格 3 秒。
 
-> At dusk, 24mm wide shot, slowly push in for 5s. Then circle around the astronaut from the side for 4s. Finally, 85mm front close-up, hold still for 3s.
+> At dusk, 24mm wide shot, slowly push in for five seconds. Then circle around the astronaut from the side for four seconds. Finally, 85mm front close-up, hold still for three seconds.
 
 | 镜头 | 起始机位 | 观察重点 |
 | --- | --- | --- |
-| 远景推进，5 秒 | 背后 0°，24 mm，距离 5.9 m | 开场交代人物与遗迹的相对位置。检查推进结束时还剩多少环境。 |
-| 全景环绕，4 秒 | 右侧 90°，40 mm，距离 6 m | 机位沿弧线转向正面。注意肩线、面罩和背包的遮挡变化。 |
-| 特写定格，3 秒 | 正面 180°，85 mm，距离 3 m | 镜头停在面罩上。检查剪接前后人物朝向，以及头盔是否被裁切。 |
+| 远景推进，5 秒 | 背后 0°，24 mm，距离 5.9 m | 交代人物与遗迹的相对位置，观察推进结束时还剩多少环境 |
+| 全景环绕，4 秒 | 右侧 90°，40 mm，距离 6 m | 注意肩线、面罩和背包的遮挡变化 |
+| 特写定格，3 秒 | 正面 180°，85 mm，距离 3 m | 检查剪接前后人物朝向，以及头盔是否被裁切 |
 
-光线沿用上一镜的设置，直到出现新的时间提示。上面三镜都采用黄昏光。调整焦距或机位后，重新预览，再导出首帧。将首帧添加到视频生成工具中，绑定到提示词开头的 `@图1`。标签仅用于标记参考图，需要在目标工具里完成绑定。生成结果和运镜的精确程度取决于该工具。
+两段输入都会得到黄昏光。运镜解析从黄昏起步，同一批镜头沿用最近一次指定的光线。输入 `150mm 特写 20 秒` 时，界面会提示调为 120 mm、15 秒。英文时长可写 `five seconds` 或 `5s`，`two astronauts, orbit for 6s` 里的 `two` 不指定时长。
+
+## 用对白排正反打
+
+打开「示例 · 雨夜接头」，点击「写对白」。每行使用 `角色名：台词`，支持中英文冒号。粘贴以下内容，选择「生成正反打」。
+
+```text
+林岚：车还会来吗？
+周野：最后一班，去城外。
+林岚：那就走吧。
+```
+
+| 序号 | 说话人 | 机位 | 时段 |
+| --- | --- | --- | --- |
+| 1 | 林岚 | 58 mm 固定过肩 | 0–2 秒 |
+| 2 | 周野 | 58 mm 反向固定过肩 | 2–5 秒 |
+| 3 | 林岚 | 72 mm 近景推进 | 5–7 秒 |
+
+1. 空行会被忽略。有效输入需要两名不同的说话人，每个名字最多 20 个 UTF-16 代码单元，每行含姓名在内最多 240 个。编辑框总上限为 1200 个。
+2. 按首次出现顺序使用现有演员表的前两个位置，缺位时补入内置角色。重排后两人分别位于 X = −1.1 m 和 +1.1 m，相向而站。新序列沿用原工程第一镜的光线。若需保留原来的其他角色和走位，先保存完整 ZIP。
+3. 每行的镜头跟随说话人。默认采用 58 mm、3.4 m 的过肩机位，每第三句改用 72 mm、3.2 m 的近景推进。这按行号决定，无法判断哪一句是情绪转折。
+4. 每个汉字和每段连续的英文字母或数字各计一个单位，时长取 `ceil(单位数 / 4 + 0.6)` 秒，再限制到 2–15 秒。真实语速、停顿、呼吸和抢话需要手动调整。SRT 按调整后的镜头时间输出。
+5. 项目中的台词只用于预览、提示词与字幕。若连续两行都是同一人发言，两个镜头都会拍这个人。需要听者反应时，手动改机位与跟随对象。
 
 ## 代码接口
 
-在项目根目录运行 `node` 打开交互环境，再粘贴下面的代码。接口来自 [director.js](../src/director.js)。
+在项目根目录运行 `node`，粘贴下面的示例。函数来自 [director.js](../src/director.js) 和 [model.js](../src/model.js)。
 
 ```js
-const { planShots, shotPrompt } = await import('./src/director.js')
+const { planShots, planWithNotes, planDialogue, shotPrompt } = await import('./src/director.js')
+const { nightDemo, total } = await import('./src/model.js')
 
 const shots = planShots('月夜，中景平移五秒；然后正面特写定格三秒')
 console.log(shots)
-console.log(shotPrompt(shots[1], '9:16'))
+console.log(planWithNotes('150mm 特写 20 秒'))
+
+const scene = planDialogue('林岚：车还会来吗？\n周野：最后一班，去城外。\n林岚：那就走吧。', nightDemo())
+console.log(total(scene)) // 7
+console.log(shotPrompt(scene.shots[1], scene.aspect, scene))
 ```
 
 | 接口 | 输入与返回值 |
 | --- | --- |
-| `planShots(text)` | 接收描述字符串。最多读取前 4096 个 UTF-16 代码单元，保留前 8 个有效片段。返回 1–8 个镜头对象。空白输入返回一个默认镜头。 |
-| `shotPrompt(shot, aspect)` | 接收当前镜头对象和画幅，默认 `16:9`，返回含首帧绑定的中文提示词。手动修改后的参数会写入提示词。 |
+| `planShots(text)` | 最多读取前 4096 个 UTF-16 代码单元，保留前 8 个有效片段。返回镜头数组。空白输入在此接口中返回一个默认镜头 |
+| `planWithNotes(text)` | 接收字符串，返回 `{ shots, messages }`，包含部分参数越界和镜头截断提示 |
+| `planDialogue(text, project)` | 接收对白字符串和 v2 工程，返回替换角色与镜头后的工程。格式无效时抛出错误 |
+| `shotPrompt(shot, aspect, project)` | 对于 v2 工程，按场景、可见角色、走位、台词和关键帧生成中文提示词。省略工程时沿用 v1 荒漠单人模板 |
+
+### 运镜参数
 
 | 字段 | 取值和含义 |
 | --- | --- |
-| `name` | 由景别和运动组成的简短中文名称 |
-| `motion` | `still` 固定、`push` 推进、`pull` 拉远、`orbit` 环绕、`track` 横移、`rise` 升高 |
-| `lens`、`duration` | 18–120 mm，1–15 秒。显式数字四舍五入后限制在支持范围内 |
+| `name` | 运镜模式按景别和运动取名，对白模式按说话人和机位取名 |
+| `motion` | `still` 固定、`push` 推进、`pull` 拉远、`orbit` 环绕、`track` 横移、`rise` 升起 |
+| `lens`、`duration` | 18–120 mm，1–15 秒。运镜模式对显式数字四舍五入后限制在支持范围内 |
 | `light` | `dusk` 黄昏、`day` 白昼、`night` 月夜 |
-| `azimuth` | −180° 到 180°。背后为 0°，右侧为 90°，正面为 ±180° |
+| `azimuth` | −180° 到 180°。摄影机从世界 +Z 向 +X 为正。角色转向后，“正面”与世界方位可能不同 |
 | `elevation` | −10° 到 65°。负值表示低机位仰拍，正值表示高机位俯拍 |
 | `distance`、`targetY` | 起始距离 1.5–24 m，对准高度 0.5–1.9 m |
+| `keys` | 可选的 2–8 个摄影机关键帧。以 `t=0` 和 `t=1` 为首尾，时间严格递增，优先于基础运镜 |
+| `blocking`、`focus` | 可选的逐镜走位和跟随对象。角色以 X、Z 平面定位，面向 −Z 为 0°，向 −X 旋转为正 |
 
-## 两个模型如何分工
+## 运镜模式的两个分类器
 
-1. 首先规范全角字符和常用中文数字，按句号、分号、换行或“然后”“最后”“then”等切分。逗号通常保留在镜头内。简单的否定短句会被过滤，例如“不要推进，改为拉远”。
+1. 首先规范全角字符、常用中文数字和带 second 或 seconds 单位的英文数字，按句号、分号、换行或“然后”“最后”“then”等切分。逗号通常保留在镜头内。简单的否定短句会被过滤，例如“不要推进，改为拉远”。
 2. 模块加载时，从内置的原创中英文标注短语拟合两个独立分类器。中文使用连续 2–4 字片段，英文使用简化词干和相邻词组。忽略部分单独出现的背景词，例如“宇航员”“镜头”和“the”。
 3. 每条训练短语是一篇文档。词项在单条短语中只计一次，权重为 `1 + ln((1 + 文档数) / (1 + 含该词项的文档数))`。推理时仅使用训练词表中的特征，计算查询与训练短语之间的余弦相似度。每个类别保留最高得分。最高分低于 0.34，或与第二名的差值小于 0.02 时，分类器放弃判断。这些阈值是工程取值，不能当作概率。
 4. 运镜缺省时使用固定机位。景别缺省时根据焦距和运动选择构图。规则模块单独读取焦距、时长、方位、俯仰和光线。提示词由当前参数按模板生成。
 5. 每种景别指定目标平面的垂直可见高度。16:9 下用 `距离（m）≈ 可见高度（m）× 焦距（mm）/ 20.25（mm）` 估算初始位置，再按 0.1 m 取整并限制范围。[相机实现](../src/model.js)会根据画幅、运镜进度和地面高度修正实际取景。
 
-## 已知边界与验证
+## 检查生成后的镜头
 
-- 输入应描述摄影机操作。模型词表很小，无法可靠区分所有演员动作与机位动作，也不理解复杂否定、指代或长篇叙事。场景、人物及运动轨迹由渲染代码提供。
-- 每镜只执行一个预设。环绕固定转过 65°，横移固定从左到右。要求反向、半圈或整圈时需要另行调整代码。“zoom in”会映射为固定焦距的机位推进。没有连续光学变焦。
-- 画幅、焦距和距离的限制可能改变预期景别。尤其是 18 mm 的面部特写，最小距离 1.5 m 会限制主体占比。以预览为准。
-- 用 `node --test test/director.test.js` 运行[回归用例](../test/director.test.js)。增加训练短语前，先写出失败的描述、期望参数和一条容易混淆的反例。回归结果无法推断真实用户文本的准确率。评估泛化能力需要单独收集、标注并保留未参与调参的测试集。
+运镜生成后，点分镜栏的「连续性」查看提示。[检查器](../src/check.js)按 24 fps 投影角色身高 90% 和 67% 两个位置，逐镜定位首次头胸均出画的时刻。跟随镜只检查可见的跟随目标，其余镜头在所有可见角色均失去这两个参考点时才提示。切点检查比较上一镜的最后一帧和下一镜的第一帧，报告超过 0.75 m 的最大走位跳变，并检查双人连线的越轴风险。
+
+要拍双人全景，可先试「全员入画」。工具会对当前镜头的距离和焦距做试算，检查角色脚下和头顶两个点并预留余量。若参数已到边界，可能无法找到合适构图。此时可以调整走位、仰俯、目标高度或画幅。遮挡、手势和模型的精确外形仍靠人工复查。
+
+## 失败案例与验证
+
+- **“让他别回头，镜头不动，等她走近后再推。”** 分类器只识别短语。复杂否定、指代和表演动作可能被误读。把动作改为「走位」中的起终点，另设推进的机位。
+- **“环绕一圈，再变焦。”** 文字生成每镜一个预设，环绕固定转过 65°，`zoom in` 会映射为固定焦距推进。要绕整圈，可用方位 0°、90°、180°、−90°、0° 的五个关键帧。相邻关键帧按最短角度过渡。
+- **“18 mm 面部特写。”** 最小距离 1.5 m 和画幅裁切会影响主体大小。先看取景器，再改焦距、距离和目标高度。
+- **“雨夜，换成火车站。”** 光线提示可以改变照明。布景仍以场景选择器为准，需要另外导入的人物或道具请用 GLB。
+
+导出完整 ZIP 后，按每镜提示词将首帧绑定为 `@图1`，支持末帧的工具可把该镜最后一帧绑定为 `@图2`。绑定动作需要在目标工具里完成，生成效果由目标工具决定。
+
+用 `node --test test/director.test.js` 运行[回归用例](../test/director.test.js)。增加训练短语前，先记录失败输入、期望参数和易混淆的反例。回归结果无法推断真实用户文本的准确率。评估泛化能力需要单独收集、标注并保留未参与调参的测试集。

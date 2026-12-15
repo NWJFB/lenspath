@@ -2,19 +2,19 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 // All dimensions are in metres. The explorer looks down -Z with the camera at +Z.
-export function createExplorer(T) {
+export function createExplorer(T, partner = false) {
   const body = new T.Group()
   const root = new T.Group()
-  root.name = 'Surveyor 07'
+  root.name = partner ? 'Surveyor 01' : 'Surveyor 07'
   const { sin, cos, PI } = Math
-  const bone = 0xf6efe0,
-    canvas = 0xd6cebb,
-    smoke = 0x807970
+  const bone = partner ? 0xf2bb50 : 0xf6efe0,
+    canvas = partner ? 0x39656b : 0xd6cebb,
+    smoke = partner ? 0x1a3b44 : 0x807970
   const black = 0x1a2027,
     rubber = 0x32363a,
     alloy = 0x9d9d96
-  const rust = 0xe35719,
-    red = 0xf42b0a,
+  const rust = partner ? 0xe6a44b : 0xe35719,
+    red = partner ? 0x14e3ee : 0xf42b0a,
     ice = 0x93f8fe
   const fabric = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.98 })
   const shell = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.12, roughness: 0.41 })
@@ -132,6 +132,26 @@ export function createExplorer(T) {
   for (let n = 0; n < 3; n++) {
     panel(torso, [0.04 + 0.021 * n, 1.33, -0.187], [0.012, 0.012, 0.005], n ? smoke : rust)
   }
+  if (partner) {
+    panel(torso, [0, 1.205, -0.151], [0.227, 0.052, 0.027], smoke, 0.008)
+    for (let i = 0; i < 5; i++)
+      panel(torso, [0.031 * i - 0.062, 1.205, -0.166], [0.017, 0.025, 0.004], ice, 0, led)
+  }
+  const bones = [],
+    sides = []
+  // Rigid skin weights keep the suit plates solid and batch all parts by material.
+  function joint(position, ...parts) {
+    const node = new T.Bone()
+    node.position.copy(position)
+    for (const part of parts)
+      part.traverse((child) => {
+        child.userData.joint = bones.length
+      })
+    root.add(node)
+    bones.push(node)
+    return node
+  }
+  const spine = joint(new T.Vector3())
   for (const s of [-1, 1]) {
     const leading = s < 0
     const x = leading ? -0.18 : 0.145,
@@ -167,7 +187,8 @@ export function createExplorer(T) {
     band(calf, 0.342, 0.099, 0.107, 0.035, rubber)
     panel(calf, [s * 0.08, 0.23, 0.019], [0.04, 0.124, 0.088], smoke, 0.015)
     panel(calf, [s * 0.084, 0.109, 0.012], [0.033, 0.048, 0.052], alloy, 0.01, metal)
-    const thigh = limb(knee, [s * 0.093 + 0.02, 0.965, 0])
+    const hip = [s * 0.093 + 0.02, 0.965, 0]
+    const thigh = limb(knee, hip)
     tailored(
       thigh,
       [
@@ -196,7 +217,8 @@ export function createExplorer(T) {
     panel(torso, [s * 0.142, 1.296, -0.107], [0.05, 0.294, 0.052], rubber, 0.012, fabric, [0, 0, -s * 0.15])
     panel(torso, [s * 0.136, 1.215, -0.135], [0.062, 0.047, 0.019], alloy, 0.006, metal)
     const elbow = [0.019 + s * 0.311, leading ? 1.102 : 1.127, leading ? 0.075 : 0.018]
-    const arm = limb(elbow, [0.019 + s * 0.24, 1.383, s * 0.03])
+    const shoulder = [0.019 + s * 0.24, 1.383, s * 0.03]
+    const arm = limb(elbow, shoulder)
     tailored(
       arm,
       [
@@ -255,6 +277,19 @@ export function createExplorer(T) {
         [0, 0, -s * 0.42],
       )
     }
+    const [h, k, a, r] = [hip, knee, ankle, shoulder].map((p) => new T.Vector3(...p))
+    sides.push({
+      h,
+      k,
+      a,
+      r,
+      upper: k.clone().sub(h),
+      lower: a.clone().sub(k),
+      thigh: joint(h, thigh),
+      calf: joint(k, calf),
+      boot: joint(a, boot),
+      arm: joint(r, arm, forearm, hand),
+    })
   }
 
   // Life-support chassis, shock guards, spare tanks and two umbilical hoses.
@@ -276,10 +311,16 @@ export function createExplorer(T) {
     [-0.036, -0.06, 0.046, 0.012],
     [-0.058, -0.022, 0.012, 0.067],
     [-0.014, -0.022, 0.012, 0.067],
-    [0.038, 0.016, 0.053, 0.012],
-    [0.04, -0.025, 0.013, 0.083, -0.42],
+    partner ? [0.029, 0.007, 0.029, 0.012, 0.58] : [0.038, 0.016, 0.053, 0.012],
+    [0.04, -0.025, 0.013, 0.083, partner ? 0 : -0.42],
   ])
-    panel(pack, [x, y, 0.127], [w, h, 0.003], rubber, 0, shell, [0, 0, a ?? 0])
+    panel(pack, [x, y, 0.127], [w, h, 0.003], partner ? bone : rubber, 0, shell, [0, 0, a ?? 0])
+  if (partner) {
+    for (const x of [-0.116, 0.116]) {
+      panel(pack, [x, -0.025, 0.133], [0.018, 0.112, 0.014], black, 0.004)
+      for (const y of [-0.06, -0.025, 0.01]) panel(pack, [x, y, 0.14], [0.01, 0.026, 0.004], ice, 0, led)
+    }
+  }
   for (let i = 0; i < 7; i++)
     panel(pack, [-0.042 + i * 0.014, -0.152, 0.136], [0.006, 0.051, 0.006], alloy, 0, metal)
   for (const s of [-1, 1]) {
@@ -351,6 +392,7 @@ export function createExplorer(T) {
   panel(head, [0, 0.151, -0.168], [0.077, 0.017, 0.006], bone, 0, led)
 
   const visor = visorMaterial(T)
+  if (partner) visor.color.setHex(0x095060)
   // Increasing radii form a gasket, a gilt rim and the domed face shield.
   for (const [extent, radius, tint, material] of [
     [1.14, 0.204, black, shell],
@@ -387,7 +429,8 @@ export function createExplorer(T) {
     0.008,
   )
 
-  // Bake articulated static parts into one draw call per material.
+  root.updateMatrixWorld(true)
+  const skeleton = new T.Skeleton(bones)
   body.updateMatrixWorld(true)
   const batches = new Map()
   body.traverse((node) => {
@@ -395,6 +438,15 @@ export function createExplorer(T) {
     const geometry = node.geometry.index ? node.geometry.toNonIndexed() : node.geometry
     geometry.applyMatrix4(node.matrixWorld)
     geometry.deleteAttribute('uv')
+    const size = geometry.attributes.position.count * 4
+    const indices = new Uint16Array(size),
+      weights = new Float32Array(size)
+    for (let i = 0; i < size; i += 4) {
+      indices[i] = node.userData.joint ?? 0
+      weights[i] = 1
+    }
+    geometry.setAttribute('skinIndex', new T.BufferAttribute(indices, 4))
+    geometry.setAttribute('skinWeight', new T.BufferAttribute(weights, 4))
     if (!geometry.hasAttribute('color')) {
       const color = new T.Color(node.userData.tint)
       const data = new Float32Array(geometry.attributes.position.count * 3)
@@ -411,13 +463,56 @@ export function createExplorer(T) {
       material.map = dust
       weatherSuit(T, merged)
     }
-    const mesh = new T.Mesh(merged, material)
+    const mesh = new T.SkinnedMesh(merged, material)
+    mesh.bind(skeleton, new T.Matrix4())
+    mesh.frustumCulled = false
     mesh.castShadow = material !== led
     mesh.receiveShadow = true
     root.add(mesh)
   }
-  const tails = [ribbon(T, root, 0.986, 0.146, 0), ribbon(T, root, 0.669, 0.081, 1)]
-  root.userData.update = (seconds) => {
+  const tails = [ribbon(T, spine, 0.986, 0.146, 0, partner), ribbon(T, spine, 0.669, 0.081, 1, partner)]
+  root.userData.update = (seconds, phase = 0, dx = 0, dz = 0) => {
+    const distance = Math.hypot(dx, dz)
+    const traveled = distance * phase ** 2 * (3 - 2 * phase)
+    const stride = 1.04,
+      cycle = traveled / stride
+    const weight = Math.max(0, Math.min(1, traveled * 6, (distance - traveled) * 6))
+    const sway = spine.position.set(-0.022 * sin(cycle * PI * 2), -0.041 - 0.018 * cos(cycle * PI * 4), 0)
+    sway.multiplyScalar(weight)
+    const direction = new T.Vector3(dx, 0, dz).normalize()
+    for (const [i, leg] of sides.entries()) {
+      // Linear planted phase cancels forward motion. Swing phase lifts the toe.
+      const step = ((cycle + i / 2) % 1) * 2
+      const f = Math.max(0, step - 1)
+      const offset = (((step < 1 ? 0.5 - step : f * f * (3 - 2 * f) - 0.5) * stride) / 2) * weight
+      const lift = 0.122 * sin(PI * f) ** 2 * weight
+      const hip = leg.thigh.position.copy(leg.h).add(sway)
+      const ankle = leg.boot.position.copy(leg.a).addScaledVector(direction, offset)
+      ankle.y += lift
+      leg.boot.rotation.x = -lift * 1.6 * sin(2 * PI * f)
+      leg.arm.position.copy(leg.r).add(sway)
+      leg.arm.rotation.set(offset * direction.z * 1.33, 0, -offset * direction.x * 0.42)
+      // Two-link IK, with knees bending toward local -Z. Fade to the exact rest
+      // pose at both ends, even when the traveled distance isn't a whole stride.
+      const axis = ankle.clone().sub(hip)
+      const d = axis.length()
+      axis.normalize()
+      const along = (leg.upper.lengthSq() - leg.lower.lengthSq() + d * d) / (2 * d)
+      const bend = new T.Vector3(0, 0, -1).addScaledVector(axis, axis.z).normalize()
+      const target = hip
+        .clone()
+        .addScaledVector(axis, along)
+        .addScaledVector(bend, Math.sqrt(Math.max(0, leg.upper.lengthSq() - along ** 2)))
+      const knee = leg.calf.position.copy(leg.k).lerp(target, weight)
+      leg.thigh.quaternion.setFromUnitVectors(
+        leg.upper.clone().normalize(),
+        knee.clone().sub(hip).normalize(),
+      )
+      leg.calf.quaternion.setFromUnitVectors(
+        leg.lower.clone().normalize(),
+        ankle.clone().sub(knee).normalize(),
+      )
+    }
     for (const wave of tails) wave(seconds)
   }
   root.userData.update(0)
@@ -506,14 +601,14 @@ function visorMaterial(T) {
 }
 
 // World time is supplied by the timeline, so a scrub or export reproduces a pose.
-function ribbon(T, root, length, width, layer) {
+function ribbon(T, root, length, width, layer, partner) {
   const geometry = new T.PlaneGeometry(1, 1, 42, 6)
   const pos = geometry.attributes.position,
     uv = geometry.attributes.uv
   const colors = []
   for (let i = 0; i < pos.count; i++) {
     const hem = Math.abs(uv.getY(i) - 0.5) > 0.47
-    const color = new T.Color(layer ? 0xdf1e07 : 0xff320b)
+    const color = new T.Color(partner ? (layer ? 0x09a5c2 : 0x22f1fa) : layer ? 0xdf1e07 : 0xff320b)
     color.multiplyScalar((hem ? 0.64 : 1) * Math.min(1, 0.49 + 1.8 * uv.getX(i)))
     colors.push(color.r, color.g, color.b)
   }
@@ -522,7 +617,7 @@ function ribbon(T, root, length, width, layer) {
     side: T.DoubleSide,
     vertexColors: true,
     roughness: 0.96,
-    emissive: 0x540400,
+    emissive: partner ? 0x002b35 : 0x540400,
   })
   const mesh = new T.Mesh(geometry, mat)
   mesh.castShadow = mesh.receiveShadow = true
