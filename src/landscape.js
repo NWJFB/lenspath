@@ -203,6 +203,7 @@ const terrainShader = /* glsl */ `
     #include <shadowmap_pars_fragment>
     #include <shadowmask_pars_fragment>
     uniform sampler2D footprint;
+    uniform vec4 actorFeet[4];
   #endif
   varying vec3 world, face;
   varying vec2 variation;
@@ -252,9 +253,15 @@ const terrainShader = /* glsl */ `
       float albedo = .81+.20*base+.13*ripple+.26*(dust-.5);
       c *= albedo*(.76 + .24*variation.x)*(1.-local*.24);
       c += silver * sandGlint * .26 * angle * hardShadow;
-      c *= 1.-.67*contact((p-vec2(.145,.025))*vec2(9.,5.))
-              -.67*contact((p+vec2(.18,.04))*vec2(9.,5.))
-              -.19*contact(p*vec2(2.2,3.5));
+      for(int i=0; i<4; i++) {
+        vec4 foot = actorFeet[i];
+        if(foot.w <= 0.) continue;
+        float a = cos(foot.z), b = sin(foot.z);
+        vec2 q = mat2(a,b,-b,a)*(p-foot.xy)*(1.9/foot.w);
+        c *= 1.-.62*contact((q-vec2(.145,.025))*vec2(9.,5.))
+                -.62*contact((q+vec2(.18,.04))*vec2(9.,5.))
+                -.22*contact(q*vec2(2.2,3.5));
+      }
     #elif defined(ROCK)
       // Fracture lines cut across the bedding, with a slow tilt in the strata.
       vec2 uv = vec2(p.x+.65*p.y,world.y + .029*p.x + .017*p.y);
@@ -600,6 +607,7 @@ function makeCrossing(THREE) {
 export function createLandscape(scene, THREE) {
   const { texture, sample } = createNoise(THREE)
   const uniforms = {
+    actorFeet: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, 0)) },
     noiseMap: { value: texture },
     seconds: { value: 0 },
     night: { value: 0 },
@@ -676,6 +684,13 @@ export function createLandscape(scene, THREE) {
   setLight('dusk')
   return {
     setLight,
+    contacts(actors) {
+      uniforms.actorFeet.value.forEach((v, i) => {
+        const actor = actors[i]
+        if (actor) v.set(actor.x, actor.z, (actor.yaw * Math.PI) / 180, actor.height)
+        else v.w = 0
+      })
+    },
     update(t) {
       uniforms.seconds.value = t
     },
