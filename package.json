@@ -1,0 +1,27 @@
+{
+  "name": "lenspath",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline bilingual 3D shot planning with a local camera-intent classifier and Three.js.",
+  "license": "MIT",
+  "repository": "github:NWJFB/lenspath",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "node --watch-path=src build.js",
+    "test": "node --test test/*.test.js",
+    "build": "node build.js",
+    "smoke": "node test/browser.js"
+  },
+  "dependencies": {
+    "@tabler/icons": "3.35.0",
+    "fflate": "0.8.4",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0"
+  }
+}
