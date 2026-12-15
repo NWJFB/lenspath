@@ -308,7 +308,7 @@ export function parseProject(raw) {
     return actors ? extendShot(shot, s, actors) : shot
   })
   if (actors) {
-    if (!['city', 'desert'].includes(p.set)) throw Error('未知场景')
+    if (!['city', 'desert', 'studio'].includes(p.set)) throw Error('未知场景')
     return { version: 2, title: plainText(p.title, 40), set: p.set, actors, aspect: p.aspect, shots }
   }
   return { version: 1, title: plainText(p.title, 40), aspect: p.aspect, shots }
