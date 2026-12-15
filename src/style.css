@@ -953,3 +953,502 @@ dialog::backdrop {
     font-size: 10px;
   }
 }
+
+#safety,
+#subtitle {
+  position: absolute;
+  pointer-events: none;
+}
+#safety {
+  inset: 5%;
+  border: 1px dashed #ffffffa1;
+}
+#safety::after {
+  content: '';
+  position: absolute;
+  inset: 5.56%;
+  border: 1px solid #ffffff52;
+}
+#subtitle {
+  bottom: 9%;
+  width: 80%;
+  left: 10%;
+  font-weight: 600;
+  font-size: clamp(13px, 1.44vw, 23px);
+  line-height: 1.55;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: white;
+  text-shadow:
+    0 1px 5px black,
+    1px 1px 1px #111,
+    -1px -1px 1px #111;
+  max-height: 35%;
+  overflow: auto;
+}
+.scene {
+  font-family: inherit;
+}
+#shotLabel {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: #101114;
+  border-radius: 8px;
+  padding: 4px;
+}
+.tabs button {
+  padding: 0 6px;
+  font-size: 12px;
+  flex: auto;
+  min-height: 32px;
+  color: #adb0b9;
+  white-space: nowrap;
+}
+.tabs button[aria-pressed='true'] {
+  background: #303139;
+  color: var(--lime);
+}
+.tabs svg {
+  width: 16px;
+}
+aside > .tabs {
+  margin: 14px 18px 0;
+}
+aside .line #switchMode,
+aside .line #keyframe,
+#loadModel {
+  color: var(--lime);
+}
+aside .line #switchMode {
+  font-size: 11px;
+  padding: 0 6px;
+  border: 1px solid #424a36;
+  border-radius: 6px;
+}
+#keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#keys button {
+  font: 12px var(--mono);
+  min-height: 26px;
+  padding: 0 6px;
+  border: 1px solid #3b3d44;
+}
+#keys button[aria-pressed='true'] {
+  color: var(--lime);
+  border-color: var(--lime);
+}
+.toolsRow {
+  margin-top: 11px;
+}
+.toolsRow svg {
+  width: 17px;
+}
+#feedback,
+#assetsNotice,
+.hint,
+.mapTools small {
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.6;
+}
+#assetsNotice {
+  margin: 10px 18px 0;
+  color: #ffc171;
+}
+.hint,
+#feedback {
+  margin-top: 10px;
+}
+.sublabel {
+  margin: 18px 0 9px;
+}
+.field,
+#actor {
+  padding: 8px 10px;
+  background: #222329;
+  border-radius: 6px;
+  border: 1px solid #393b43;
+  color: white;
+  width: 100%;
+  font: inherit;
+}
+.cast {
+  margin: 13px 0;
+}
+#actor {
+  width: auto;
+  min-width: 0;
+  flex: 1;
+}
+#actorPanel button {
+  white-space: nowrap;
+}
+#map {
+  display: block;
+  width: 100%;
+  margin: 12px 0 3px;
+  border-radius: 9px;
+  cursor: crosshair;
+  touch-action: none;
+}
+#coords {
+  margin: 8px 0 14px;
+}
+#content progress {
+  width: 100%;
+  accent-color: var(--lime);
+}
+@media (min-width: 901px) {
+  main {
+    grid-template-columns: minmax(0, 1fr) clamp(326px, 24vw, 392px);
+  }
+  aside section {
+    padding: 13px 18px 15px;
+  }
+  #ranges {
+    padding: 7px 0;
+  }
+  .parameter {
+    min-height: clamp(34px, 4.33vh, 45px);
+  }
+  .name {
+    margin: 9px 0 14px;
+  }
+}
+@media (max-width: 900px) {
+  aside {
+    display: block;
+  }
+  .director {
+    border-right: 0;
+  }
+}
+@media (max-width: 700px) {
+  .stagebar .live,
+  .stagebar strong,
+  .stagebar .sep,
+  #shotLabel,
+  .scene i:first-child {
+    display: none;
+  }
+  .aspect {
+    padding: 0 4px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .stagebar {
+    justify-content: space-between;
+  }
+  .stagebar .grow {
+    flex: 0;
+  }
+}
+@media (max-width: 360px) {
+  .aspect i:first-child {
+    display: none;
+  }
+  .stagebar button {
+    padding: 0 4px;
+  }
+}
+
+#check {
+  font-size: 12px;
+  color: var(--lime);
+  gap: 3px;
+}
+#check svg {
+  width: 17px;
+}
+#content button {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: left;
+}
+@media (max-width: 440px) {
+  .boardbar > i,
+  .boardbar .sep {
+    display: none;
+  }
+  .boardbar {
+    gap: 2px;
+  }
+  .boardbar button {
+    padding: 0 4px;
+  }
+  #count {
+    white-space: nowrap;
+    font-size: 11px;
+  }
+}
+@media (max-width: 355px) {
+  .boardbar strong {
+    display: none;
+  }
+}
+
+#openLab {
+  border: 1px solid #455039;
+  color: var(--lime);
+  background: #c3fa6508;
+  font-size: 13px;
+  padding: 0 11px;
+  white-space: nowrap;
+  margin-right: 8px;
+}
+#openLab:hover {
+  background: #c3fa6516;
+}
+#lab {
+  width: min(1080px, 96vw);
+  padding: 0;
+  max-height: 94dvh;
+  overflow: auto;
+  border-radius: 16px;
+}
+.labHeader,
+.labFooter,
+.labSetup,
+.labScrub {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.labHeader {
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--stroke);
+}
+.badge {
+  font-size: 11px;
+  color: var(--mute);
+}
+.labViews {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 15px 20px 0;
+}
+.take {
+  min-width: 0;
+}
+.takeTitle {
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  margin: 0 0 7px;
+  font-weight: 600;
+}
+.takeTitle button,
+.labScrub button,
+.labSetup button:not(.primary),
+.labFooter button:not(.primary) {
+  font-size: 12px;
+  background: var(--soft);
+  border: 1px solid #3a3c42;
+  color: #d5d6de;
+  white-space: nowrap;
+  padding: 0 10px;
+}
+.takeTitle button + button {
+  margin-left: 6px;
+}
+.monitor {
+  width: 100%;
+  aspect-ratio: 16/9;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #0d0f12;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #35373b;
+  color: #a5abb4;
+}
+#chooseVideo,
+#modelHint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 12px;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+}
+#chooseVideo svg,
+#modelHint svg {
+  width: 34px;
+  height: 34px;
+  stroke-width: 1.25;
+  color: #616974;
+}
+#chooseVideo strong {
+  font-size: 14px;
+  color: var(--lime);
+}
+#sourceVideo,
+#modelView,
+#joints {
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#modelView {
+  touch-action: none;
+  cursor: grab;
+}
+#joints {
+  pointer-events: none;
+}
+.labScrub {
+  margin: 12px 20px;
+}
+.labScrub input {
+  flex: 1;
+}
+.labScrub output {
+  font: 12px var(--mono);
+  min-width: 56px;
+}
+.labSetup {
+  padding: 15px 20px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--stroke);
+}
+.labSetup label {
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #d0d4db;
+  white-space: nowrap;
+}
+.labSetup input,
+.labSetup select {
+  background: #26282f;
+  border: 1px solid #3a3e47;
+  padding: 6px 7px;
+  border-radius: 6px;
+  font: 13px inherit;
+  accent-color: var(--lime);
+}
+.labSetup input[type='number'] {
+  width: 66px;
+}
+#processVideo {
+  margin-left: auto;
+}
+#labInfo {
+  color: var(--mute);
+  font-size: 13px;
+  padding: 0 20px 16px;
+  overflow-wrap: anywhere;
+}
+#scan {
+  margin: 0 20px 6px;
+  width: calc(100% - 40px);
+  accent-color: var(--lime);
+}
+.labFooter {
+  border-top: 1px solid var(--stroke);
+  padding: 14px 20px;
+  flex-wrap: wrap;
+  background: #151619;
+}
+.labFooter span {
+  font-size: 12px;
+  color: #a3a7b0;
+}
+@media (max-width: 760px) {
+  #openLab {
+    font-size: 12px;
+    gap: 4px;
+    padding: 0 6px;
+    margin-right: 0;
+  }
+  #openLab i {
+    display: none;
+  }
+  #file {
+    max-width: 23%;
+  }
+  .labViews {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .labHeader,
+  .labFooter,
+  .labSetup {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .labScrub {
+    margin: 4px 12px 12px;
+  }
+  #labInfo {
+    padding: 0 12px 10px;
+  }
+  .labFooter span:first-child {
+    width: 100%;
+  }
+  #applyClip {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 550px) {
+  .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  #help,
+  header > .sep {
+    display: none;
+  }
+  #file {
+    margin-right: 0;
+  }
+  .labViews {
+    grid-template-columns: 1fr;
+  }
+  .takeTitle {
+    margin-bottom: 4px;
+  }
+  .monitor {
+    max-height: 26dvh;
+  }
+  #lab {
+    max-height: 96dvh;
+  }
+}
+@media (max-width: 400px) {
+  #file {
+    max-width: 22%;
+  }
+  header button {
+    padding: 0 6px;
+  }
+  .labFooter {
+    gap: 4px;
+  }
+  .labFooter button:not(.primary) {
+    padding: 0 6px;
+  }
+}
+@media (max-width: 345px) {
+  header .brand {
+    display: none;
+  }
+}
