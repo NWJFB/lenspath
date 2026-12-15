@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#131415">
+<meta name="description" content="Lenspath 3D 运镜分镜台，输入中英文镜头描述，预览相机运动，离线导出首帧、工程和视频提示词。">
+<title>Lenspath · 3D 运镜分镜台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23151616' rx='7'/%3E%3Cpath d='M5 24L13 8H19L11 24M15 24L23 8H29L21 24' fill='%23c5f865'/%3E%3C/svg%3E">
+<!--style-->
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo" aria-hidden="true"></span>Lenspath</div>
+  <span class="sep"></span>
+  <button id="file" title="项目菜单"><i data-i="folder"></i><strong id="title">荒星来信</strong><i data-i="chevron-down"></i></button>
+  <span class="grow"></span>
+  <button id="undo" title="撤销 (Ctrl+Z)" data-i="arrow-back-up" disabled></button>
+  <button id="redo" title="重做 (Ctrl+Shift+Z)" data-i="arrow-forward-up" disabled></button>
+  <span class="sep tools"></span>
+  <button id="help" title="使用帮助 (?)" data-i="help-circle"></button>
+  <button id="export" class="primary"><i data-i="download"></i>导出<span class="wide">分镜</span></button>
+</header>
+<main>
+  <section class="stage" id="stage" aria-label="三维预览和播放">
+    <div class="stagebar">
+      <span class="live"></span><strong>3D 取景器</strong><span class="sep"></span><span id="shotLabel"></span>
+      <span class="grow"></span>
+      <label class="aspect"><i data-i="aspect-ratio"></i><span id="ratio">16:9</span><i data-i="chevron-down"></i>
+        <select id="aspect" aria-label="项目画幅"><option>16:9</option><option>2.39:1</option><option>9:16</option><option>1:1</option></select>
+      </label>
+      <button id="grid" title="三分线 (G)" aria-pressed="false" data-i="grid-3x3"></button>
+      <button id="capture" title="导出当前画面 (PNG)" data-i="camera"></button>
+      <button id="expand" title="放大预览 (F)" data-i="maximize"></button>
+    </div>
+    <div class="matte" id="matte">
+      <div id="gate">
+        <canvas id="canvas" aria-label="3D 预览，拖动旋转，滚轮调整距离"></canvas>
+        <div class="thirds" hidden></div>
+        <div class="marks"></div>
+        <div id="readout"></div>
+      </div>
+      <div id="loading" role="status">正在搭建三维场景…</div>
+    </div>
+    <nav class="transport" aria-label="播放控制">
+      <button id="previous" data-i="player-skip-back" title="上一镜 (←)"></button>
+      <button id="play" data-i="player-play" title="播放 (空格)"></button>
+      <button id="next" data-i="player-skip-forward" title="下一镜 (→)"></button>
+      <output id="current">00:00:00</output>
+      <div id="timeline"><input id="scrub" aria-label="时间轴" type="range" min="0" step="0.001" value="0"><div id="cuts"></div></div>
+      <output id="total"></output>
+      <button id="loop" data-i="repeat" title="循环播放" aria-pressed="false"></button>
+    </nav>
+  </section>
+  <section class="board" aria-label="分镜序列">
+    <div class="boardbar"><i data-i="movie"></i><strong>分镜序列</strong><span id="count"></span>
+      <span class="grow"></span>
+      <button id="left" data-i="chevron-left" title="镜头前移"></button>
+      <button id="right" data-i="chevron-right" title="镜头后移"></button>
+      <span class="sep"></span>
+      <button id="duplicate" data-i="copy" title="复制镜头"></button>
+      <button id="remove" data-i="trash" title="删除镜头 (Delete)"></button>
+    </div>
+    <div id="strip"></div>
+  </section>
+  <aside>
+    <section class="director">
+      <div class="line"><i class="accent" data-i="sparkles"></i><h2>AI 分镜</h2><span class="grow"></span><button id="example">换个示例<i data-i="refresh"></i></button></div>
+      <div class="compose">
+        <textarea id="brief" aria-label="用中文或英文描述运镜" rows="3" maxlength="1200" placeholder="描述一组镜头，用分号或换行分隔…">黄昏，远景缓慢推进 5 秒；从侧面环绕宇航员 4 秒；最后用 85mm 正面特写定格 3 秒。</textarea>
+        <div class="line"><small>本地推理</small><span class="grow"></span><button id="generate" class="primary"><i data-i="wand"></i>生成分镜</button></div>
+      </div>
+    </section>
+    <section class="settings">
+      <div class="line"><i data-i="adjustments-horizontal"></i><h2>镜头参数</h2><span class="grow"></span><button id="prompt" title="查看当前分镜的视频提示词"><i data-i="file-text"></i>提示词</button></div>
+      <div class="line name"><span id="index">01</span><input id="name" aria-label="镜头名称" maxlength="30"><i data-i="pencil"></i></div>
+      <div class="label">运镜方式</div><div id="motions"></div>
+      <div id="ranges"></div>
+      <div class="label">环境光线</div><div id="lights"></div>
+    </section>
+  </aside>
+</main>
+<dialog id="modal"><div class="line"><h2 id="heading"></h2><span class="grow"></span><button id="close" title="关闭" data-i="x"></button></div><div id="content"></div></dialog>
+<input type="file" id="input" accept=".json" hidden>
+<div id="toast" hidden role="status"></div>
+<noscript>使用 Lenspath 需要 JavaScript 和 WebGL 2。</noscript>
+<!--bundle-->
+</body></html>
