@@ -1,3 +1,6 @@
+import { setupReference } from './reference.js'
+import { setupMulticam } from './multicam.js'
+import { localKeys, detachCamera, seconds } from './model.js'
 import { setupMotionLab } from './capture.js'
 import { review, fitAll } from './check.js'
 import { blockingPanel } from './panel.js'
@@ -245,7 +248,7 @@ let timer
 function queuePreviews(delay = 50) {
   clearTimeout(timer)
   timer = setTimeout(function renderNext() {
-    if (playing || !stage || modal.open) return
+    if (playing || !stage || document.querySelector('dialog[open]')) return
     for (const [i, s] of project.shots.entries()) {
       const img = strip.children[i].querySelector('img')
       const id = JSON.stringify([s, elapsed(i), project.aspect, project.set, project.actors])
@@ -284,7 +287,7 @@ function renderStrip() {
     img.alt = ''
     img.draggable = false
     node(still, 'span', two(i + 1))
-    node(still, 'small', s.duration + 's')
+    node(still, 'small', seconds(s.duration) + 's')
     const info = node(btn, 'div', null, 'line')
     node(info, 'strong', s.name)
     node(info, 'em', movement(s))
@@ -303,7 +306,7 @@ function renderStrip() {
 }
 function timing() {
   const length = total(project)
-  text('count', project.shots.length + ' 镜 · ' + length + ' 秒')
+  text('count', project.shots.length + ' 镜 · ' + seconds(length) + ' 秒')
   text('total', frameTime(length))
   $('scrub').max = length
   $('cuts').replaceChildren()
@@ -319,14 +322,25 @@ for (const [field, [label, min, max, step, unit]] of Object.entries(controls)) {
   const box = node(row, 'div', null, 'number'),
     num = node(box, 'input')
   node(box, 'span', unit)
+  const isDuration = field === 'duration'
   Object.assign(input, { id: field, type: 'range', min, max, step })
   Object.assign(num, { type: 'number', min, max, step })
+  if (isDuration) {
+    input.min = num.min = 1 / 24
+    input.step = 1 / 24
+    num.step = 'any'
+  }
   num.setAttribute('aria-label', label + '数值')
-  input.oninput = () => adjust(field, Number(input.value))
+  input.oninput = () => adjust(field, isDuration ? Math.round(+input.value * 24) / 24 : Number(input.value))
   num.onchange = () => {
     if (num.value === '') {
       num.value = current()[field]
       return
+    }
+    if (isDuration) {
+      const v = clamp(Math.round(+num.value * 24), 1, 360) / 24
+      num.value = seconds(v)
+      return adjust(field, v)
     }
     const v = clamp(Number(num.value), min, max)
     adjust(field, Number((Math.round(v / step) * step).toFixed(2)))
@@ -358,7 +372,7 @@ function lensControls() {
       String(Math.abs(phase - Number(btn.dataset.t)) < 0.5 / (24 * s.duration)),
     )
   for (const [field, [input, num]] of Object.entries(sliders)) {
-    if (document.activeElement !== num) input.value = num.value = +s[field].toFixed(2)
+    if (document.activeElement !== num) input.value = num.value = seconds(s[field])
     position(input)
   }
 }
@@ -369,7 +383,8 @@ function inspector() {
   ks.replaceChildren()
   ks.hidden = !s.keys
   if (s.keys) {
-    for (const k of s.keys) {
+    const keys = localKeys(s)
+    for (const k of keys) {
       const btn = node(ks, 'button', +(k.t * s.duration).toFixed(2) + 's')
       btn.dataset.t = k.t
       btn.onclick = () => setPhase(k.t)
@@ -377,10 +392,11 @@ function inspector() {
     const del = node(ks, 'button', '删除点')
     del.title = '删除当前中间帧，首尾关键帧请切换运镜预设来清除'
     del.onclick = () => {
-      const i = s.keys.findIndex((k) => Math.abs(k.t - phase) < 0.5 / (24 * s.duration))
-      if (i <= 0 || i === s.keys.length - 1)
+      const i = keys.findIndex((k) => Math.abs(k.t - phase) < 0.5 / (24 * s.duration))
+      if (i <= 0 || i === keys.length - 1)
         return notify('请先选择中间关键帧，点击上方运镜预设可清除全部关键帧')
       begin()
+      detachCamera(s)
       s.keys.splice(i, 1)
       edited()
     }
@@ -427,7 +443,7 @@ function refresh() {
 function edited() {
   inspector()
   const card = strip.children[index]
-  card.querySelector('small').textContent = current().duration + 's'
+  card.querySelector('small').textContent = seconds(current().duration) + 's'
   card.querySelector('em').textContent = movement(current())
   timing()
   draw()
@@ -454,8 +470,9 @@ function editableCamera() {
 }
 function adjust(field, value) {
   const s = current()
-  if (!s.keys && s[field] === value) return inspector()
+  if (!s.keys && s[field] === value && !(field === 'motion' && s.cameraTrim)) return inspector()
   begin(field + index + phase)
+  if (field === 'motion') detachCamera(s)
   if (field === 'motion' && s.keys) {
     const k = s.keys[0]
     for (const f of cameraFields) s[f] = Math.round(k[f] / controls[f][3]) * controls[f][3]
@@ -635,7 +652,7 @@ bind('generate', () => {
     }
     $('feedback').hidden = !notes.length
     text('feedback', notes.join(' · '))
-    notify('已替换为 ' + project.shots.length + ' 镜 · ' + total(project) + ' 秒，可撤销')
+    notify('已替换为 ' + project.shots.length + ' 镜 · ' + seconds(total(project)) + ' 秒，可撤销')
   } catch (err) {
     notify(err.message)
   }
@@ -906,8 +923,7 @@ bind('export', () => {
 
 window.addEventListener('keydown', (e) => {
   if (
-    $('lab').open ||
-    modal.open ||
+    document.querySelector('dialog[open]') ||
     e.isComposing ||
     ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)
   )
@@ -957,7 +973,7 @@ canvas.addEventListener('webglcontextlost', (e) => {
   text('loading', '图形上下文丢失，请先保存 JSON 再刷新页面。')
   $('loading').hidden = false
 })
-setupMotionLab({
+const openMotion = setupMotionLab({
   getStage: () => stage,
   pause,
   apply: (p) => {
@@ -967,6 +983,66 @@ setupMotionLab({
     notify('白模已载入，按空格播放。可撤销回原工程，记得保存完整 ZIP。')
   },
 })
+const resumeStage = () => {
+  stage?.setProject(project)
+  draw()
+  queuePreviews()
+}
+bind(
+  'openMulti',
+  setupMulticam({
+    get: () => ({ project, index, stage }),
+    pause,
+    notify,
+    close: resumeStage,
+    apply(shots) {
+      const p = structuredClone(project)
+      p.shots.splice(index, 1, ...shots)
+      const validated = parseProject(JSON.stringify(p))
+      begin()
+      project = validated
+      phase = 0
+      refresh()
+      notify('已替换当前镜头 · ' + shots.length + ' 段，可撤销')
+    },
+  }),
+)
+bind(
+  'openRef',
+  setupReference({
+    pause,
+    close: resumeStage,
+    openMotion,
+    get: () => project,
+    apply(p) {
+      replace(parseProject(JSON.stringify(p)))
+      $('shotTab').click()
+      notify('已套用参考节奏 · ' + p.shots.length + ' 镜，可撤销')
+    },
+    stills() {
+      if (!stage) return []
+      const p = nightDemo()
+      stage.setProject(p)
+      try {
+        return [0, 2, 3].map((i) => stage.snapshot(p.shots[i], 0.48, p.aspect, 2 * i + 1, 460))
+      } finally {
+        resumeStage()
+      }
+    },
+    async sample(signal, onProgress) {
+      if (!stage) throw Error('试拆示例需要 WebGL 2，仍可导入本地视频。')
+      const p = nightDemo()
+      for (const s of p.shots) s.duration = 2
+      stage.setProject(p)
+      try {
+        const { blob, format } = await renderVideo(p, stage.snapshot, { extent: 640, signal, onProgress })
+        return new File([blob], '雨夜接头.' + format, { type: blob.type })
+      } finally {
+        resumeStage()
+      }
+    },
+  }),
+)
 refresh()
 requestAnimationFrame(() => {
   try {
@@ -982,4 +1058,6 @@ requestAnimationFrame(() => {
     text('loading', '无法启动 WebGL 2，请开启浏览器硬件加速并刷新。仍可编辑、导出文字和工程。')
   }
   if (initialWarning) notify(initialWarning)
+  if (location.hash === '#breakdown') $('openRef').click()
+  if (location.hash === '#multicam') $('openMulti').click()
 })

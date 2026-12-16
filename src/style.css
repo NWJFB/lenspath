@@ -1452,3 +1452,121 @@ aside .line #switchMode {
     display: none;
   }
 }
+
+#openRef,#openMulti{color:var(--lime);white-space:nowrap;font-size:13px}
+#openRef{background:#c3fa6510;padding:0 12px}
+#openMulti{margin-right:4px}
+#reference[open]{width:min(1540px,97vw);height:min(1060px,94dvh);max-width:none;max-height:none;display:flex;flex-direction:column;padding:0;overflow:hidden;font-size:13px;background:var(--bg)}
+#reference [hidden]{display:none!important}
+#reference button{white-space:nowrap}
+#reference button:not(.primary):not(:disabled){color:#d3d6db}
+#reference button:not(:disabled):hover,#reference [aria-pressed="true"]:not(:disabled){color:var(--lime)!important;background:#c3fa6515}
+#reference button.primary:hover:not(:disabled){color:var(--bg)!important;background:#d2ff8d}
+#reference small,#rfInfo,#rfName{color:var(--mute);font-size:12px}
+#reference label{font-size:12px;color:#b4b7c0;display:block}
+#reference textarea,#reference select,#reference input:not([type=range]){width:100%;background:#131417;border:1px solid var(--stroke);border-radius:6px;color:var(--fg);padding:7px 9px;font-size:13px;margin:4px 0 0;height:auto;line-height:1.6}
+#reference textarea{display:block;resize:vertical}
+#reference output,#rfID,.rfEyebrow,#rfScore{font:12px var(--mono);color:var(--lime)}
+.rfRow{display:flex;align-items:center;gap:9px;min-width:0}
+.rfHead,.rfFoot{background:var(--panel);padding:10px 19px;flex:none}
+.rfHead{border-bottom:1px solid var(--stroke)}
+.rfHead strong{font-size:16px;flex:none}
+#rfName{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;border-left:1px solid var(--stroke);padding-left:12px}
+#rfClose{font-size:21px;line-height:1}
+.rfFoot{border-top:1px solid var(--stroke)}
+#rfInfo{flex:1}
+#rfBody{min-height:0;flex:1;overflow:auto}
+#rfWelcome{display:flex;flex-direction:column;min-height:100%;justify-content:center;align-items:center;padding:30px 20px;text-align:center;background:radial-gradient(ellipse at top,#263131 0,transparent 65%)}
+#rfPosters{display:flex;gap:6px;max-width:100%;margin-bottom:40px;justify-content:center}
+#rfPosters canvas{width:min(27vw,390px);height:auto;min-width:0;border-radius:5px;box-shadow:0 6px 28px #0005}
+.rfEyebrow{letter-spacing:2px}
+#rfWelcome h2{font-size:clamp(21px,3vw,38px);letter-spacing:-.04em;margin:10px 0 0}
+#rfWelcome p,#rfBefore p{color:#acb1b8;line-height:1.95;font-size:14px}
+#rfWelcome button{min-height:42px;padding:0 20px}
+#rfWelcome .rfRow{margin:12px 0;justify-content:center;flex-wrap:wrap}
+#rfDemo,#rfLoad,#rfChoose,#rfApply,#rfSheet,#rfIn,#rfMotion,#rfStop{border:1px solid #454750}
+#rfWork{height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(355px,27vw,410px)}
+#rfLeft{min-width:0;display:flex;flex-direction:column;overflow:auto}
+.rfSetup,#rfControl{padding:10px 16px;flex:none}
+.rfSetup{flex-wrap:wrap}
+#reference .rfSetup input[type=number]{width:74px;font-family:var(--mono);padding:4px 6px;margin:0 2px}
+#rfScreen{position:relative;flex:1;background:#050506;min-height:150px}
+#rfPlayer{position:absolute;width:100%;height:100%;inset:0;object-fit:contain;cursor:pointer}
+#rfControl button,#rfRight button{font-size:12px;background:#24262b;min-height:29px}
+#rfControl .rfRow{gap:6px;flex-wrap:wrap}
+#reference #rfPlay,#reference #rfCut,#reference #rfCopy{color:var(--lime);background:#c3fa6517}
+#rfRail{height:30px;position:relative;margin:8px 0}
+#rfBars{display:flex;position:absolute;inset:6px 7px;background:#222429;border-radius:4px;overflow:hidden}
+#rfBars div{background:#34373e;box-shadow:inset 1px 0 #91959a}
+#rfBars .rfActive{background:#637f3d}
+#reference input#rfSeek{width:100%;height:30px;margin:0;position:relative;cursor:ew-resize;background:none;display:block}
+#reference #rfSeek::-webkit-slider-runnable-track{background:none}
+#reference #rfSeek::-webkit-slider-thumb{width:3px;height:28px;border-radius:0;background:var(--lime);box-shadow:0 0 4px #000;margin-top:-12px}
+#rfOptions label{display:flex;align-items:center;gap:8px}
+#reference #rfSense{width:94px;--pos:50%}
+#rfStrip{position:relative;overflow:auto;flex:none;display:flex;gap:8px;padding:2px 16px 12px}
+#rfStrip button{padding:0;overflow:hidden;display:block;flex:none;background:var(--panel);border:2px solid transparent;text-align:left}
+#rfStrip button[aria-pressed=true]{border-color:var(--lime)}
+#rfStrip img{width:clamp(108px,11vw,170px);aspect-ratio:16/9;display:block;object-fit:contain;background:#08090b}
+#rfStrip span{display:block;font:12px var(--mono);padding:6px 8px;white-space:pre}
+#rfRight{background:var(--panel);border-left:1px solid var(--stroke);padding:16px 18px;overflow:auto}
+#rfRight .rfRow>label{flex:1;min-width:0}
+#rfBefore{margin:12px auto;max-width:420px}
+#rfEdit{display:flex;flex-direction:column;gap:10px}
+#rfID{white-space:nowrap;letter-spacing:1px;font-weight:bold}
+#rfTrio,#rfColors{display:flex;gap:4px}
+#rfTrio button{position:relative;flex:1;min-width:0;padding:0;overflow:hidden;aspect-ratio:1.58}
+#rfTrio img{width:100%;height:100%;object-fit:contain;background:#080809}
+#rfTrio span{position:absolute;bottom:3px;left:3px;background:#111b;border-radius:3px;padding:0 4px;font-size:11px}
+#rfColors{overflow:hidden;border-radius:5px;gap:0}
+#rfColors button{border-radius:0;flex:1}
+#rfScore{align-self:flex-end;margin-bottom:7px}
+#reference #rfTitle,#reference #rfPrompt{margin:0}
+#reference #rfPrompt{font-size:12px;color:#c8cbd4}
+#rfBusy{position:absolute;inset:0;background:#0e0f12ed;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;z-index:5}
+#rfProgress{accent-color:var(--lime);width:min(68vw,400px);height:8px}
+@media(max-width:930px){
+ #reference[open]{width:100vw;height:100dvh;border:0;border-radius:0}
+ #rfWork{display:block;height:auto}
+ #rfLeft{overflow:visible}
+ #rfScreen{flex:none;height:clamp(170px,36dvh,450px)}
+ #rfRight{border:0;border-top:1px solid var(--stroke);overflow:visible}
+ #rfTrio button{max-height:150px}
+ #rfInfo{font-size:11px}
+ #openMulti i{display:none}
+ #openRef{padding:0 6px;font-size:12px}
+ #openRef i{display:none}
+}
+@media(max-width:700px){
+ #reference .rfRow{gap:5px}
+ #reference .rfRow button{font-size:12px;padding:0 7px;min-height:30px}
+ #reference #rfClose{font-size:21px}
+ .rfHead,.rfFoot,.rfSetup,#rfControl,#rfRight{padding:9px 10px}
+ .rfFoot{flex-wrap:wrap;justify-content:flex-end}
+ #rfInfo{flex-basis:100%}
+ #rfDims{display:none}
+ #reference .rfSetup input[type=number]{width:60px}
+ #rfControl .rfRow{gap:4px}
+ #rfStrip{padding:3px 10px 10px}
+ #rfStrip img{width:109px}
+ #rfStats{font-size:12px}
+ #reference #rfSense{width:55px}
+ #openMulti{font-size:12px;padding:0 4px;margin:0}
+ #rfWelcome p{font-size:13px}
+ #rfPosters{gap:3px}
+}
+@media(max-width:560px){
+ header .brand,.stagebar #shotLabel{display:none}
+ #file{max-width:22%;padding-left:0}
+ header{padding:0 6px;gap:2px}
+ #file i:first-child{display:none}
+}
+@media(max-width:410px){header #redo{display:none} #grid{display:none} #file{max-width:20%} }
+@media(max-width:350px){header #undo{display:none} #safe{display:none}}
+#poseQuality:not([hidden]){display:flex;gap:10px;padding:0 20px;align-items:center;font:12px var(--mono)}
+#poseBand{display:flex;flex:1;min-width:0;height:14px;border-radius:3px;overflow:hidden;gap:1px}
+#poseBand button{flex:1 1 0;padding:0;min-height:0;height:100%;border-radius:0;background:#709748}
+#poseBand .gap{background:#e58a39}
+#poseBand button:hover,#poseBand [aria-current=true]{background:#fff}
+#poseNext{font-size:12px}
+@media(max-width:500px){#poseQuality:not([hidden]){padding:0 10px;gap:4px}#poseBand{gap:0}}

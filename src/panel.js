@@ -1,4 +1,4 @@
-import { actor, mark, clamp, pose } from './model.js'
+import { detachBlocking, actor, mark, clamp, pose } from './model.js'
 import { actorPose } from './actors.js'
 
 export function blockingPanel({ get, begin, refresh, edited, seekPhase, notify }) {
@@ -71,6 +71,7 @@ export function blockingPanel({ get, begin, refresh, edited, seekPhase, notify }
   }
   $('hold').onclick = () => {
     begin()
+    detachBlocking(get().shot, get().project.actors)
     const b = mark(get().shot, active())
     Object.assign(b, { toX: b.x, toZ: b.z, toYaw: b.yaw })
     endpoint(false)
@@ -91,6 +92,7 @@ export function blockingPanel({ get, begin, refresh, edited, seekPhase, notify }
     const { index, project, shot } = get()
     if (!index) return
     begin()
+    detachBlocking(shot, project.actors)
     for (const a of project.actors) {
       const pos = actorPose(a, project.shots[index - 1], 1)
       const old = shot.blocking?.find((b) => b.id === a.id)
@@ -149,6 +151,7 @@ export function blockingPanel({ get, begin, refresh, edited, seekPhase, notify }
     box.onchange = () => set(box)
   }
   function change(field, v) {
+    detachBlocking(get().shot, get().project.actors)
     const b = mark(get().shot, active())
     const dest = { x: 'toX', z: 'toZ', yaw: 'toYaw' }[field]
     if (!end && b[dest] === b[field]) b[dest] = v

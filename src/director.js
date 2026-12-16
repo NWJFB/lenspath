@@ -1,4 +1,4 @@
-import { actor, mark, limit, parseProject } from './model.js'
+import { seconds, detachBlocking, localKeys, actor, mark, limit, parseProject } from './model.js'
 // Two small, supervised nearest-neighbour models. The labelled examples are
 // original training data and ship with the planner, so inference also works offline.
 const stem = (word) => word.replace(/^([a-z]{3,}?)(ing|ed|es|s)$/, '$1').replace(/e$/, '')
@@ -284,6 +284,12 @@ export function shotPrompt(shot, aspect = '16:9', project) {
 
 const brief = (n) => Number(n.toFixed(2))
 function studioPrompt(s, p) {
+  if (s.trim) {
+    s = structuredClone(s)
+    detachBlocking(s, p.actors)
+    for (const b of s.blocking ?? [])
+      for (const k of ['x', 'z', 'yaw', 'toX', 'toZ', 'toYaw']) b[k] = brief(b[k])
+  }
   const cast = p.actors.filter((a) => a.visible)
   const set =
     p.set === 'studio'
@@ -304,7 +310,9 @@ function studioPrompt(s, p) {
     ' 米'
   const focus = cast.find((a) => a.id === s.focus)
   const path = s.keys
-    ? s.keys.map((k) => brief(s.duration * k.t) + ' 秒 · ' + view(k)).join('。平滑过渡至 ')
+    ? localKeys(s)
+        .map((k) => brief(s.duration * k.t) + ' 秒 · ' + view(k))
+        .join('。平滑过渡至 ')
     : view(s) + '。' + moves[s.motion][1].replace('宇航员', '主体')
   const actors = cast.map((a) => {
     const b = s.blocking?.find((b) => b.id === a.id) ?? a
@@ -328,7 +336,7 @@ function studioPrompt(s, p) {
     '',
     p.aspect +
       ' 画幅，' +
-      s.duration +
+      seconds(s.duration) +
       ' 秒，24 fps。' +
       set +
       '。' +

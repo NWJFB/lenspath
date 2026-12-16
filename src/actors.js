@@ -1,3 +1,5 @@
+import { actorPose, actorTime } from './model.js'
+export { actorPose }
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
@@ -7,20 +9,6 @@ const MiB = 1024 * 1024
 const GLB_LIMIT = 32 * MiB
 const CACHE_LIMIT = 128 * MiB
 const isBuiltIn = (id) => id === 'explorer' || id === 'partner'
-const ease = (t) => t * t * (3 - 2 * t)
-
-export function actorPose(actor, shot, phase) {
-  const mark = shot.blocking?.find((b) => b.id === actor.id)
-  const { x, z, yaw } = mark ?? actor
-  if (!mark) return { x, z, yaw }
-  const u = ease(Math.max(0, Math.min(1, phase)))
-  const turn = ((((mark.toYaw - yaw) % 360) + 540) % 360) - 180
-  return {
-    x: x + (mark.toX - x) * u,
-    z: z + (mark.toZ - z) * u,
-    yaw: ((((yaw + turn * u) % 360) + 540) % 360) - 180,
-  }
-}
 
 function ensure(pass, msg = 'GLB 文件内容不完整或格式不受支持') {
   if (!pass) throw Error(msg)
@@ -343,7 +331,7 @@ export function makeActors() {
           dz = b ? b.toZ - b.z : 0
         model.userData.update(
           time,
-          phase,
+          actorTime(shot, phase),
           (dx * Math.cos(radians) - dz * Math.sin(radians)) / scale,
           (dx * Math.sin(radians) + dz * Math.cos(radians)) / scale,
         )

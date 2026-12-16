@@ -108,6 +108,8 @@ export function setupMotionLab({ getStage, pause, apply }) {
   }
   function invalidate() {
     stop()
+    $('poseQuality').hidden = true
+    $('poseBand').replaceChildren()
     raw = track = asset = take = null
     $('joints').hidden = view.hidden = true
     $('modelHint').hidden = false
@@ -136,14 +138,16 @@ export function setupMotionLab({ getStage, pause, apply }) {
   $('openLab').onclick = () => {
     pause()
     lab.showModal()
-    info('选择单人、全身可见、无切镜的 1–15 秒片段。背景固定时，走位估算更准。')
+    info('选择单人、全身可见、无切镜的 0.5–15 秒片段。背景固定时，走位估算更准。')
   }
   $('exitLab').onclick = () => lab.close()
   lab.onclose = reset
   $('chooseVideo').onclick = $('browse').onclick = () => $('referenceFile').click()
-  function load(file) {
+  let selection
+  function load(file, range) {
     if (!file || cancel) return
     reset()
+    selection = range
     if (!/^(video\/)/.test(file.type) && !/\.(mp4|webm|m4v|mov)$/i.test(file.name))
       return info('请使用浏览器可播放的视频文件。')
     info('读取视频…')
@@ -169,13 +173,19 @@ export function setupMotionLab({ getStage, pause, apply }) {
   }
   video.onloadedmetadata = () => {
     if (!url) return
-    if (!Number.isFinite(video.duration) || video.duration < 1)
-      return info('需要至少 1 秒且有明确时长的视频。')
+    if (!Number.isFinite(video.duration) || video.duration < 0.5)
+      return info('需要至少半秒且有明确时长的视频。')
     ready = true
     $('clipStart').value = 0
-    $('clipStart').max = Math.floor((video.duration - 1) * 10) / 10
-    $('clipLength').value = Math.min(5, Math.floor(video.duration))
+    $('clipStart').max = Math.max(0, video.duration - 0.5)
+    $('clipLength').value = +Math.min(5, Math.floor(video.duration * 24) / 24).toFixed(5)
     lock(['processVideo', 'useTime'], false)
+    if (selection) {
+      $('clipStart').value = selection.from
+      $('clipLength').value = selection.seconds
+      selection = null
+      return editRange()
+    }
     info(
       video.videoWidth +
         ' × ' +
@@ -189,9 +199,14 @@ export function setupMotionLab({ getStage, pause, apply }) {
     const from = $('clipStart'),
       length = $('clipLength')
     start = clamp(+from.value, 0, +from.max)
-    duration = clamp(Math.round(+length.value), 1, Math.min(15, Math.floor(video.duration - start + 0.00001)))
+    duration =
+      clamp(
+        Math.round(+length.value * 24),
+        12,
+        Math.min(360, Math.floor((video.duration - start) * 24 + 0.0001)),
+      ) / 24
     from.value = start
-    length.value = duration
+    length.value = +duration.toFixed(6)
   }
   function editRange() {
     if (!ready || cancel) return
@@ -204,7 +219,7 @@ export function setupMotionLab({ getStage, pause, apply }) {
         ' – ' +
         (start + duration).toFixed(2) +
         ' 秒，共 ' +
-        duration * fps +
+        Math.ceil(duration * fps) +
         ' 个动作采样点。',
     )
   }
@@ -245,6 +260,34 @@ export function setupMotionLab({ getStage, pause, apply }) {
         c.fill()
       }
   }
+  function jumpSample(i) {
+    if (!track || cancel) return
+    stop()
+    video.currentTime = start + i / fps
+    paint(i / fps)
+  }
+  function showQuality() {
+    $('poseQuality').hidden = false
+    $('poseNext').disabled = !track.missing
+    $('poseBand').replaceChildren(
+      ...track.observed.map((seen, i) => {
+        const point = document.createElement('button')
+        point.title = (i / fps).toFixed(2) + ' s · ' + (seen ? '检测' : '补帧')
+        point.setAttribute('aria-label', point.title)
+        point.tabIndex = -1
+        point.className = seen ? '' : 'gap'
+        point.style.flexGrow = Math.min(1, duration * fps - i)
+        point.onclick = () => jumpSample(i)
+        return point
+      }),
+    )
+  }
+  $('poseNext').onclick = () => {
+    if (!track?.missing || cancel) return
+    const gaps = track.observed.flatMap((seen, i) => (!seen && (!i || track.observed[i - 1]) ? [i] : []))
+    const at = Math.round(+$('syncTime').value * fps)
+    jumpSample(gaps.find((i) => i > at) ?? gaps[0])
+  }
   function paint(t) {
     if (!take) return
     const at = clamp(t, 0, duration - 0.001)
@@ -252,7 +295,13 @@ export function setupMotionLab({ getStage, pause, apply }) {
     preview.draw(s, at / duration, '16:9', at, true)
     $('syncTime').value = at
     $('syncLabel').textContent = at.toFixed(2) + ' s'
-    overlay(raw[clamp(Math.round(at * fps), 0, raw.length - 1)])
+    const sample = clamp(Math.round(at * fps), 0, raw.length - 1)
+    const seen = track.observed[sample]
+    $('poseStatus').textContent = (seen ? '检测' : '补帧') + ' ' + (sample + 1) + ' / ' + raw.length
+    $('poseStatus').style.color = seen ? 'var(--lime)' : '#ffb564'
+    $('poseBand').querySelector('[aria-current]')?.removeAttribute('aria-current')
+    $('poseBand').children[sample]?.setAttribute('aria-current', 'true')
+    overlay(seen ? raw[sample] : null)
   }
   function update() {
     if (!take) return
@@ -386,6 +435,7 @@ export function setupMotionLab({ getStage, pause, apply }) {
         rotation = 0
         tilt = 3
       }
+      showQuality()
       paint(0)
       lock(exports, false)
       info(
@@ -452,4 +502,8 @@ export function setupMotionLab({ getStage, pause, apply }) {
     }
   }
   lock(exports, true)
+  return (file, from, seconds) => {
+    $('openLab').click()
+    load(file, { from, seconds })
+  }
 }

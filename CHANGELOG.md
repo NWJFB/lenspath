@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Break down up to 90 seconds of local footage on a 24 fps grid. Review suggested cuts, image movement, palettes and first/middle/last frames. Add shot sizes, actions and consistent character and style notes.
+- Export contact sheets, frame stills, Chinese prompts, CSV, a video-only CMX3600 EDL and a reloadable analysis. Source footage and audio stay out of the ZIP.
+- Apply a shot rhythm to the current 3D cast or send a single shot to motion capture. Capture now accepts frame-aligned 0.5–15 second clips. The viewer marks detected and filled samples separately.
+- Cut live between four synchronized views. Drag cuts, audition a first edit and return to the main timeline with camera and actor timing preserved. Version 2 projects can use frame-length shots and source trims. Use 0.3.0 or later to reopen these edits. Version 1 imports retain their original validation.
+
 ## 0.2.0
 
 ### Video to mannequin

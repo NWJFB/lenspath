@@ -18,7 +18,8 @@ export const controls = {
 }
 export const limit = 12
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
-export const total = (p) => p.shots.reduce((n, s) => n + s.duration, 0)
+export const total = (p) => p.shots.reduce((n, s) => n + Math.round(s.duration * 24), 0) / 24
+export const seconds = (n) => +n.toFixed(3)
 export const two = (n) => String(n).padStart(2, '0')
 export const frameTime = (t) => {
   const f = Math.floor(24 * t + 1e-6)
@@ -124,6 +125,13 @@ function cast(actors) {
   })
 }
 function extendShot(shot, s, actors) {
+  for (const key of ['trim', 'cameraTrim']) {
+    const range = s[key]
+    if (range === undefined) continue
+    if (!Array.isArray(range) || range.length !== 2 || numbers(range[0], 0, 1) >= numbers(range[1], 0, 1))
+      throw Error('剪辑范围无效')
+    shot[key] = [...range]
+  }
   if (s.line !== undefined) shot.line = plainText(s.line, 240)
   if (s.blocking !== undefined) {
     if (
@@ -186,9 +194,54 @@ export function keyFrom(s, t) {
   for (const field of cameraFields) k[field] = s[field]
   return k
 }
+const smooth = (t) => t * t * (3 - 2 * t)
+function remap(t, range) {
+  const [from, to] = range ?? [0, 1]
+  return t <= 0 ? from : t >= 1 ? to : from + (to - from) * t
+}
+export const actorTime = (s, t) => remap(t, s.trim)
+export const clipTime = (s, t) => remap(t, s.cameraTrim)
+export function actorPose(actor, shot, phase) {
+  const mark = shot.blocking?.find((b) => b.id === actor.id)
+  const { x, z, yaw } = mark ?? actor
+  if (!mark) return { x, z, yaw }
+  const u = smooth(actorTime(shot, phase))
+  const turn = ((((mark.toYaw - yaw) % 360) + 540) % 360) - 180
+  return {
+    x: x + (mark.toX - x) * u,
+    z: z + (mark.toZ - z) * u,
+    yaw: ((((yaw + turn * u) % 360) + 540) % 360) - 180,
+  }
+}
+
+export function detachBlocking(s, actors) {
+  if (!s.trim) return
+  for (const a of actors) {
+    const b = s.blocking?.find((m) => m.id === a.id)
+    if (!b) continue
+    const start = actorPose(a, s, 0),
+      end = actorPose(a, s, 1)
+    Object.assign(b, start, { toX: end.x, toZ: end.z, toYaw: end.yaw })
+  }
+  delete s.trim
+}
+
+export function localKeys(s) {
+  if (!s.keys || !s.cameraTrim) return s.keys
+  const [from, to] = s.cameraTrim
+  return [
+    keyFrom(cameraAt(s, 0), 0),
+    ...s.keys.filter((k) => k.t > from && k.t < to).map((k) => keyFrom(k, (k.t - from) / (to - from))),
+    keyFrom(cameraAt(s, 1), 1),
+  ]
+}
+export function detachCamera(s) {
+  if (s.keys) s.keys = localKeys(s)
+  delete s.cameraTrim
+}
 export function cameraAt(s, t) {
   if (!s.keys) return s
-  t = clamp(t, 0, 1)
+  t = clipTime(s, t)
   const i = Math.max(
     1,
     s.keys.findIndex((k) => k.t >= t),
@@ -205,6 +258,7 @@ export function cameraAt(s, t) {
   return out
 }
 export function initKeys(s, zoom = false) {
+  delete s.cameraTrim
   const a = keyFrom(s, 0),
     b = keyFrom(s, 1)
   if (zoom) {
@@ -220,6 +274,7 @@ export function initKeys(s, zoom = false) {
   s.motion = 'still'
 }
 export function addKey(s, t) {
+  detachCamera(s)
   const nearest = s.keys.find((k) => Math.abs(k.t - t) < 0.5 / (s.duration * 24))
   if (nearest) return nearest
   if (s.keys.length >= 8) return null
@@ -301,6 +356,12 @@ export function parseProject(raw) {
     const shot = { name: plainText(s.name, 30), motion: s.motion, light: s.light }
     for (const [key, [label, lo, hi, step]] of Object.entries(controls)) {
       const value = s[key]
+      if (actors && key === 'duration') {
+        const frames = numbers(value, 1 / 24, 15) * 24
+        if (Math.abs(frames - Math.round(frames)) > 1e-7) throw Error('时长需对齐 24 fps')
+        shot[key] = Math.round(frames) / 24
+        continue
+      }
       if (!Number.isFinite(value) || value < lo || value > hi || (step === 1 && !Number.isInteger(value)))
         throw Error(label + ' 超出范围')
       shot[key] = value
@@ -317,9 +378,9 @@ export function parseProject(raw) {
 export function locate(shots, time) {
   let start = 0
   for (let i = 0; i < shots.length; i++) {
-    const d = shots[i].duration
-    if (time < start + d || i === shots.length - 1)
-      return { index: i, phase: clamp((time - start) / d, 0, 1) }
+    const d = Math.round(shots[i].duration * 24)
+    if (time * 24 + 1e-9 < start + d || i === shots.length - 1)
+      return { index: i, phase: clamp((time * 24 - start) / d, 0, 1) }
     start += d
   }
 }
@@ -328,12 +389,12 @@ export function locate(shots, time) {
 // Portrait and square crop the sides to keep subject height predictable.
 export function pose(s, phase, aspect) {
   const rad = Math.PI / 180
-  const t = clamp(phase, 0, 1)
-  const u = t * t * (3 - 2 * t)
+  const u = smooth(clipTime(s, phase)),
+    walk = smooth(actorTime(s, phase))
   const focus = s.blocking?.find((b) => b.id === s.focus)
-  const tx = focus ? focus.x + (focus.toX - focus.x) * u : 0,
-    tz = focus ? focus.z + (focus.toZ - focus.z) * u : 0
-  if (s.keys) s = { ...s, ...cameraAt(s, t), motion: 'still' }
+  const tx = focus ? focus.x + (focus.toX - focus.x) * walk : 0,
+    tz = focus ? focus.z + (focus.toZ - focus.z) * walk : 0
+  if (s.keys) s = { ...s, ...cameraAt(s, phase), motion: 'still' }
   const angle = (s.azimuth + (s.motion === 'orbit' ? 65 * u : 0)) * rad
   const el = s.elevation * rad
   const dist = s.distance * (s.motion === 'push' ? 1 - 0.32 * u : s.motion === 'pull' ? 1 + 0.45 * u : 1)

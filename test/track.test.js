@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { solveTrack } from '../src/track.js'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { detectVideo } from '../src/detect.js'
+import { mannequinGLB } from '../src/mannequin.js'
+import { sampleCount, solveTrack } from '../src/track.js'
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${b}`)
 const center = (p, axis) => 0.5 * (p[23][axis] + p[24][axis])
@@ -34,6 +37,46 @@ function sample(x = 0, lift = 0, zoom = 1) {
   return { worldLandmarks, landmarks, aspect }
 }
 const clip = (fn = () => sample()) => Array.from({ length: 12 }, (_, i) => fn(i))
+
+test('half-second, odd-frame and five-second motion clips hold their final pose until the exact cut', async () => {
+  for (const [duration, count] of [
+    [0.5, 6],
+    [13 / 24, 7],
+    [5, 60],
+  ]) {
+    assert.equal(sampleCount(duration), count)
+    const samples = Array.from({ length: count }, (_, i) => sample(i / count))
+    const { frames } = solveTrack(samples, { duration })
+    assert.equal(frames.length, count)
+    const binary = await mannequinGLB({ frames, duration })
+    const { animations } = await new GLTFLoader().parseAsync(binary, '')
+    near(animations[0].duration, duration)
+    for (const key of animations[0].tracks) {
+      assert.equal(key.times.length, count + 1)
+      near(key.times.at(-2), (count - 1) / 12)
+      near(key.times.at(-1), duration)
+      const size = key.getValueSize()
+      assert.deepEqual(key.values.slice(-size), key.values.slice(-2 * size, -size))
+    }
+  }
+})
+
+test('all motion stages reject unaligned durations, missing samples and out-of-video seeks', async () => {
+  for (const duration of [11 / 24, 0.51, 361 / 24, NaN, '1']) {
+    assert.throws(() => solveTrack(clip(), { duration }), /0.5 至 15 秒/)
+    await assert.rejects(mannequinGLB({ duration, frames: [] }), /0.5 至 15 秒/)
+    await assert.rejects(detectVideo({}, { duration }), /0.5 至 15 秒/)
+  }
+  const duration = 13 / 24
+  const video = { duration: 2, videoWidth: 320, videoHeight: 240 }
+  await assert.rejects(detectVideo(video, { start: 1.5, duration }), /视频内/)
+  assert.throws(() => solveTrack(clip().slice(0, 6), { duration }), /7 帧/)
+  await assert.rejects(mannequinGLB({ duration, frames: Array(6) }), /帧数/)
+  assert.equal(sampleCount(duration, 24), 13)
+  assert.equal(sampleCount(duration, 30), 17)
+  assert.equal(sampleCount(15), 180)
+  for (const fps of [0, 2.5, 61, NaN]) assert.throws(() => sampleCount(duration, fps), /采样率/)
+})
 
 test('poses use a metric Y-up basis, keep camera-facing left/right and put soles on the floor', () => {
   const source = clip()
@@ -100,9 +143,10 @@ test('tracks interpolate interior gaps, hold edges, and repair occluded wrists a
   }
   source[7].worldLandmarks[15] = { x: 99, y: NaN, z: 0, visibility: 0.01 }
   source[0] = source[4] = source[5] = source[11] = null
-  const { frames, detected, missing } = solveTrack(source, opts)
+  const { frames, observed, detected, missing } = solveTrack(source, opts)
   assert.equal(detected, 8)
   assert.equal(missing, 4)
+  assert.deepEqual(observed, [false, true, true, true, false, false, true, true, true, true, true, false])
   near(center(frames[0], 0), center(frames[1], 0), 0.01)
   near(center(frames[11], 0), center(frames[10], 0), 0.01)
   near(center(frames[4], 0), (center(frames[3], 0) + center(frames[5], 0)) * 0.5)

@@ -228,21 +228,27 @@ function motion(obs, scale, smoothing, travel) {
   })
 }
 
+// An odd number of timeline frames leaves half a 12 Hz sample at the end.
+// Count on the 24 fps grid to avoid rounding a full interval up by mistake.
+export function sampleCount(duration, fps = 12) {
+  if (
+    !Number.isFinite(duration) ||
+    duration < 0.5 ||
+    duration > 15 ||
+    Math.abs(duration * 24 - Math.round(duration * 24)) > 1e-7
+  )
+    throw Error('请选择 0.5 至 15 秒的片段，时长需对齐 24 fps。')
+  if (!Number.isInteger(fps) || fps < 1 || fps > 60) throw Error('动作采样率应为 1 至 60 之间的整数。')
+  return Math.ceil((Math.round(duration * 24) * fps) / 24)
+}
+
 export function solveTrack(
   samples,
   { duration, fps = 12, mirror = false, travel = true, smoothing = 0.5 } = {},
 ) {
-  if (
-    !Number.isInteger(duration) ||
-    duration < 1 ||
-    duration > 15 ||
-    !Number.isInteger(fps) ||
-    fps < 1 ||
-    fps > 60 ||
-    !Array.isArray(samples) ||
-    samples.length !== duration * fps
-  )
-    throw Error('请提供 1 至 15 秒的连续视频采样，帧数应等于时长乘以帧率。')
+  const count = sampleCount(duration, fps)
+  if (!Array.isArray(samples) || samples.length !== count)
+    throw Error('动作采样帧数不符，本片段需要 ' + count + ' 帧。')
   if (!Number.isFinite(smoothing) || smoothing < 0 || smoothing > 1) throw Error('平滑强度应在 0 到 1 之间。')
   const obs = Array.from(samples, observation)
   const detected = obs.filter(Boolean).length
@@ -281,5 +287,5 @@ export function solveTrack(
     }
     return frame
   })
-  return { duration, fps, frames, detected, missing: obs.length - detected }
+  return { duration, fps, frames, observed: obs.map(Boolean), detected, missing: obs.length - detected }
 }

@@ -1,6 +1,6 @@
 import { strToU8, zipSync } from 'fflate'
 import { shotPrompt } from './director.js'
-import { frameTime, lights, movement, parseProject, total, two } from './model.js'
+import { seconds, cameraAt, frameTime, lights, movement, parseProject, total, two } from './model.js'
 import { exportBlender } from './video.js'
 
 export function save(blob, filename) {
@@ -40,7 +40,7 @@ function storyboard(p, linked = true) {
   const lines = [
     `# ${label(p.title)}`,
     '',
-    `Lenspath · ${p.aspect} · ${p.shots.length} 镜 · ${total(p)} 秒 · 24 fps`,
+    `Lenspath · ${p.aspect} · ${p.shots.length} 镜 · ${seconds(total(p))} 秒 · 24 fps`,
     '',
     linked
       ? '将原始 ZIP 导入 Lenspath 继续编辑。[工程数据](project.json) · [Blender 相机](camera.py)' +
@@ -57,7 +57,7 @@ function storyboard(p, linked = true) {
     const n = two(index + 1)
     const link = (file) => (linked ? `[${file}](${file})` : file)
     lines.push(
-      `| ${n} | ${label(s.name)} | ${frameTime(time)} | ${s.duration} 秒 | ${s.keys?.[0]?.lens ?? s.lens} mm | ${movement(s)} | ${lights[s.light]} | ${link(n + '.png')} | ${link(n + '-end.png')} |`,
+      `| ${n} | ${label(s.name)} | ${frameTime(time)} | ${seconds(s.duration)} 秒 | ${seconds(cameraAt(s, 0).lens)} mm | ${movement(s)} | ${lights[s.light]} | ${link(n + '.png')} | ${link(n + '-end.png')} |`,
     )
     time += s.duration
   })

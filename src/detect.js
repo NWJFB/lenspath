@@ -1,4 +1,5 @@
 import { PoseLandmarker } from '@mediapipe/tasks-vision'
+import { sampleCount } from './track.js'
 
 // build.js stores the pinned model, loader and WASM in inert elements. Decompress
 // only when the user requests a capture. The browser never fetches a model URL.
@@ -77,26 +78,20 @@ function points(landmarks) {
 
 export async function detectVideo(video, { start = 0, duration, fps = 12, signal, onProgress } = {}) {
   signal?.throwIfAborted()
+  const count = sampleCount(duration, fps)
   if (
     !video.videoWidth ||
     !video.videoHeight ||
     !Number.isFinite(video.duration) ||
     !Number.isFinite(start) ||
     start < 0 ||
-    !Number.isInteger(duration) ||
-    duration < 1 ||
-    duration > 15 ||
-    !Number.isInteger(fps) ||
-    fps < 1 ||
-    fps > 60 ||
-    start + duration - 1 / fps >= video.duration
+    start + (count - 1) / fps >= video.duration
   )
-    throw Error('请在视频内选择 1 至 15 秒的片段。')
+    throw Error('请在视频内选择 0.5 至 15 秒的片段。')
   video.pause()
   const aspect = video.videoWidth / video.videoHeight
   const detector = await loadDetector(signal)
   const samples = []
-  const count = duration * fps
   try {
     for (let i = 0; i < count; i++) {
       await seek(video, start + i / fps, signal)

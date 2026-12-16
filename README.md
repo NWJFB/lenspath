@@ -8,11 +8,34 @@
 
 Lenspath 在浏览器里工作。离线版解压后直接打开 `index.html`，无需登录、API 密钥或在线模型。编辑器为中文，运镜描述支持中文和英文。三维预览需要 WebGL 2，视频编码还需要浏览器提供相应的 WebCodecs 编码器。
 
+## v0.3.0 快速体验 · 拆一段参考片，试剪四个机位
+
+想知道一场对话在谁开口时切镜，还是在听者抬头时切镜？先从参考片找出切点，再用自己的角色试两种剪法。
+
+1. [打开自动拉片](https://nwjfb.github.io/lenspath/#breakdown)。没有素材就试拆《雨夜接头》，浏览器会在本机生成 10 秒样片。也可选本地视频，指定最多 90 秒的片段，点「开始拉片」。
+2. 在 24 fps 参考时间线上逐镜检查首尾帧。发现切早了，逐帧挪动切点。闪光造成误切就删除切点，漏掉反打就补一个。给镜头改名，补写动作，标景别，校正画面运动。填写主体和风格后，可逐镜复制提示词。
+3. 点「套用节奏」，将前 12 镜的节奏带进三维分镜台，每镜最多 15 秒。可以撤销。想先研究一段单人动作，就选「本镜转白模」，从镜头开头取 0.5–15 秒，短于半秒的镜头需先调整切点。
+4. 在三维分镜台选一镜，点[多机位](https://nwjfb.github.io/lenspath/#multicam)。四路画面同步显示同一段表演。按空格播放，按 1–4 或点击画面切换机位，暂停后用左右方向键逐帧找切点。也可点「一键试剪」再改。应用后，人物沿用原镜走位，整个工程最多 12 镜。
+
+### 把拆镜结果交给剪辑和 AI 视频制作
+
+点「联系表 JPG」可快速查看首 6 镜。点「导出拉片包」可取得全部镜头，解压后保留文件夹结构。
+
+| 文件 | 用法 |
+| --- | --- |
+| `sheet-01.jpg` 等 | 每页最多 6 镜，对照中帧、入点、时长、景别、画面运动和色板。绿色运动文字表示手动标注 |
+| `frames/`、`storyboard.md` | 逐镜读脚本，按提示词把同一镜的 `first` 绑到 @图1、`last` 绑到 @图2，用 `mid` 核对动作过程 |
+| `shots.csv` | 用电子表格筛选镜号、时长、色板、动作和提示词。文件采用带 BOM 的 UTF-8 编码 |
+| `timeline.edl` | 在剪辑软件中按 CMX3600、24 fps 非丢帧导入视频轨，卷名 `LPREF001`，记录从 `01:00:00:00` 开始。重新链接原片，按首尾帧核对切点 |
+| `analysis.json` | 回到「自动拉片」重选同名原片，点「载入笔记」继续编辑。拉片包含原片截图和文件名，不含源视频与声音 |
+
+自动检测优先找硬切。快速运动、叠化或闪光会导致漏切或误切。画面左移描述的是像素内容往左移动，主体移动和相机运动都能造成这种结果。对白、动作含义和真实机位需人工判断。原片起点按零计，片段偏移已计入源时码，出点不含该帧。非 24 fps、可变帧率或带独立起始时码的素材，导入剪辑软件后需复核。
+
 ## 把动作视频变成能转动机位的白模
 
 拍一段全身入镜的单人动作，试试同一个转身从正面和侧面看有什么差别。尽量固定摄影机，让手脚始终留在画面内，避开切镜与遮挡。
 
-1. 点「视频转白模」，选择或拖入本机视频。优先尝试浏览器能解码的 H.264 MP4 或 VP9 WebM。播放到动作开始处，点「用当前帧」，再选取 1–15 秒的整数时长。
+1. 点「视频转白模」，选择或拖入本机视频。优先尝试浏览器能解码的 H.264 MP4 或 VP9 WebM。播放到动作开始处，点「用当前帧」，再选取 0.5–15 秒，时长按 24 fps 对齐。动作采样条中绿色为检测，橙色为补帧。点「下一处补帧」逐段检查。
 2. 点「提取动作」。浏览器每秒采样 12 次，5 秒得到 60 个采样时刻。左侧显示参考视频和检测点，右侧显示三维白模。点「对照播放」，拖动进度条对齐手脚落点，切到「侧面」或拖动白模查看纵深。
 3. 需要原地表演时取消「保留位移」。这会锁住水平和前后平移，仍保留蹲起和估算的跳跃。切换「镜像」或三档平滑强度可用已检测的数据重新计算。
 4. 点「动画 GLB」保存可播放的白模，或点「关节 JSON」保存 33 个关节点的轨迹。点「新建白模分镜」则把当前观察角度带入动作棚，生成一个同长度的固定机位镜头。可撤销回原工程。
@@ -84,6 +107,10 @@ Lenspath 在浏览器里工作。离线版解压后直接打开 `index.html`，�
 
 Lenspath is an offline, browser-based 3D shot planner. Open the [live editor](https://nwjfb.github.io/lenspath/) or unzip the [offline build](https://nwjfb.github.io/lenspath/Lenspath-offline.zip). The interface is in Chinese. Press Space to play the rooftop scene. Drag to orbit, scroll to dolly, press K for camera keys, G for thirds and S for safe areas.
 
+In v0.3.0, open **自动拉片** to try a locally generated ten-second sample or analyze up to 90 seconds of your own footage. Review the cuts at 24 fps and add action notes. Download a ZIP with contact sheets, three stills per shot, Chinese prompts, CSV, a CMX3600 video EDL and `analysis.json`. Reopen the analysis with the same source file. The ZIP includes stills and the file name but excludes the source video and audio. Image movement and cuts are estimates.
+
+Use **套用节奏** to carry up to 12 shots into the 3D planner, capped at 15 seconds per shot. Open **多机位** on a 3D shot, press Space, switch between synchronized views with 1–4 and apply the cut. The entire project can hold 12 shots.
+
 Try the desert scene under the project menu, **示例 · 荒星来信**. Paste this into **AI 分镜** and select **生成分镜**.
 
 > At dusk, 24mm wide shot, slowly push in for five seconds. Then circle around the astronaut from the side for four seconds. Finally, 85mm front close-up, hold still for three seconds.
@@ -92,7 +119,7 @@ Two small classifiers infer framing and camera movement. **写对白** uses rule
 
 Use **导出分镜 → 完整分镜包** for a portable ZIP with the project, referenced GLBs, first and last frames, Chinese prompts, Blender camera script and optional SRT. Reopen the original ZIP from the project menu. Drafts and standalone JSON only reference the models. Silent 24 fps MP4 or WebM previews are separate downloads and require matching WebCodecs support.
 
-**视频转白模** turns a local, single-person video into an animated 3D mannequin. Select 1–15 seconds and click **提取动作**. Compare the 12 Hz pose track with the source, rotate the view and export an animated GLB or joint JSON. **新建白模分镜** opens the take in a neutral studio with a static camera. The bundled MediaPipe model runs locally. Single-camera depth and foot contact are estimates. The source video and audio stay out of the project ZIP.
+**视频转白模** turns a local, single-person video into an animated 3D mannequin. Select 0.5–15 seconds and click **提取动作**. Compare the 12 Hz pose track with the source, rotate the view and export an animated GLB or joint JSON. **新建白模分镜** opens the take in a neutral studio with a static camera. The bundled MediaPipe model runs locally. Single-camera depth and foot contact are estimates. The source video and audio stay out of the project ZIP.
 
 ## Build and test
 
@@ -105,6 +132,7 @@ npm ci
 npm test
 npm run build
 npm run smoke
+node test/workbench.js
 ```
 
 The first build downloads the [Pose Landmarker Lite float16 v1 weights](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) and [MediaPipe license](https://github.com/google-ai-edge/mediapipe/blob/v0.10.21/LICENSE). [build.js](build.js) checks their pinned SHA-256 digests. The WebAssembly loader and binary come from [@mediapipe/tasks-vision 0.10.21](https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.21).
@@ -120,6 +148,8 @@ Open `dist/index.html` directly. The runtime needs no model downloads. Motion ca
 | [check.js](src/check.js) | Frame-by-frame composition checks, cut continuity and group framing |
 | [stage.js](src/stage.js) · [city.js](src/city.js) · [landscape.js](src/landscape.js) · [studio.js](src/studio.js) | Renderer, procedural locations and lighting |
 | [actors.js](src/actors.js) · [explorer.js](src/explorer.js) | Character animation and GLB import |
+| [reference.js](src/reference.js) · [analyze.js](src/analyze.js) · [shotpack.js](src/shotpack.js) | Reference cuts, image motion, contact sheets, prompts and edit lists |
+| [multicam.js](src/multicam.js) | Synchronized camera views and live cuts |
 | [capture.js](src/capture.js) · [detect.js](src/detect.js) · [track.js](src/track.js) · [mannequin.js](src/mannequin.js) | Video comparison, pose detection, motion recovery and animated GLB generation |
 | [main.js](src/main.js) · [panel.js](src/panel.js) | Editing, stage controls, undo and drafts |
 | [export.js](src/export.js) · [video.js](src/video.js) | Portable packages, subtitles, video encoding and Blender cameras |

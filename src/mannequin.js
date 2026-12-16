@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { sampleCount } from './track.js'
 
 // Local axes are Y along a link, Z toward its front. Coordinates are metres.
 // Each rigid shell has its own joint. Only the long shells stretch, never the
@@ -566,7 +567,8 @@ function pack(bind, poses, times) {
     joints: joints.map((_, i) => i),
     inverseBindMatrices: accessor('MAT4', new Float32Array(inverse)),
   })
-  const input = accessor('SCALAR', new Float32Array(times), { min: [0], max: [times.at(-1)] })
+  const clock = new Float32Array(times)
+  const input = accessor('SCALAR', clock, { min: [0], max: [clock.at(-1)] })
   const clip = { name: 'Performance', channels: [], samplers: [] }
   function channel(node, path, values) {
     const output = accessor(path === 'rotation' ? 'VEC4' : 'VEC3', new Float32Array(values))
@@ -623,18 +625,9 @@ function pack(bind, poses, times) {
 }
 
 export async function mannequinGLB(track) {
-  const { duration, fps, frames } = track ?? {}
-  if (
-    !Number.isInteger(duration) ||
-    duration < 1 ||
-    duration > 15 ||
-    !Number.isInteger(fps) ||
-    fps < 1 ||
-    fps > 60 ||
-    !Array.isArray(frames) ||
-    frames.length !== duration * fps
-  )
-    throw Error('动作帧数与时长不一致，请重新提取。')
+  const { duration, fps = 12, frames } = track ?? {}
+  const count = sampleCount(duration, fps)
+  if (!Array.isArray(frames) || frames.length !== count) throw Error('动作帧数与时长不一致，请重新提取。')
   const bind = solve(standing())
   const poses = [],
     times = []
@@ -651,6 +644,7 @@ export async function mannequinGLB(track) {
     poses.push(solve(frame, poses.at(-1)))
     times.push(index / fps)
   }
+  // Hold the final sample only to the actual cut, even for half an interval.
   poses.push(poses.at(-1))
   times.push(duration)
   return pack(bind, poses, times)
