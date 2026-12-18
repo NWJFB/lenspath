@@ -1,0 +1,70 @@
+{
+  "version": 2,
+  "title": "天台回响",
+  "set": "city",
+  "actors": [
+    {
+      "id": "a",
+      "asset": "explorer",
+      "name": "领航员",
+      "height": 1.9,
+      "visible": true,
+      "x": -1.1,
+      "z": 0,
+      "yaw": -90
+    }
+  ],
+  "aspect": "16:9",
+  "shots": [
+    {
+      "name": "穿过雨幕",
+      "motion": "still",
+      "light": "night",
+      "lens": 28,
+      "duration": 8,
+      "distance": 6.2,
+      "azimuth": -88,
+      "elevation": -7,
+      "targetY": 1.03,
+      "grade": {
+        "exposure": 17,
+        "contrast": 10,
+        "saturation": 3,
+        "warmth": 4,
+        "vignette": 28,
+        "blur": 43
+      },
+      "action": "红围巾的领航员穿过雨中的天台。低机位侧随，摄影机绕向面罩。",
+      "blocking": [
+        {
+          "id": "a",
+          "x": -2.5,
+          "z": 0,
+          "yaw": -90,
+          "toX": 2.5,
+          "toZ": 0,
+          "toYaw": -90
+        }
+      ],
+      "focus": "a",
+      "keys": [
+        {
+          "t": 0,
+          "lens": 28,
+          "distance": 6.2,
+          "azimuth": -88,
+          "elevation": -7,
+          "targetY": 1.03
+        },
+        {
+          "t": 1,
+          "lens": 58,
+          "distance": 2.52,
+          "azimuth": 46,
+          "elevation": 1,
+          "targetY": 1.6
+        }
+      ]
+    }
+  ]
+}

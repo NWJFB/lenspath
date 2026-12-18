@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Three original concept plates, optional synthesized ambient sound, a pause control for the separate motion effects and reduced-motion support.
+- Frame local stills in five aspect ratios. Save up to twelve crops per page session. Export clean JPEGs, a contact sheet and a Markdown shot log.
+- Scrub the eight-second 3D shot in [arc.json](src/arc.json) with position and lens readouts. Compare three synchronized camera moves and per-take subject tracking. Apply one choice or export the first, middle and final frames as a 3×3 sheet.
+- Compare six focal lengths at a fixed distance or constant subject scale in a real-time 3D scene. Transfer camera settings onto the current shot. Existing shots are undoable.
+- Browser integration tests for the new tools run via `npm run overview` after a build.
+
 ## 0.4.0
 
 - Enter through a responsive product overview with an original 14-second reel, an interactive color comparison and a scene gallery. Open `#studio` to bypass the overview. The hosted edition defers the pose engine until capture. The standalone edition works offline.

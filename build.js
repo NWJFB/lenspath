@@ -71,7 +71,7 @@ const names = (
   'arrow-bar-to-up focus-2 refresh adjustments-horizontal moon sun sunset x ' +
   'file-text file-import file-zip photo device-floppy pencil restore repeat help-circle ' +
   'arrow-up-right square letter-t brand-github search menu-2 photo-edit stack-2 ' +
-  'aspect-ratio cube focus-centered layout-grid keyframe route video text-caption file-code map-pin user-plus aperture cut script palette brush wand stars color-filter wave-sine movie command folders history arrows-exchange binoculars layout-cards book home chevron-down dots'
+  'aspect-ratio cube focus-centered layout-grid keyframe route video text-caption file-code map-pin user-plus aperture cut script palette brush wand stars color-filter wave-sine movie command folders history volume volume-off columns-3 arrows-exchange binoculars layout-cards book home chevron-down dots'
 ).split(' ')
 for (const name of names) {
   let svg = await read('node_modules/@tabler/icons/icons/outline/' + name + '.svg')
@@ -84,7 +84,20 @@ async function media(file, type) {
   return './' + file
 }
 const gallery = {}
-for (const id of ['city', 'villa', 'orbital', 'desert', 'studio', 'silver', 'motion', 'editor', 'multi']) {
+for (const id of [
+  'city',
+  'villa',
+  'orbital',
+  'desert',
+  'studio',
+  'silver',
+  'motion',
+  'editor',
+  'multi',
+  'arc',
+  'rain',
+  'tide',
+]) {
   gallery[id] = await media('cover-' + id + '.webp', 'image/webp')
 }
 const showreel = await media('showreel.mp4', 'video/mp4')
@@ -100,6 +113,7 @@ const { outputFiles } = await build({
     ICONS: JSON.stringify(icons),
     GALLERY: JSON.stringify(gallery),
     REEL: JSON.stringify(showreel),
+    ARC_FILM: JSON.stringify(await media('arc.mp4', 'video/mp4')),
   },
   legalComments: 'inline',
 })
@@ -115,10 +129,10 @@ licenses.push(
     '\n' +
     notice.toString('utf8'),
 )
-const style = (await Promise.all(['style', 'studio', 'home'].map((s) => read('src/' + s + '.css')))).join(
-  '\n',
-)
-const hero = await media('lens.webp', 'image/webp')
+const style = (
+  await Promise.all(['style', 'studio', 'home', 'theater', 'finder'].map((s) => read('src/' + s + '.css')))
+).join('\n')
+const hero = await media('cover-eclipse.webp', 'image/webp')
 const html = (await read('src/index.html'))
   .replace('<!--hero-->', () => hero)
   .replace('<!--preload-->', () => (web ? hero : ''))

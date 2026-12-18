@@ -1,16 +1,26 @@
 # Lenspath · 3D 运镜分镜台
 
-**[在线试拍](https://lenspath-studio.rocky-boar-8571.chatgpt.site/) · [下载离线版](https://lenspath-studio.rocky-boar-8571.chatgpt.site/Lenspath-offline.zip) · [0.4 源码](https://lenspath-studio.rocky-boar-8571.chatgpt.site/Lenspath-source.zip) · [开发任务](TASKS.md) · [English](#english)**
+**[在线试拍](https://lenspath-studio.rocky-boar-8571.chatgpt.site/) · [下载离线版](https://lenspath-studio.rocky-boar-8571.chatgpt.site/Lenspath-offline.zip) · [0.5 源码](https://lenspath-studio.rocky-boar-8571.chatgpt.site/Lenspath-source.zip) · [开发任务](TASKS.md) · [English](#english)**
 
 林岚走到天台边上，周野从另一侧靠近。等他们开口，摄影机应该越过谁的肩膀？把两句对白粘进 Lenspath，在三维场景里排一遍，再把带切点的相机交给 Blender，或把无声预演和字幕交给剪辑。
 
 ![Lenspath 的三维取景器、分镜序列和镜头参数](src/cover-editor.webp)
 
-Lenspath 在浏览器里工作。离线版解压后直接打开 `Lenspath-v0.4.0.html`，无需登录、API 密钥或在线模型。剧本、图片、视频、音频和角色模型在本机处理，编辑器不会上传这些素材。编辑器为中文，运镜描述支持中文和英文。三维预览需要 WebGL 2，视频编码还需要浏览器提供相应的 WebCodecs 编码器。
+Lenspath 在浏览器里工作。离线版解压后直接打开 `Lenspath-v0.5.0.html`，无需登录、API 密钥或在线模型。剧本、图片、视频、音频和角色模型在本机处理，编辑器不会上传这些素材。编辑器为中文，运镜描述支持中文和英文。三维预览需要 WebGL 2，视频编码还需要浏览器提供相应的 WebCodecs 编码器。
 
-## v0.4.0 · 把一页剧本排成能试剪的分镜
+## 先试这三个镜头练习
 
-从首页进入工作台，或在页面地址末尾加 `#studio` 直达。点「工具」或按 **Ctrl+K**（macOS 用 **⌘K**）搜索，按 ↑ / ↓ 选中，按 Enter 打开。首页的电影镜头主图是原创生成的概念图，实际三维效果请看取景器。
+1. **同一张图，取三个景。** 在首页下方切换「日蚀之境」「雨夜来信」「鲸与星海」。点「取景试拍」或屏幕右下的取景框图标。先用 16:9 拍全景，再换 9:16 拖到人物身上，最后拉到 85 mm 拍局部。也可导入自己的 PNG、JPEG 或 WebP。点「下载镜头包」得到不带辅助线的独立 JPG、分镜表和 Markdown。这里按 24 mm 参考图做数字裁切，不能从原图恢复画外内容。关闭弹窗后拍下的镜头仍在，刷新前请下载。
+2. **同一场戏，试三种机位。** 向下滚到《天台回响》，暂停后拖动时间轴。原片共 192 帧，按 24 fps 播放。摄影机从 28 mm 转到 58 mm，绕过 134°。点「试试运镜对照」，把 B 改为「急推急停」，把 C 改为「贴地升起」。在中段停下，比较头顶空间和运动方向，导出首中尾九宫格。关掉对照窗口会保留原工程。点「用方案 B 创建工程」才会把示例带入工作台。若要比较自己的工程，用工作台里的「一镜三拍」。
+3. **看清推近和变焦的区别。** 在「焦距实验」切换 18 mm 和 120 mm。固定机位保持 5 m 距离。滑动变焦会同步改变焦距和距离，主体大小大致不变，观察后方拱门。点「带入工作台」将摄影机参数应用到当前镜头，可撤销。滑动变焦生成两个可编辑的关键帧，固定机位会将当前镜头改为静态。
+
+首页三幕是原创 AI 概念图，环境微粒由浏览器绘制，环境音默认关闭。天台短片来自 Lenspath 三维工程。焦距实验使用独立的实时三维演示场景，只把机位参数带回原工程。
+
+[实机预演](src/arc.mp4) · [可编辑工程](src/arc.json) · [三机位对照](src/takes.js) · [焦距实验](src/optics.js)
+
+## 把一页剧本排成能试剪的分镜
+
+从首页进入工作台，或在页面地址末尾加 `#studio` 直达。点「工具」或按 **Ctrl+K**（macOS 用 **⌘K**）搜索，按 ↑ / ↓ 选中，按 Enter 打开。地址末尾加 `#tour` 看实机演示，`#optics` 试焦距，`#finder` 进入导演取景器。
 
 1. **留一个可恢复的版本。** 在「项目资料库」点「保存版本」。挑选「海岸客厅」试拍窗边逆光，或在「星际回廊」检查向纵深推进的透视。打开场景模板会载入相应的示例工程。只想给现有戏换布景，直接用工作台的场景选择器。
 2. **用剧本排机位。** 打开「剧本工作室」，试排《末班电车》的两场九镜。也可以粘贴原文，或导入 UTF-8 的 TXT、MD、SRT。按场次勾选最多 12 段，绑定演员，点正文看首尾帧。比较「对白正反打」「情绪近景」「固定全景」，修改镜名与时长，保存拍摄清单和字幕，再点「生成 3D 分镜」。保留字幕间隔会多用镜头，详见[选段与时码规则](docs/ai.md#剧本工作室)。
@@ -125,7 +135,7 @@ Lenspath 在浏览器里工作。离线版解压后直接打开 `Lenspath-v0.4.0
 
 ## English
 
-Lenspath is an offline, browser-based 3D shot planner. Open the [live editor](https://lenspath-studio.rocky-boar-8571.chatgpt.site/) or unzip the [offline build](https://lenspath-studio.rocky-boar-8571.chatgpt.site/Lenspath-offline.zip). The interface is in Chinese. In v0.4.0, append `#studio` to open the workspace directly. Press Ctrl/Cmd+K to search for tools, Space to play, K for camera keys, G for thirds and S for safe areas. Drag to orbit and scroll to dolly. The original generated lens image on the home page is concept art. The viewfinder shows the rendered 3D scenes.
+Lenspath is an offline, browser-based 3D shot planner. Open the [live editor](https://lenspath-studio.rocky-boar-8571.chatgpt.site/) or unzip the [offline build](https://lenspath-studio.rocky-boar-8571.chatgpt.site/Lenspath-offline.zip). The interface is in Chinese. In v0.5.0, append `#studio` to open the workspace directly. Press Ctrl/Cmd+K to search for tools, Space to play, K for camera keys, G for thirds and S for safe areas. Drag to orbit and scroll to dolly. The three home page stills are original AI concept images. Try the #tour 3D clip and the #optics focal length experiment, or open #finder for digital framing. The viewfinder shows the rendered 3D scenes.
 
 Open **剧本工作室** to import TXT, Markdown or SRT, bind actors and plan up to 12 shots. **镜头实验室** provides 12 editable moves, 8 looks including the neutral image, and 11 grading and focus controls. **连续性手册** carries the visual style, character and prop notes and per-shot action into prompts. Use **项目资料库** to keep local IndexedDB versions with their referenced GLB files.
 
@@ -150,13 +160,14 @@ Use **导出分镜 → 完整分镜包** for a portable ZIP with the project, re
 Use Node.js 22.12+ and npm. The smoke test launches Google Chrome through Playwright.
 
 ```sh
-# Unzip the v0.4.0 source archive first.
+# Unzip the v0.5.0 source archive first.
 cd lenspath
 npm ci
 npm test
 npm run build
 npm run smoke
 npm run studio
+npm run overview
 npm run build:web
 node test/workbench.js
 ```

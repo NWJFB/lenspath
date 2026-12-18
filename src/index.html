@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#131415">
 <meta name="description" content="Lenspath 从剧本、参考片和动作白模开始，预演三维机位和走位，完成调色、分镜标注与有声样片。">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
-<title>Lenspath · 3D 运镜分镜台</title>
+<title>Lenspath · 影像预演工作室</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23151616' rx='7'/%3E%3Cpath d='M5 24L13 8H19L11 24M15 24L23 8H29L21 24' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="<!--preload-->" fetchpriority="high">
 <!--style-->
@@ -26,7 +26,7 @@
   <button id="openDraw"><i data-i="brush"></i>画板</button>
   <button id="openAnimatic"><i data-i="wave-sine"></i>样片剪辑</button>
   </div>
-  <button id="openNotes" hidden>连续性手册</button><button id="openShelf" hidden>资料库</button>
+  <button id="openFinder" hidden>导演取景器</button><button id="openNotes" hidden>连续性手册</button><button id="openShelf" hidden>资料库</button>
   <button id="openSearch" aria-label="全部工具" title="全部工具 (Ctrl+K)"><i data-i="layout-grid"></i><span>工具</span></button>
   <span class="sep tools"></span>
   <button id="undo" title="撤销 (Ctrl+Z)" data-i="arrow-back-up" disabled></button>
@@ -39,6 +39,7 @@
     <div class="stagebar">
       <span class="live"></span><strong>3D 取景器</strong><span class="sep"></span><span id="shotLabel"></span>
       <span class="grow"></span>
+      <button id="openTakes" title="并排对比三种拍法"><i data-i="columns-3"></i>一镜三拍</button>
       <button id="openMulti" title="四路机位同步试剪"><i data-i="video"></i>多机位</button>
       <label class="aspect scene"><i data-i="cube"></i><span id="venue"></span><i data-i="chevron-down"></i>
 <select id="set" aria-label="切换场景"><option value="city">霓虹天台</option><option value="villa">海岸客厅</option><option value="orbital">星际回廊</option><option value="desert">荒漠星门</option><option value="studio">动作棚</option></select></label>
@@ -158,6 +159,6 @@
 <input type="file" id="input" accept=".json,.zip" hidden>
 <input type="file" id="glb" accept=".glb" hidden><div id="toast" hidden role="status"></div>
 <noscript>使用 Lenspath 需要 JavaScript 和 WebGL 2。</noscript>
-<template id="heroArt"><img src="<!--hero-->" alt="Lenspath 35 mm 电影镜头内映着日落时分的群山和山脊上的身影" width="1888" height="836" fetchpriority="high"></template>
+<template id="heroArt"><img class="current" src="<!--hero-->" alt="红披风的旅人在沙丘上眺望日食" width="1672" height="941" fetchpriority="high"></template>
 <!--bundle-->
 </body></html>

@@ -1,3 +1,4 @@
+import {setupTakes} from './takes.js'
 import {setupScreenplay} from './screenplay.js'
 import {setupAnimatic} from './animatic.js'
 import {setupDrawboard} from './drawboard.js'
@@ -1070,6 +1071,7 @@ const api={
   }
 }
 setupSuite(api)
+bind('openTakes',setupTakes(api))
 bind('openScript',setupScreenplay(api))
 bind('openAnimatic',setupAnimatic(api))
 bind('openDraw',setupDrawboard(api))

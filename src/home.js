@@ -1,3 +1,7 @@
+import { setupTakes } from './takes.js'
+import { setupTheater, heroBar, tour, tourMarkup } from './theater.js'
+import { mountOptics } from './optics.js'
+import { applyOptics } from './opticalShot.js'
 import { venues } from './film.js'
 import { sampleProject } from './presets.js'
 import { scenePicture } from './suite.js'
@@ -5,6 +9,8 @@ import { scenePicture } from './suite.js'
 const $ = (id) => document.getElementById(id)
 const tools = {
   studio: null,
+  takes: 'openTakes',
+  finder: 'openFinder',
   screenplay: 'openScript',
   breakdown: 'openRef',
   motion: 'openLab',
@@ -22,9 +28,9 @@ const titles = ['潮水退去以前', '越过晨昏线', '雨夜接头', '荒星
 const nav = [
   ['#studio', '工作台'],
   ['#screenplay', '剧本'],
-  ['#breakdown', '拉片'],
-  ['#motion', '动作白模'],
-  ['#multicam', '多机位'],
+  ['#tour', '一镜三拍'],
+  ['#optics', '焦距实验'],
+  ['#motion', '视频转白模'],
   ['#finish', '调色'],
   ['#animatic', '剪辑'],
   ['#venues', '片场'],
@@ -48,7 +54,7 @@ function template() {
   return `
  <nav class="appleNav" aria-label="Lenspath 导航">
    <div>
-     <button id="lpTop" aria-label="Lenspath 首页">${mark}</button>
+     <button id="lpTop" aria-label="Lenspath 首页">${mark}<span>Lenspath</span></button>
      <div id="lpLinks">${nav.map(([url, title]) => '<button data-go="' + url.slice(1) + '">' + title + '</button>').join('')}</div>
      <span class="navGrow"></span>
      <button aria-label="查找功能" data-go="tools">${ICONS.search}</button>
@@ -56,15 +62,18 @@ function template() {
      <button id="lpHamburger" aria-expanded="false" aria-label="展开导航">${ICONS['menu-2']}</button>
    </div>
  </nav>
- <div class="lpRibbon">全新 Lenspath 0.4，支持剧本拆镜和有声剪辑。<button data-go="features">了解新功能 ${ICONS['chevron-right']}</button></div>
- <div id="lpHero" class="lpBand black">
+ <div id="lpHero" data-shot="eclipse">
+    <div id="heroLens"></div>
+    <canvas id="lpWeather" aria-hidden="true"></canvas>
     <div class="lpCopy">
       <h1>Lenspath</h1>
-      <p>从剧本到样片，开拍前先看见。</p>
-      <div class="ctaRow">${launch('studio', '开始创作')}<button class="lpCta outline" id="watchReel">观看影片 ${play}</button></div>
+      <p>把剧本，拍成会动的分镜。</p>
+      <div class="ctaRow">${launch('studio', '开始创作')}<button class="lpCta outline" id="watchReel">${play} 观看影片</button></div>
     </div>
-    <div id="heroLens"></div>
+    ${heroBar()}
  </div>
+ ${tourMarkup()}
+ <section id="optics" aria-label="三维焦距演示"></section>
  <div class="lpBand lpMotion" id="motionFeature">
    ${center('视频转白模', '让动作，换个角度再来一次。', launch('motion', '提取动作') + details('multicam', '试试多机位'))}
    ${art('motion', '白色人偶从起跑到腾空再到落地的动作概念图')}
@@ -112,11 +121,17 @@ function template() {
    <div id="lpPage"><button aria-label="上一个片场" id="lpPrev">${ICONS['chevron-left']}</button>${gallery.map((k) => '<button aria-label="' + venues[k] + '" data-dot="' + k + '"></button>').join('')}<button aria-label="下一个片场" id="lpNext">${ICONS['chevron-right']}</button></div>
  </section>
  <footer class="lpFooter"><div>
-   <p>Lenspath 0.4 · 浏览器本地处理。三维预演需要 WebGL 2，视频导出取决于浏览器编码能力。推荐使用最新版桌面 Chrome 或 Edge。单人动作由视频估算，快速运动和遮挡可能带来误差。镜头与白模主视觉为概念图，片场展示来自工具实景渲染。</p>
+   <p>Lenspath 0.5 · 浏览器本地处理。三维预演需要 WebGL 2，视频导出取决于浏览器编码能力。推荐使用最新版桌面 Chrome 或 Edge。单人动作由视频估算，快速运动和遮挡可能带来误差。首页三幕与白模为 AI 概念图，取景器模拟画面裁切。《天台回响》与片场展示来自 Lenspath 三维渲染。</p>
    <div class="lpFootGrid">${[
-     ['项目', ['studio', '工作台'], ['library', '本机资料库'], ['venues', '片场']],
+     ['项目', ['studio', '工作台'], ['finder', '导演取景器'], ['library', '本机资料库'], ['venues', '片场']],
      ['前期', ['screenplay', '剧本工作室'], ['breakdown', '自动拉片'], ['notes', '连续性手册']],
-     ['预演', ['motion', '视频转白模'], ['multicam', '多机位'], ['drawing', '分镜画板']],
+     [
+       '预演',
+       ['takes', '一镜三拍'],
+       ['motion', '视频转白模'],
+       ['multicam', '多机位'],
+       ['drawing', '分镜画板'],
+     ],
      ['后期', ['finish', '镜头实验室'], ['animatic', '样片剪辑台'], ['help', '操作指南']],
    ]
      .map(
@@ -132,11 +147,46 @@ function template() {
  </div></footer>
  <dialog id="lpReel" aria-label="Lenspath 样片 晨昏线"><button aria-label="关闭影片">${ICONS.x}</button><video controls playsinline preload="none"></video></dialog>`
 }
-export function setupHome({ pause, apply, activate }) {
+export function setupHome({ pause, apply, activate, get, close, notify }) {
   const home = $('home')
   home.innerHTML = template()
   $('heroLens').append($('heroArt').content.cloneNode(true))
   for (const img of home.querySelectorAll('[data-still]')) img.src = scenePicture(img.dataset.still)
+  const sync = setupTheater(pause)
+  const syncFilm = tour((p, compare) => {
+    const use = (next) => {
+      route('studio')
+      apply(next, 0)
+    }
+    if (!compare) return use(p)
+    const stage = get().stage
+    stage?.setProject(p)
+    setupTakes({
+      pause,
+      notify,
+      close,
+      example: true,
+      get: () => ({ project: p, index: 0, stage }),
+      apply: use,
+    })()
+  })
+  const refreshMedia = () => {
+    sync()
+    syncFilm()
+  }
+  document.addEventListener(
+    'toggle',
+    (e) => {
+      if (e.target.tagName === 'DIALOG') refreshMedia()
+    },
+    true,
+  )
+  mountOptics($('optics'), (lens, mode) => {
+    const { project, index } = get()
+    const next = applyOptics(project, index, lens, mode)
+    route('studio')
+    apply(next, index)
+  })
   const menu = $('lpHamburger')
   function openMenu(active) {
     menu.setAttribute('aria-expanded', active)
@@ -172,7 +222,9 @@ export function setupHome({ pause, apply, activate }) {
       if (tools[id]) $(tools[id]).click()
       if (id !== 'studio') history.replaceState(null, '', '#studio')
     } else {
-      const el = ['venues', 'features'].includes(id) ? $(id) : null
+      const el = ['venues', 'features', 'tour', 'optics', 'motionFeature', 'lpMosaic'].includes(id)
+        ? $(id)
+        : null
       if (el)
         el.scrollIntoView({
           behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
@@ -203,6 +255,20 @@ export function setupHome({ pause, apply, activate }) {
       route('tools')
     }
   })
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries)
+        if (e.isIntersecting) {
+          e.target.classList.add('revealed')
+          observer.unobserve(e.target)
+        }
+    },
+    { threshold: 0.06 },
+  )
+  for (const el of home.querySelectorAll('.lpBand,.lpTile,#venues,.tourFrame,.tourTitle')) {
+    el.classList.add('willReveal')
+    observer.observe(el)
+  }
   const wipe = $('lpWipe')
   wipe.querySelector('input').oninput = (e) => wipe.style.setProperty('--wipe', e.target.value + '%')
   const track = home.querySelector('.sceneReel')

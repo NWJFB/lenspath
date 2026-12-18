@@ -41,6 +41,8 @@ export const toolsList = [
   ['openScript', '剧本工作室', '剧本 · 场次 · SRT', 'script'],
   ['openRef', '自动拉片', '视频 · 首中尾 · EDL', 'movie'],
   ['openLab', '视频转白模', '姿态 · 动作捕捉 · GLB', 'video'],
+  ['openTakes','一镜三拍','运镜对照 · 同步预览 · 九宫格','columns-3'],
+  ['openFinder','导演取景器','图片 · 焦距 · 裁切 · 分镜表','focus-centered'],
   ['openMulti', '多机位', '四路导播 · 试剪', 'layout-grid'],
   ['openFinish', '镜头实验室', '运镜预设 · 景深 · 调色', 'color-filter'],
   ['openDraw', '分镜画板', '构图标注 · 箭头 · 绘图', 'brush'],

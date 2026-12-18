@@ -115,11 +115,15 @@ try {
       const short = await draft()
       assert.equal(short.set, 'orbital')
       assert.equal(short.shots.length, 10)
-      assert.equal(short.shots.reduce((sum, shot) => sum + shot.duration, 0), 20)
+      assert.equal(
+        short.shots.reduce((sum, shot) => sum + shot.duration, 0),
+        20,
+      )
       await click('undo')
       continue
     }
-    await snap(dlg + '4')
+    if (dlg === 'animatic') await get('amBusy').waitFor({ state: 'hidden' })
+    await snap(dlg + '5')
     await p.keyboard.press('Escape')
     await get(dlg).waitFor({ state: 'hidden' })
   }
