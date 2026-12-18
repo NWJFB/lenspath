@@ -184,8 +184,23 @@ try {
         })
       async function sample(seconds) {
         const ready = wait('seeked')
+        // A seek can complete before Chrome presents the decoded frame to
+        // drawImage. Wait for this timestamp, even if the frame is black.
+        const presented = new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(Error('Frame not presented at ' + seconds)), 10000)
+          const check = (_, frame) => {
+            if (Math.abs(frame.mediaTime - seconds) >= 1 / 24) {
+              v.requestVideoFrameCallback(check)
+              return
+            }
+            clearTimeout(timer)
+            resolve()
+          }
+          v.requestVideoFrameCallback(check)
+        })
         v.currentTime = seconds
-        await ready
+        await Promise.all([ready, presented])
+        ctx.clearRect(0, 0, 320, 180)
         ctx.drawImage(v, 0, 0, 320, 180)
         const pixels = ctx.getImageData(0, 0, 320, 180).data
         let picture = 0,
