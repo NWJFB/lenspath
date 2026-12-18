@@ -17,7 +17,7 @@ const button = (parent, txt, fn, cls) => {
   b.onclick = fn
   return b
 }
-function workspace(title, small, close) {
+export function workspace(title, small, close) {
   const dialog = node('dialog', document.body, undefined, 'lpPanel')
   dialog.setAttribute('aria-label', title)
   const top = node('div', dialog, undefined, 'lpTop')
@@ -48,6 +48,11 @@ export const toolsList = [
   ['openDraw', '分镜画板', '构图标注 · 箭头 · 绘图', 'brush'],
   ['openNotes', '连续性手册', '造型 · 动作 · 提示词', 'book'],
   ['openAnimatic', '样片剪辑台', '配乐 · 踩点 · 剪辑', 'wave-sine'],
+  ['openPhotoMove', '照片运镜', '起落幅 · 图片转视频 · 推拉', 'photo-edit'],
+  ['openMatch', '参考图配色', '取色 · 调色 · LUT · 色卡', 'palette'],
+  ['openMusicCut', '音乐卡点', '音频 · 波形 · 节拍 · BPM', 'volume'],
+  ['openShotWall', '分镜墙', '排序 · 拖拽 · 任务单', 'layout-cards'],
+  ['openWorkflow', 'ComfyUI 任务包', 'AI · 工作流 · 首尾帧 · 提示词', 'file-code'],
   ['openShelf', '项目资料库', '本机备份 · 场景模板', 'folders'],
   ['check', '连续性检查', '穿帮 · 轴线 · 走位', 'focus-centered'],
   ['export', '导出分镜', '视频 · 工程包 · Blender', 'download'],

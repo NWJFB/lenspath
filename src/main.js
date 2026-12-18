@@ -3,6 +3,11 @@ import {setupScreenplay} from './screenplay.js'
 import {setupAnimatic} from './animatic.js'
 import {setupDrawboard} from './drawboard.js'
 import {setupSuite} from './suite.js'
+import {setupPhotoMove} from './photomove.js'
+import {setupMusicCut} from './musiccut.js'
+import {setupShotWall} from './shotwall.js'
+import {setupMatch} from './match.js'
+import {setupWorkflow} from './workflow.js'
 import {setupHome} from './home.js'
 import {venues} from './film.js'
 import { setupReference } from './reference.js'
@@ -1071,6 +1076,11 @@ const api={
   }
 }
 setupSuite(api)
+bind('openPhotoMove',setupPhotoMove(api))
+bind('openMusicCut',setupMusicCut(api))
+bind('openShotWall',setupShotWall(api))
+bind('openMatch',setupMatch(api))
+bind('openWorkflow',setupWorkflow(api))
 bind('openTakes',setupTakes(api))
 bind('openScript',setupScreenplay(api))
 bind('openAnimatic',setupAnimatic(api))

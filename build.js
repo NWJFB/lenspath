@@ -118,7 +118,7 @@ const { outputFiles } = await build({
   legalComments: 'inline',
 })
 const licenses = await Promise.all(
-  ['three', '@tabler/icons', 'fflate', 'mp4-muxer', 'webm-muxer'].map(
+  ['three', '@tabler/icons', 'fflate', 'mp4-muxer', 'webm-muxer', 'colorthief', 'cropperjs', 'sortablejs', 'wavesurfer.js'].map(
     async (dep) => dep + '\n' + (await read('node_modules/' + dep + '/LICENSE')),
   ),
 )
@@ -129,9 +129,10 @@ licenses.push(
     '\n' +
     notice.toString('utf8'),
 )
-const style = (
-  await Promise.all(['style', 'studio', 'home', 'theater', 'finder'].map((s) => read('src/' + s + '.css')))
-).join('\n')
+const style = (await Promise.all([
+  read('node_modules/cropperjs/dist/cropper.min.css'),
+  ...['style', 'studio', 'home', 'theater', 'finder', 'photomove', 'musiccut', 'shotwall', 'lab'].map((s) => read('src/' + s + '.css')),
+])).join('\n')
 const hero = await media('cover-eclipse.webp', 'image/webp')
 const html = (await read('src/index.html'))
   .replace('<!--hero-->', () => hero)

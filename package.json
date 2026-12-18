@@ -1,6 +1,6 @@
 {
   "name": "lenspath",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "Offline bilingual 3D shot planning with a local camera-intent classifier and Three.js.",
@@ -16,14 +16,19 @@
     "build:web": "node build.js --web",
     "overview": "node test/overview.js",
     "studio": "node test/studio.js",
+    "creation": "node test/creation.js && node test/lab.js",
     "smoke": "node test/browser.js"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "0.10.21",
     "@tabler/icons": "3.35.0",
+    "colorthief": "3.5.0",
+    "cropperjs": "1.6.2",
     "fflate": "0.8.4",
     "mp4-muxer": "5.2.2",
+    "sortablejs": "1.15.7",
     "three": "0.187.0",
+    "wavesurfer.js": "7.12.12",
     "webm-muxer": "5.1.4"
   },
   "devDependencies": {

@@ -1,0 +1,462 @@
+#shotWall {
+  width: min(1410px, 96vw);
+  height: min(880px, 94dvh);
+  background: #171719;
+  font-size: 14px;
+  --swBlue: #79baff;
+}
+#shotWall .lpBody,
+#shotWall #swInspector {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#shotWall .lpTop .lpSecondary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 70%;
+}
+#shotWall .swBar,
+#shotWall .swLine,
+#shotWall .swInfo,
+#shotWall #swPosition {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#shotWall .swBar {
+  flex: none;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--stroke);
+  background: #1d1d20;
+}
+#shotWall #swStats {
+  font-size: 13px;
+  font-weight: 500;
+  color: #d0d2da;
+  margin-right: 12px;
+}
+#shotWall #swPosition {
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #101012;
+}
+#shotWall #swPosition button {
+  border-radius: 8px;
+  min-height: 28px;
+  font-size: 13px;
+  padding: 0 13px;
+  background: none;
+}
+#shotWall #swPosition button[aria-pressed='true'] {
+  background: #444448;
+  color: white;
+}
+#shotWall .swDesk {
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 276px;
+  grid-template-rows: minmax(0, 1fr);
+}
+#shotWall #swGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  align-items: start;
+  gap: 16px;
+  padding: 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#shotWall #swGrid.swPortrait {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#shotWall .swCard {
+  flex-direction: column;
+  justify-content: start;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #28282c;
+  box-shadow: inset 0 0 0 1px #ffffff09;
+  text-align: left;
+  border-radius: 13px;
+  color: #f5f5f7;
+  transition:
+    background 150ms,
+    box-shadow 150ms;
+  cursor: grab;
+  width: 100%;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#shotWall .swCard:hover {
+  background: #343439;
+}
+#shotWall .swCard[aria-pressed='true'] {
+  background: #23364a;
+  box-shadow: 0 0 0 2px var(--swBlue);
+}
+#shotWall .swPic {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--swRatio);
+  background: #101013;
+  overflow: hidden;
+}
+#shotWall .swPic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+#shotWall .swPic img:not([src]) {
+  opacity: 0;
+}
+#shotWall .swPic b,
+#shotWall .swPic small {
+  position: absolute;
+  background: #07070bc9;
+  border-radius: 5px;
+  padding: 4px 7px;
+  top: 9px;
+  color: white;
+  font: 600 12px/1.2 var(--mono);
+}
+#shotWall .swPic b {
+  left: 10px;
+}
+#shotWall .swPic small {
+  right: 10px;
+  font: 12px/1.2 system-ui;
+  color: #ffcd7b;
+}
+#shotWall .swPic small:empty,
+#shotWall #swDetail:empty {
+  display: none;
+}
+#shotWall .swInfo {
+  padding: 11px 13px 4px;
+  justify-content: space-between;
+}
+#shotWall .swInfo > strong,
+#shotWall .swLens {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#shotWall .swInfo > strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+#shotWall .swInfo > span {
+  white-space: nowrap;
+  font: 13px var(--mono);
+}
+#shotWall .swLens {
+  font-size: 12px;
+  color: #c4c5cd;
+  padding: 0 13px 12px;
+  font-variant-numeric: tabular-nums;
+}
+#shotWall #swGrid .swChosen {
+  cursor: grabbing;
+}
+#shotWall #swGrid .swGhost {
+  opacity: 0.22;
+}
+#shotWall #swGrid .swLift {
+  opacity: 0.92;
+  box-shadow: 0 10px 44px #000c;
+  cursor: grabbing;
+}
+#shotWall #swInspector {
+  padding: 22px 18px;
+  gap: 14px;
+  background: #202023;
+  border-left: 1px solid var(--stroke);
+  overflow: auto;
+}
+#shotWall #swSelection {
+  font-size: 16px;
+}
+#shotWall #swOrigin {
+  margin-left: auto;
+  color: #a7a9b1;
+  font-size: 12px;
+}
+#shotWall input {
+  background: #141417;
+  border: 1px solid #ffffff24;
+  border-radius: 8px;
+  padding: 8px 9px;
+  min-height: 34px;
+}
+#shotWall #swName {
+  width: 100%;
+  flex: none;
+}
+#shotWall .swActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#shotWall .swActions button {
+  font-size: 13px;
+  min-height: 35px;
+  white-space: nowrap;
+}
+#shotWall .swActions svg {
+  width: 16px;
+  height: 16px;
+}
+#shotWall #swRemove {
+  color: #ffaba7;
+}
+#shotWall .swTime {
+  color: #bfc1ca;
+  flex: none;
+  gap: 6px;
+  font-size: 13px;
+}
+#shotWall .swTime input {
+  padding: 6px;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+#shotWall #swSeconds {
+  width: 75px;
+}
+#shotWall #swFrames {
+  width: 60px;
+}
+#shotWall #swDetail,
+#shotWall #swCheck,
+#shotWall #swHint {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+  flex: none;
+  font-size: 13px;
+}
+#shotWall #swCheck {
+  color: #94c4ff;
+  flex: 1;
+  min-width: 0;
+}
+#shotWall .swAdvice {
+  flex: none;
+}
+#shotWall #swCopy {
+  font-size: 12px;
+  color: var(--swBlue);
+  flex: none;
+}
+#shotWall #swPrompt {
+  flex: 1;
+  min-height: 125px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #d9dae0;
+  background: #18181b;
+  resize: none;
+  padding: 12px;
+}
+#shotWall #swCheck.swAttention {
+  color: #ffcc79;
+}
+#shotWall #swHint {
+  color: #aeb0b9;
+  font-size: 12px;
+  margin-top: auto;
+}
+#shotWall .lpFoot {
+  gap: 8px;
+}
+#shotWall .lpFoot button {
+  min-height: 36px;
+  padding-inline: 13px;
+  white-space: nowrap;
+}
+#shotWall #swApply {
+  padding-inline: 20px;
+  background: #0877e7;
+  color: white;
+}
+#shotWall #swApply:hover {
+  background: #1687fc;
+}
+@media (max-width: 1090px) {
+  #shotWall #swGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px;
+  }
+  #shotWall #swGrid.swPortrait {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 850px) {
+  #shotWall {
+    max-width: 100vw;
+    max-height: 100dvh;
+    height: 100dvh;
+    width: 100vw;
+    border: 0;
+    border-radius: 0;
+  }
+  #shotWall .swDesk {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(122px, 1fr) auto;
+    overflow: auto;
+  }
+  #shotWall .swBar {
+    padding: 8px 12px;
+  }
+  #shotWall .swBar button svg {
+    display: none;
+  }
+  #shotWall #swGrid {
+    gap: 11px;
+    padding: 13px;
+  }
+  #shotWall #swGrid.swPortrait {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #shotWall #swInspector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px 14px;
+    border-left: 0;
+    border-top: 1px solid var(--stroke);
+  }
+  #shotWall .swActions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-column: 1/-1;
+  }
+  #shotWall .swAdvice {
+    grid-column: 1/-1;
+  }
+  #shotWall #swCheck {
+    max-height: 44px;
+    overflow: auto;
+    font-size: 12px;
+  }
+  #shotWall #swPrompt {
+    display: none;
+  }
+  #shotWall #swPrompt.swManual {
+    display: block;
+    grid-column: 1/-1;
+    min-height: 70px;
+    height: 70px;
+  }
+  #shotWall .swTime {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+  }
+  #shotWall .swTime .grow {
+    display: none;
+  }
+  #shotWall #swName {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #shotWall #swInspector > .swLine:first-child,
+  #shotWall #swDetail,
+  #shotWall #swHint {
+    display: none;
+  }
+  #shotWall .lpFoot {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 8px 12px;
+  }
+  #shotWall .lpFoot .lpSecondary {
+    flex-basis: 100%;
+    text-align: center;
+    font-size: 12px;
+  }
+}
+@media (max-width: 575px) {
+  #shotWall {
+    font-size: 13px;
+  }
+  #shotWall #swStats {
+    position: absolute;
+    left: 90px;
+    top: 17px;
+    font-size: 12px;
+    margin: 0;
+  }
+  #shotWall .lpTop .lpSecondary {
+    display: none;
+  }
+  #shotWall #swPosition button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  #shotWall #swGrid.swPortrait {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #shotWall .swInfo {
+    padding: 9px 8px 3px;
+    gap: 3px;
+  }
+  #shotWall .swInfo > strong {
+    font-size: 13px;
+  }
+  #shotWall .swInfo > span {
+    font-size: 11px;
+  }
+  #shotWall .swLens {
+    padding: 0 8px 8px;
+    font-size: 11px;
+  }
+  #shotWall #swInspector {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  #shotWall .swTime > span {
+    display: none;
+  }
+  #shotWall .swActions {
+    gap: 6px;
+  }
+  #shotWall .swActions button {
+    padding: 0 4px;
+    gap: 3px;
+  }
+  #shotWall .lpFoot {
+    gap: 5px;
+    padding: 7px 6px max(9px, env(safe-area-inset-bottom));
+  }
+  #shotWall .lpFoot button,
+  #shotWall #swApply {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 364px) {
+  #shotWall .swActions button svg {
+    display: none;
+  }
+  #shotWall .lpFoot {
+    gap: 4px;
+  }
+  #shotWall .lpFoot button,
+  #shotWall #swApply {
+    padding: 0 4px;
+    font-size: 11px;
+  }
+}

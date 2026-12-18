@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+
+- Plan a camera move on a still image or 3D frame with Cropper.js. Export a silent clip or the two crops with motion parameters.
+- Extract a Color Thief palette, fit a bounded grade from a reference and export a 33³ sRGB LUT.
+- Audition cuts on a WaveSurfer.js waveform and transfer the timing to the current project at 24 fps.
+- Reorder shots with SortableJS or a keyboard, check continuity, duplicate shots and export contact sheets and handoff notes.
+- Bind selected text, image and seed inputs in a ComfyUI API template and export per-shot JSON alongside rendered reference frames. No jobs are submitted.
+
 ## 0.5.0
 
 - Three original concept plates, optional synthesized ambient sound, a pause control for the separate motion effects and reduced-motion support.

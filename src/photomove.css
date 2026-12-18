@@ -1,0 +1,205 @@
+#pmDialog {
+  width: 1230px;
+  height: min(820px, 94dvh);
+}
+#pmDialog .lpBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 334px;
+  grid-template-rows: minmax(0, 1fr);
+}
+.pmView,
+.pmControls {
+  min-width: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  overflow: auto;
+}
+.pmView {
+  background: #121214;
+}
+.pmRow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+}
+.pmRow strong {
+  white-space: nowrap;
+}
+#pmDialog .pmRow select {
+  width: auto;
+  background: #2c2c30;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+#pmDialog button,
+#pmDialog select {
+  white-space: nowrap;
+}
+#pmPixels,
+#pmZoom {
+  font: 12px var(--mono);
+  color: #c6c7cc;
+}
+#pmStage {
+  flex: 1;
+  min-height: 190px;
+  position: relative;
+  isolation: isolate;
+  background: #040405;
+  overflow: hidden;
+  border-radius: 12px;
+}
+#pmSourceBox,
+#pmScreen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#pmScreen {
+  display: block;
+  object-fit: contain;
+}
+#pmSourceBox > img {
+  max-width: 100%;
+  display: block;
+}
+#pmSourceBox:focus-visible {
+  outline: 2px solid #69b0ff;
+  outline-offset: -2px;
+}
+#pmSourceBox .cropper-modal {
+  opacity: 0.63;
+}
+#pmSourceBox .cropper-view-box {
+  outline: 1px solid #fff;
+}
+#pmSourceBox .cropper-line {
+  opacity: 0;
+}
+#pmSourceBox .cropper-point {
+  background: #fff;
+  border-radius: 50%;
+  opacity: 1;
+  width: 9px;
+  height: 9px;
+}
+#pmPlay {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  background: white;
+  color: #000;
+}
+#pmPlay:hover:not(:disabled) {
+  background: #d8e9ff;
+  color: #000;
+}
+#pmDialog input[type='range'] {
+  flex: none;
+  max-width: 100%;
+  accent-color: #66aaff;
+}
+#pmDialog #pmScrub {
+  flex: 1;
+}
+#pmCounter {
+  letter-spacing: 0.03em;
+}
+.pmHint,
+.pmControls p {
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.6;
+}
+#pmAspect {
+  display: flex;
+  border-radius: 12px;
+  background: #ffffff0c;
+  padding: 3px;
+  gap: 2px;
+}
+#pmAspect button {
+  font-size: 13px;
+  min-width: 56px;
+}
+.pmPair {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  margin: 2px 0 5px;
+}
+.pmPair canvas {
+  width: 100%;
+  height: 68px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #0a0a0c;
+}
+#pmStart,
+#pmEnd {
+  flex-direction: column;
+  padding: 4px 4px 7px;
+  font-size: 13px;
+}
+#pmPaths {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.pmControls p {
+  margin: 0;
+}
+.pmControls details {
+  border-top: 1px solid var(--stroke);
+  padding-top: 12px;
+  font-size: 13px;
+}
+.pmControls summary {
+  cursor: pointer;
+  color: #92c7ff;
+}
+#pmPrompt {
+  margin-bottom: 8px;
+}
+@media (max-width: 830px) {
+  #pmDialog .lpBody {
+    display: block;
+    overflow: auto;
+  }
+  .pmView,
+  .pmControls {
+    overflow: visible;
+    padding: 14px;
+    gap: 12px;
+  }
+  #pmStage {
+    flex: none;
+    height: clamp(180px, 35dvh, 400px);
+  }
+  .pmPair canvas {
+    height: 76px;
+  }
+  .pmHint {
+    gap: 4px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 440px) {
+  #pmPixels {
+    display: none;
+  }
+  .pmSourceRow .grow {
+    display: none;
+  }
+  #pmDialog .lpFoot {
+    gap: 5px;
+  }
+}

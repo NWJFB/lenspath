@@ -1,0 +1,225 @@
+.mcPanel.lpPanel {
+  width: 1120px;
+  height: min(800px, 94dvh);
+  background: #151619;
+}
+.mcPanel .lpBody {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px;
+  gap: 14px;
+}
+.mcPanel .mcLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+}
+.mcPanel .mcLine label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.mcPanel .mcLine button {
+  padding: 0 13px;
+}
+.mcPanel .mcSource strong {
+  flex: 1;
+  min-width: 50px;
+  font-size: 17px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mcPanel .mcTrack {
+  flex: none;
+  border-radius: 9px;
+  overflow: hidden;
+  background: linear-gradient(#242d3b, #202735);
+}
+.mcPanel .mcTrack ::part(scroll) {
+  scrollbar-width: thin;
+}
+.mcPanel #mcZoom {
+  width: 92px;
+  accent-color: #75d5c9;
+}
+.mcPanel #mcClock {
+  font: 19px var(--mono);
+  letter-spacing: 0.03em;
+}
+.mcPanel #mcLength,
+.mcPanel small,
+.mcPanel #mcCount {
+  font-size: 12px;
+  color: #aeb3bf;
+}
+.mcPanel #mcPlay,
+.mcPanel #mcMark {
+  background: #b4f4ea;
+  color: #142f2c;
+  font-weight: 650;
+}
+.mcPanel #mcPrev,
+.mcPanel #mcNext {
+  padding: 0 7px;
+}
+.mcPanel .mcGrid {
+  padding: 12px 0;
+  border-block: 1px solid #373941;
+  gap: 12px;
+}
+.mcPanel .mcGrid input,
+.mcPanel .mcGrid select {
+  width: 66px;
+  padding: 4px 7px;
+  color: #e4e7ef;
+  background: #26292d;
+  border: 1px solid #444750;
+  border-radius: 6px;
+}
+.mcPanel .mcGrid select {
+  width: 60px;
+}
+.mcPanel .mcSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(390px, 1fr);
+  gap: 20px;
+  flex: 1;
+  min-height: 232px;
+}
+.mcPanel .mcMonitor,
+.mcPanel .mcResults {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mcPanel #mcPicture {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  background: #070709;
+  border-radius: 10px;
+  overflow: hidden;
+  color: var(--mute);
+}
+.mcPanel #mcPicture canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.mcPanel #mcCaption {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #d9dce2;
+  font-size: 13px;
+}
+.mcPanel .mcSummary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.mcPanel #mcList {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.mcPanel .mcRow {
+  display: grid;
+  align-items: center;
+  gap: 4px;
+  grid-template-columns: minmax(0, 1fr) 61px 82px 54px 28px;
+  padding: 4px 5px;
+  border-bottom: 1px solid #2e3035;
+  font: 12px var(--mono);
+  color: #afb6c2;
+}
+.mcPanel .mcRow button {
+  font: inherit;
+  min-height: 28px;
+  padding: 0 3px;
+}
+.mcPanel .mcRow button:first-child {
+  font:
+    13px/28px 'Microsoft YaHei UI',
+    sans-serif;
+  background: transparent;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+.mcPanel .mcRow button:nth-child(3) {
+  color: #ffcc80;
+}
+.mcPanel .mcRow button:last-child {
+  font-size: 18px;
+}
+.mcPanel .mcCurrent {
+  background: #183832;
+  color: #b4f4ea;
+  border-radius: 7px;
+}
+.mcPanel .mcRow span {
+  text-align: center;
+}
+.mcPanel .mcDiff {
+  color: #ffae63;
+}
+.mcPanel #mcWav[hidden] {
+  display: none;
+}
+@media (max-width: 850px) {
+  .mcPanel .lpBody {
+    padding: 12px;
+    gap: 10px;
+  }
+  .mcPanel .mcSplit {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    gap: 12px;
+  }
+  .mcPanel .mcMonitor {
+    height: clamp(150px, 54vw, 300px);
+  }
+  .mcPanel .mcResults {
+    height: 270px;
+  }
+  .mcPanel .mcLine button {
+    padding: 0 8px;
+  }
+  .mcPanel .mcGrid {
+    gap: 8px;
+  }
+  .mcPanel .mcSource strong {
+    font-size: 14px;
+  }
+  .mcPanel .mcLine .grow {
+    display: none;
+  }
+  .mcPanel .mcRow {
+    grid-template-columns: minmax(0, 1fr) 47px 65px 39px 25px;
+    padding: 4px 1px;
+    gap: 2px;
+    font-size: 11px;
+  }
+  .mcPanel #mcClock {
+    font-size: 15px;
+  }
+  .mcPanel #mcZoom {
+    width: 68px;
+  }
+  .mcPanel .lpFoot button {
+    font-size: 12px;
+  }
+}
