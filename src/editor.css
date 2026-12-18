@@ -1,0 +1,844 @@
+#editor {
+  --line: #303236;
+  --ink: #f1f2f5;
+  --dim: #a3a6ae;
+  --blue: #81bdff;
+  --panel: #191a1d;
+  --gutter: 94px;
+  padding: 0;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: none;
+  border-radius: 0;
+  background: #0a0b0d;
+  color: var(--ink);
+  font-size: 13px;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+#editor * {
+  scrollbar-width: thin;
+  scrollbar-color: #505258 transparent;
+}
+#editor [hidden] {
+  display: none !important;
+}
+#editor button {
+  white-space: nowrap;
+  color: #d2d5dc;
+  min-height: 30px;
+  gap: 6px;
+  padding: 0 9px;
+  font-weight: 500;
+}
+#editor button:hover:not(:disabled) {
+  color: white;
+  background: #33353b;
+}
+#editor svg {
+  width: 17px;
+  height: 17px;
+}
+#editor button[aria-pressed='true'] {
+  color: var(--blue);
+  background: #213247;
+}
+#editor button.edAccent {
+  background: #f2f5ff;
+  color: #151719;
+  font-weight: 650;
+  padding-inline: 17px;
+}
+#editor button.edAccent:hover {
+  background: white;
+  color: #000;
+}
+#editor button.edLight {
+  background: #30333a;
+  color: white;
+}
+#editor :is(input:not([type='range']), textarea, select) {
+  width: 100%;
+  border: 1px solid #ffffff0d;
+  color: var(--ink);
+  background: #282a2f;
+  border-radius: 6px;
+  padding: 5px 8px;
+  line-height: 1.4;
+  min-height: 29px;
+}
+#editor input[type='range'] {
+  height: 20px;
+}
+#editor select {
+  cursor: pointer;
+}
+#editor p {
+  color: var(--dim);
+  line-height: 1.8;
+}
+#editor small {
+  font-size: 11.5px;
+  color: var(--dim);
+}
+#editor .edApp {
+  display: grid;
+  gap: 2px;
+  height: 100%;
+  grid-template-rows: 54px minmax(0, 1fr) 45px clamp(214px, 32vh, 366px) 25px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.edApp > div,
+.edWorkspace > div {
+  background: var(--panel);
+  min-width: 0;
+  min-height: 0;
+}
+.edBar,
+.edBar strong,
+.edHeader,
+.edTransport,
+.edTransport > *,
+.edTools,
+.edStatus,
+.edAux,
+.edSourceTools,
+.edPhone {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.edBar {
+  padding: 0 15px;
+  gap: 5px;
+}
+#editor .edBar strong {
+  font-size: 17px;
+  letter-spacing: -0.5px;
+  gap: 5px;
+  margin-right: 12px;
+}
+#editor .edBar strong svg {
+  height: 23px;
+  width: 23px;
+  margin-right: 3px;
+}
+.edBar strong b {
+  color: var(--blue);
+  font-weight: 550;
+}
+#editor #edTitle {
+  background: transparent;
+  border-color: transparent;
+  width: clamp(150px, 24vw, 410px);
+  text-overflow: ellipsis;
+  color: #c3c6cf;
+}
+#editor #edTitle:hover {
+  background: #282a2f;
+}
+.edFlex {
+  flex: 1;
+}
+.edWorkspace {
+  display: grid;
+  gap: 2px;
+  grid-template-columns: clamp(230px, 21vw, 360px) minmax(0, 1fr) clamp(252px, 21vw, 346px);
+  position: relative;
+}
+.edHeader {
+  padding: 0 15px;
+  min-height: 42px;
+  font-size: 13px;
+  gap: 10px;
+}
+.edHeader > span {
+  font-size: 11px;
+  color: var(--dim);
+}
+#editor .edHeader button {
+  padding: 0 5px;
+  font-size: 12px;
+}
+.edLibrary,
+.edProperties,
+.edMonitor {
+  display: flex;
+  flex-direction: column;
+}
+.edSourceTools,
+.edAux {
+  padding: 6px 12px 12px;
+}
+.edSourceTools button,
+.edAux button {
+  flex: 1;
+  font-size: 12px;
+}
+.edAux {
+  padding: 6px 9px;
+  border-top: 1px solid var(--line);
+}
+#edShelf {
+  overflow: auto;
+  flex: 1;
+  padding: 4px 12px 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 9px;
+  align-content: start;
+}
+#edShelf > p {
+  grid-column: 1/-1;
+  line-height: 1.9;
+  text-align: center;
+  padding: 40px 0;
+  border: 1px dashed #484b53;
+  border-radius: 10px;
+}
+.edAsset {
+  min-width: 0;
+}
+#editor .edThumb {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16/10;
+  padding: 0;
+  background: #12392f;
+  cursor: grab;
+}
+#editor .edThumb img,
+.edThumb canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#editor .edThumb small,
+.edThumb i {
+  position: absolute;
+  bottom: 5px;
+  border-radius: 4px;
+  background: #060707ac;
+  color: white;
+  font: 11px var(--mono);
+}
+#editor .edThumb small {
+  left: 5px;
+  padding: 2px 4px;
+}
+.edThumb i {
+  right: 5px;
+  padding: 2px;
+}
+.edAsset > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+#editor .edAsset > div button {
+  padding: 0 3px;
+  min-height: 26px;
+  color: var(--dim);
+}
+.edAsset span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  white-space: nowrap;
+  flex: 1;
+}
+#editor .edMonitor {
+  background: #131417;
+}
+#editor #edAspect {
+  width: 78px;
+  min-height: 25px;
+  font-size: 12px;
+  padding: 3px 6px;
+}
+.edStage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 12px;
+}
+#edCanvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  box-shadow: 0 8px 30px #0004;
+  touch-action: none;
+}
+#editor #edEmpty {
+  position: absolute;
+  color: #bedaff;
+  background: #223243;
+  padding: 0 20px;
+  height: 40px;
+}
+.edTransport {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  min-height: 49px;
+  padding: 0 10px;
+  gap: 0;
+}
+#editor .edTransport > span {
+  font: 12px var(--mono);
+  color: #8a8d96;
+}
+.edTransport b {
+  color: #f1f4ff;
+  font-weight: 550;
+}
+.edTransport > span:last-child {
+  justify-content: flex-end;
+  gap: 0;
+}
+#editor #edPlay svg {
+  fill: currentColor;
+  width: 19px;
+  height: 19px;
+}
+.edMonitor:fullscreen .edStage {
+  margin: 0;
+  background: #000;
+}
+.edMonitor:fullscreen #edCanvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.edMonitor:fullscreen .edHeader {
+  display: none;
+}
+#edInspector {
+  overflow: auto;
+  padding: 0 16px 20px;
+  flex: 1;
+}
+#edInspector > strong {
+  display: block;
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 6px 0 0;
+}
+#edInspector > small {
+  display: block;
+  font: 11px var(--mono);
+  margin: 5px 0 12px;
+}
+#edInspector h4 {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 15px 0 9px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+#edInspector label,
+#edExports label {
+  display: block;
+  font-size: 12px;
+  color: #b0b3bc;
+  margin: 0 0 10px;
+}
+#edInspector label > *:not(output),
+#edExports select {
+  display: block;
+  margin-top: 4px;
+}
+#edInspector textarea {
+  resize: vertical;
+}
+#edInspector output {
+  float: right;
+  color: #e2e3eb;
+}
+.edPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#editor #edInspector button {
+  background: #2d3036;
+  font-size: 12px;
+}
+#editor #edInspector button:hover {
+  background: #39404c;
+}
+#editor .edPhone {
+  display: none;
+}
+#editor .edTools {
+  gap: 4px;
+  padding: 0 12px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.edTools > i {
+  height: 15px;
+  width: 1px;
+  background: #42444a;
+  margin: 0 5px;
+}
+#editor .edTools button {
+  font-size: 12px;
+  flex: none;
+}
+#editor #edZoom {
+  flex: 0 0 110px;
+  width: 110px;
+}
+#edScroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  position: relative;
+  background: #121316;
+}
+#edBoard {
+  position: relative;
+  min-width: 100%;
+  height: 100%;
+  min-height: 260px;
+  display: grid;
+  grid-template-rows: 28px 1fr;
+  user-select: none;
+}
+.edRule,
+.edLane {
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+  min-height: 0;
+  border-bottom: 2px solid #121316;
+}
+.edRule {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #191b20;
+}
+#edTracks {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: 0.7fr 1fr 1.2fr 0.95fr 0.95fr;
+}
+#editor .edLabel {
+  position: sticky;
+  left: 0;
+  background: #1b1c20;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  color: #c1c3cb;
+  font-size: 11.5px;
+  border-right: 1px solid #303136;
+  white-space: nowrap;
+}
+.edLabel b {
+  font: 600 12px var(--mono);
+  color: var(--blue);
+}
+.sound .edLabel b {
+  color: #6bddbd;
+}
+.type .edLabel b {
+  color: #c6aeff;
+}
+#edRuler,
+.edSegments {
+  position: relative;
+  cursor: crosshair;
+  touch-action: pan-x;
+}
+#edRuler span {
+  position: absolute;
+  white-space: nowrap;
+  bottom: 0;
+  height: 5px;
+  border-left: 1px solid #61636c;
+  pointer-events: none;
+}
+#edRuler span.major {
+  height: 17px;
+  color: #a4a7af;
+  font: 10px var(--mono);
+  padding-left: 5px;
+}
+.edSegments {
+  background: #1b1d21;
+}
+.edLane.drop .edSegments {
+  background: #313a47;
+}
+#editor .edClip {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  min-height: 0;
+  background: #2c5181;
+  padding: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: 5px;
+  touch-action: none;
+  text-align: left;
+  cursor: grab;
+  transform: none;
+  color: #fff;
+}
+#editor .edClip:hover {
+  background: #315d96;
+}
+#editor .sound .edClip {
+  background: #16554d;
+}
+#editor .type .edClip {
+  background: #614495;
+}
+#editor [data-track='V2'] .edClip {
+  background: #49469a;
+}
+#editor .edClip.chosen {
+  outline: 2px solid #f3f6ff;
+  outline-offset: -2px;
+  z-index: 1;
+}
+#editor .edClip.insertHere {
+  outline: 2px solid #ffbf62;
+  outline-offset: -2px;
+  filter: brightness(1.35);
+}
+#editor .edClip.moving {
+  cursor: grabbing;
+  opacity: 0.86;
+  z-index: 3;
+  transition: none;
+}
+#editor .edClipName {
+  position: absolute;
+  left: 8px;
+  top: 1px;
+  right: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 16px;
+  pointer-events: none;
+}
+.type .edClipName {
+  top: 50% !important;
+  transform: translateY(-50%);
+}
+.edTiles,
+.edWave {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(100% - 17px);
+  display: flex;
+  pointer-events: none;
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+}
+.edTiles img {
+  object-fit: cover;
+  min-width: 0;
+  flex: 1;
+}
+.edGrip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+}
+.edGrip[data-edge='left'] {
+  left: 0;
+}
+.edGrip[data-edge='right'] {
+  right: 0;
+}
+.chosen .edGrip,
+.edClip:hover .edGrip {
+  background: #f9fbffde;
+}
+.chosen .edGrip:before,
+.edClip:hover .edGrip:before {
+  content: '';
+  height: 11px;
+  width: 2px;
+  background: #282a30;
+  border-radius: 2px;
+}
+#edNeedle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  z-index: 6;
+  background: #ffbf62;
+  pointer-events: none;
+  box-shadow: 0 0 4px #0007;
+}
+#edNeedle:before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  width: 12px;
+  height: 14px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+}
+.edStatus {
+  padding: 0 14px;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+#edInfo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #bcc8d8;
+}
+#edBusy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #050607bd;
+  z-index: 20;
+}
+#edBusy > div {
+  width: min(370px, 92vw);
+  background: #24262c;
+  padding: 22px;
+  border-radius: 16px;
+  box-shadow: 0 12px 80px #0007;
+}
+#editor progress {
+  display: block;
+  margin: 18px 0 4px;
+  width: 100%;
+  height: 7px;
+  accent-color: var(--blue);
+}
+#edExports {
+  padding: 20px;
+  width: min(370px, 92vw);
+}
+#edExports .edHeader {
+  padding: 0;
+}
+#edExports strong {
+  font-size: 18px;
+}
+#edExports > button {
+  width: 100%;
+  min-height: 38px;
+  justify-content: start;
+  background: #2e3036;
+  margin: 4px 0;
+}
+#edExports #edRender {
+  background: var(--ink);
+  justify-content: center;
+}
+#edExports hr {
+  margin: 18px 0 12px;
+  border: none;
+  border-top: 1px solid var(--line);
+}
+#edExports small {
+  display: block;
+  margin-top: 8px;
+  line-height: 1.7;
+}
+
+@media (max-width: 1050px) {
+  #editor .edTransport > span {
+    font-size: 11px;
+    gap: 2px;
+  }
+  #editor .edTransport button {
+    padding: 0 5px;
+    min-width: 24px;
+  }
+  .edTransport > div {
+    gap: 0;
+  }
+  #edEnd {
+    display: none;
+  }
+  #editor .edTools button {
+    padding: 0 6px;
+  }
+  #editor .edTools {
+    gap: 2px;
+  }
+  #editor .edTransport > span:first-child {
+    font-size: 0;
+  }
+  #edTime {
+    font-size: 12px;
+  }
+}
+@media (max-width: 850px) {
+  #editor {
+    --gutter: 70px;
+  }
+  #editor .edApp {
+    grid-template-rows: 46px minmax(0, 1fr) 36px 42px clamp(170px, 31dvh, 310px) 32px;
+  }
+  .edWorkspace {
+    display: block;
+  }
+  #editor .edMonitor {
+    height: 100%;
+  }
+  #editor .edLibrary,
+  #editor .edProperties {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+  }
+  #editor [data-drawer='bin'] .edLibrary,
+  #editor [data-drawer='props'] .edProperties {
+    display: flex;
+  }
+  #editor .edPhone {
+    display: flex;
+    justify-content: space-around;
+  }
+  #editor .edPhone button {
+    flex: 1;
+    font-size: 12px;
+  }
+  #editor [data-drawer='bin'] #edShowBin,
+  #editor [data-drawer='props'] #edShowProps {
+    color: var(--blue);
+  }
+  #edShelf {
+    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+  }
+  #edBoard {
+    min-height: 235px;
+  }
+  #editor .edLabel {
+    padding: 0 6px;
+    gap: 4px;
+    font-size: 10px;
+  }
+  #editor .edBar {
+    gap: 3px;
+    padding: 0 7px;
+  }
+  #editor .edBar button:not(#edExport) > span,
+  .edStatus > span:last-child {
+    display: none;
+  }
+  #editor .edBar button {
+    padding: 0 7px;
+  }
+  #editor .edBar strong {
+    margin-right: 4px;
+    font-size: 14px;
+  }
+  #editor .edBar strong svg {
+    width: 19px;
+  }
+  #editor .edTools {
+    padding: 0 6px;
+  }
+  .edStatus {
+    padding: 0 8px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  #edInfo {
+    max-height: 30px;
+  }
+  #editor .edGrip {
+    width: 11px;
+  }
+  #editor .edHeader {
+    min-height: 36px;
+  }
+  .edTransport {
+    min-height: 40px;
+  }
+  .edTransport > div {
+    gap: 12px;
+  }
+  #editor #edTitle {
+    flex: 1;
+    width: 0;
+  }
+}
+@media (max-width: 510px) {
+  #editor .edBar strong {
+    font-size: 0;
+    gap: 0;
+  }
+  #editor .edBar strong b {
+    font-size: 14px;
+  }
+  #editor .edBar .edFlex {
+    display: none;
+  }
+  #editor .edBar strong svg {
+    margin-right: 4px;
+  }
+  #editor #edTitle {
+    padding: 4px;
+    font-size: 11px;
+  }
+  #editor #edExport svg {
+    display: none;
+  }
+  #editor #edExport {
+    padding: 0 10px;
+  }
+  #editor .edStage {
+    margin: 0 5px;
+  }
+}
+@media (max-height: 610px) {
+  #editor .edApp {
+    grid-template-rows: 38px minmax(0, 1fr) 35px 32dvh 20px;
+  }
+  #editor .edHeader,
+  #editor .edTransport {
+    min-height: 32px;
+  }
+}
+@media (max-height: 610px) and (max-width: 850px) {
+  #editor .edApp {
+    grid-template-rows: 36px minmax(0, 1fr) 30px 32px 28dvh 20px;
+  }
+  .edLibrary .edHeader,
+  .edSourceTools,
+  .edAux {
+    padding-block: 1px;
+  }
+}

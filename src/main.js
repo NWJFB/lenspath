@@ -1,6 +1,7 @@
 import {setupTakes} from './takes.js'
 import {setupScreenplay} from './screenplay.js'
 import {setupAnimatic} from './animatic.js'
+import {setupEdit} from './editor.js'
 import {setupDrawboard} from './drawboard.js'
 import {setupSuite} from './suite.js'
 import {setupPhotoMove} from './photomove.js'
@@ -1084,6 +1085,7 @@ bind('openWorkflow',setupWorkflow(api))
 bind('openTakes',setupTakes(api))
 bind('openScript',setupScreenplay(api))
 bind('openAnimatic',setupAnimatic(api))
+bind('openEdit',setupEdit(api))
 bind('openDraw',setupDrawboard(api))
 bind('lensLaunch',()=>$('openFinish').click())
 bind('notesLaunch',()=>$('openNotes').click())

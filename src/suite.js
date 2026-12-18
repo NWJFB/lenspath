@@ -38,6 +38,7 @@ export function workspace(title, small, close) {
   return { dialog, body, foot, note }
 }
 export const toolsList = [
+  ['openEdit', '多轨剪辑', '视频 · 分割 · 混音 · 字幕 · MP4', 'scissors'],
   ['openScript', '剧本工作室', '剧本 · 场次 · SRT', 'script'],
   ['openRef', '自动拉片', '视频 · 首中尾 · EDL', 'movie'],
   ['openLab', '视频转白模', '姿态 · 动作捕捉 · GLB', 'video'],

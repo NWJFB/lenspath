@@ -102,7 +102,10 @@ try {
     ['openDraw', 'drawboard'],
     ['openAnimatic', 'animatic'],
   ]) {
-    await click(tool)
+    if (tool === 'openAnimatic') {
+      await click('openSearch')
+      await p.getByRole('button', { name: /样片剪辑台/ }).click()
+    } else await click(tool)
     await get(dlg).waitFor()
     if (dlg === 'spStudio') {
       await click('spOrbital')

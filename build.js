@@ -65,7 +65,7 @@ const poseAssets = (
 ).join('\n')
 const icons = {}
 const names = (
-  'folder chevron-down arrow-back-up arrow-forward-up ' +
+  'folder chevron-down arrow-back-up arrow-forward-up scissors magnet typography file-export upload minus ' +
   'download sparkles wand player-skip-back player-play player-skip-forward player-pause grid-3x3 maximize minimize ' +
   'camera plus trash copy chevron-left chevron-right movie zoom-in zoom-out rotate-360 arrows-horizontal ' +
   'arrow-bar-to-up focus-2 refresh adjustments-horizontal moon sun sunset x ' +
@@ -84,6 +84,7 @@ async function media(file, type) {
   return './' + file
 }
 const gallery = {}
+gallery.cut = await media('cover-cut.jpg', 'image/jpeg')
 for (const id of [
   'city',
   'villa',
@@ -118,11 +119,14 @@ const { outputFiles } = await build({
   legalComments: 'inline',
 })
 const licenses = await Promise.all(
-  ['three', '@tabler/icons', 'fflate', 'mp4-muxer', 'webm-muxer', 'colorthief', 'cropperjs', 'sortablejs', 'wavesurfer.js'].map(
+  ['three', '@tabler/icons', 'fflate', 'mp4-muxer', 'webm-muxer', 'colorthief', 'cropperjs', 'sortablejs', 'wavesurfer.js', 'mediabunny'].map(
     async (dep) => dep + '\n' + (await read('node_modules/' + dep + '/LICENSE')),
   ),
 )
 licenses.push(
+  'Mediabunny 1.66.8 · unmodified source available at https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.8.tgz',
+  'JSON5 2.2.3\n' + await read('node_modules/json5/LICENSE.md'),
+  'OpenCut Classic · timeline ruler and zoom adapted to 24 fps\n' + await read('docs/OpenCut-LICENSE.txt'),
   'MediaPipe Tasks Vision 0.10.21 (bundled and minified), Google LLC\n' +
     'Pose Landmarker Lite float16 v1, Google MediaPipe\n' +
     modelURL +
@@ -131,7 +135,7 @@ licenses.push(
 )
 const style = (await Promise.all([
   read('node_modules/cropperjs/dist/cropper.min.css'),
-  ...['style', 'studio', 'home', 'theater', 'finder', 'photomove', 'musiccut', 'shotwall', 'lab'].map((s) => read('src/' + s + '.css')),
+  ...['style', 'studio', 'home', 'theater', 'finder', 'photomove', 'musiccut', 'shotwall', 'lab', 'editor'].map((s) => read('src/' + s + '.css')),
 ])).join('\n')
 const hero = await media('cover-eclipse.webp', 'image/webp')
 const html = (await read('src/index.html'))

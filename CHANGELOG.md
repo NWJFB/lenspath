@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- 新增多轨剪辑。支持视频、图片、原声、配乐、字幕、画中画、波形、拖动换序和逐帧裁切。原样片剪辑台保留在工具菜单。
+- 支持变速、混音、剪除静音、SRT 读写、带素材的工程 ZIP、PNG 和 24 fps MP4 / WebM 导出。
+- 适配 OpenCut Classic 的时间尺、缩放和吸附，接入 Mediabunny，增设 LosslessCut 选段交换与 HyperFrames 工程导出。
+
 ## 0.6.1
 
 - The location carousel advances every four seconds while visible and wraps from the last location to the first. Touch, manual controls and a pause button keep the viewer in control. A reduced-motion preference disables autoplay by default.

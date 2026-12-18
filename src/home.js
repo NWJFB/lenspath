@@ -9,6 +9,7 @@ import { scenePicture } from './suite.js'
 
 const $ = (id) => document.getElementById(id)
 const tools = {
+  edit: 'openEdit',
   photomove: 'openPhotoMove',
   match: 'openMatch',
   musiccut: 'openMusicCut',
@@ -39,7 +40,7 @@ const nav = [
   ['#optics', '焦距实验'],
   ['#motion', '视频转白模'],
   ['#finish', '调色'],
-  ['#animatic', '剪辑'],
+  ['#edit', '剪辑'],
   ['#venues', '片场'],
   ['#library', '资料库'],
 ]
@@ -48,6 +49,7 @@ const launch = (id, text) => '<button data-go="' + id + '" class="lpCta">' + tex
 const details = (id, text) => '<button data-go="' + id + '" class="lpCta outline">' + text + '</button>'
 const mark = ICONS.aperture
 const labs = [
+  ['edit','多轨剪辑','把镜头剪成戏。','拖动镜头换序，叠上字幕和画中画。听着原声调好配乐，直接导出成片。','cut','scissors'],
   ['photomove','照片运镜','从一张照片，拍出一镜。','定好起幅和落幅，选择推进、拉远或平移。让画面缓缓停在人物身上。','rain','photo-edit'],
   ['match','参考图配色','借一束光，给全片定调。','从参考图取色，拖动分界看变化。把喜欢的色调带回分镜，或导出 33³ 的调色 LUT。','tide','palette'],
   ['musiccut','音乐卡点','把切点，落在鼓点上。','听着波形逐帧打点，或按节拍排镜。试好节奏，直接更新分镜时长。','orbital','wave-sine'],
@@ -55,7 +57,7 @@ const labs = [
   ['workflow','ComfyUI','一套工作流，逐镜填好。','导入 ComfyUI 的 API 模板，指定文本和图片节点。一次打包每镜首尾帧、提示词和工作流。','villa','file-code'],
 ]
 function labMarkup(){
-  return `<section id="create" aria-label="创作工具"><div class="labHead"><h2>创作工具</h2><span>Lenspath 0.6</span></div>
+  return `<section id="create" aria-label="创作工具"><div class="labHead"><h2>创作工具</h2><span>Lenspath 0.7</span></div>
     <div id="labPick" role="group" aria-label="切换创作工具">${labs.map(([id,name,,,,icon],i)=>'<button data-tool="'+id+'" aria-pressed="'+!i+'">'+ICONS[icon]+name+'</button>').join('')}</div>
     <div class="labScene" data-tool="photomove"><img id="labPic" alt="" loading="lazy"><div class="labCopy" aria-live="polite"><h3></h3><p></p><button class="lpCta" id="labOpen"></button></div><div class="labFrame" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></section>`
 }
@@ -129,7 +131,7 @@ function template() {
     <div class="drawClip">${art('desert', '荒星场景画面标注示例')}<svg viewBox="0 0 640 360" aria-hidden="true"><g fill="none" stroke="#ffcc42" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M48 277 Q180 145 249 220 m-8 -34 14 37 -48 -1"/><ellipse cx="287" cy="202" rx="63" ry="96" transform="rotate(-13 287 202)"/></g></svg></div>
    </div>
    <div class="lpTile black music">
-    ${center('样片剪辑台', '配上音乐，找到镜头的节奏。', launch('animatic', '开始剪辑') + details('film', '观看影片'))}
+    ${center('多轨剪辑', '剪画面，叠字幕，混原声。', launch('edit', '开始剪辑') + details('animatic', '分镜样片'))}
     <div class="lpTimeline"><div>${['city', 'orbital', 'desert'].map((k) => art(k, venues[k])).join('')}</div><div>${Array.from({ length: 112 }, (_, i) => '<i style="height:' + Math.round(13 + 70 * Math.abs(Math.sin(i * 0.21) * Math.cos(i * 1.4))) + '%"></i>').join('')}</div><s></s></div>
    </div>
  </div>
@@ -141,7 +143,7 @@ function template() {
    <div id="lpPage"><button aria-label="上一个片场" id="lpPrev">${ICONS['chevron-left']}</button>${gallery.map((k) => '<button aria-label="' + venues[k] + '" data-dot="' + k + '"></button>').join('')}<button aria-label="下一个片场" id="lpNext">${ICONS['chevron-right']}</button><button id="lpSceneToggle" aria-label="暂停片场轮播"></button></div>
  </section>
  <footer class="lpFooter"><div>
-   <p>Lenspath 0.6 · 浏览器本地处理。三维预演需要 WebGL 2，视频导出取决于浏览器编码能力。推荐使用最新版桌面 Chrome 或 Edge。单人动作由视频估算，快速运动和遮挡可能带来误差。首页三幕与白模为 AI 概念图，取景器模拟画面裁切。《天台回响》与片场展示来自 Lenspath 三维渲染。</p>
+   <p>Lenspath 0.7 · 浏览器本地处理。三维预演需要 WebGL 2，视频导出取决于浏览器编码能力。推荐使用最新版桌面 Chrome 或 Edge。单人动作由视频估算，快速运动和遮挡可能带来误差。首页三幕与白模为 AI 概念图，取景器模拟画面裁切。《天台回响》与片场展示来自 Lenspath 三维渲染。</p>
    <div class="lpFootGrid">${[
      ['项目', ['studio', '工作台'], ['finder', '导演取景器'], ['library', '本机资料库'], ['venues', '片场']],
      ['前期', ['screenplay', '剧本工作室'], ['breakdown', '自动拉片'], ['notes', '连续性手册']],
@@ -152,7 +154,7 @@ function template() {
        ['multicam', '多机位'],
        ['drawing', '分镜画板'],
      ],
-     ['后期', ['finish', '镜头实验室'], ['animatic', '样片剪辑台'], ['help', '操作指南']],
+     ['后期', ['finish', '镜头实验室'], ['edit', '多轨剪辑'], ['animatic', '样片剪辑台'], ['help', '操作指南']],
    ]
      .map(
        ([t, ...links]) =>
@@ -177,6 +179,7 @@ export function setupHome({ pause, apply, activate, get, close, notify }) {
     const scene=home.querySelector('.labScene')
     scene.dataset.tool=id
     $('labPic').src=scenePicture(key)
+    $('labPic').alt=id==='edit'?'Lenspath 多轨剪辑界面截图，含视频、字幕和音频波形':''
     scene.querySelector('h3').textContent=headline
     scene.querySelector('p').textContent=description
     $('labOpen').textContent=id==='workflow'?'准备任务包':'打开'+name

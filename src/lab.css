@@ -445,3 +445,39 @@
     animation: none;
   }
 }
+#create .labScene[data-tool='edit'] {
+  background: radial-gradient(ellipse at 75% 135%, #524449, transparent 66%), #18191e;
+}
+.labScene[data-tool='edit']:before { display: none }
+.labScene[data-tool='edit'] #labPic {
+  inset: auto auto auto 43%;
+  width: 54%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid #ffffff30;
+  box-shadow: 0 18px 55px #0008;
+}
+#create .labScene[data-tool='edit'] .labCopy { width: 33% }
+@media(max-width: 850px) {
+  #create .labScene[data-tool='edit'] {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 28px 20px 0;
+    min-height: 0;
+  }
+  #create .labScene[data-tool='edit'] .labCopy {
+    width: 100%;
+    margin: 0 0 26px;
+    text-align: center;
+  }
+  #create .labScene[data-tool='edit'] p { margin-inline: auto; max-width: 27em }
+  .labScene[data-tool='edit'] #labPic {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 590px;
+    order: 2;
+    margin-bottom: 20px;
+  }
+}
