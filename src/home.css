@@ -624,6 +624,40 @@ body.atHome {
 #lpPage button[aria-pressed='true']:after {
   background: #29292c;
 }
+#home #lpPage [data-dot][aria-pressed='true'] {
+  width: 48px;
+}
+#lpPage [data-dot][aria-pressed='true']:after {
+  width: 34px;
+  border-radius: 8px;
+}
+#venues.autoRunning #lpPage [data-dot][aria-pressed='true']:after {
+  background: linear-gradient(90deg, #29292c 50%, #d3d3d8 50%) 100% 0 / 200% 100%;
+  animation: venueProgress var(--venue-delay) linear forwards;
+}
+@keyframes venueProgress {
+  to { background-position: 0 0; }
+}
+#home #lpPage #lpSceneToggle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ededf0;
+  margin-left: 10px;
+}
+#home #lpPage #lpSceneToggle:hover {
+  background: #dcdce0;
+}
+#lpSceneToggle svg {
+  width: 16px;
+  height: 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #venues.autoRunning #lpPage [data-dot][aria-pressed='true']:after {
+    background: #29292c;
+    animation: none;
+  }
+}
 .lpFooter {
   background: #f5f5f7;
   color: #646469;

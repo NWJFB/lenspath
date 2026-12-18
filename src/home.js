@@ -1,3 +1,4 @@
+import { mountVenueReel } from './venueReel.js'
 import { setupTakes } from './takes.js'
 import { setupTheater, heroBar, tour, tourMarkup } from './theater.js'
 import { mountOptics } from './optics.js'
@@ -137,7 +138,7 @@ function template() {
    <div class="sceneReel">
      ${gallery.map((k, i) => '<div class="sceneFrame" data-place="' + k + '">' + art(k, venues[k]) + '<div><strong>' + venues[k] + '</strong><span>' + titles[i] + '</span><button data-scene="' + k + '">用这个片场</button></div></div>').join('')}
    </div>
-   <div id="lpPage"><button aria-label="上一个片场" id="lpPrev">${ICONS['chevron-left']}</button>${gallery.map((k) => '<button aria-label="' + venues[k] + '" data-dot="' + k + '"></button>').join('')}<button aria-label="下一个片场" id="lpNext">${ICONS['chevron-right']}</button></div>
+   <div id="lpPage"><button aria-label="上一个片场" id="lpPrev">${ICONS['chevron-left']}</button>${gallery.map((k) => '<button aria-label="' + venues[k] + '" data-dot="' + k + '"></button>').join('')}<button aria-label="下一个片场" id="lpNext">${ICONS['chevron-right']}</button><button id="lpSceneToggle" aria-label="暂停片场轮播"></button></div>
  </section>
  <footer class="lpFooter"><div>
    <p>Lenspath 0.6 · 浏览器本地处理。三维预演需要 WebGL 2，视频导出取决于浏览器编码能力。推荐使用最新版桌面 Chrome 或 Edge。单人动作由视频估算，快速运动和遮挡可能带来误差。首页三幕与白模为 AI 概念图，取景器模拟画面裁切。《天台回响》与片场展示来自 Lenspath 三维渲染。</p>
@@ -238,8 +239,7 @@ export function setupHome({ pause, apply, activate, get, close, notify }) {
   reel.querySelector('button').onclick = () => reel.close()
   reel.onclose = () => video.pause()
   $('watchReel').onclick = play
-  let initialized = false,
-    slide = 0
+  let initialized = false
   function route(id, write = true) {
     if (!initialized) return
     openMenu(false)
@@ -304,30 +304,7 @@ export function setupHome({ pause, apply, activate, get, close, notify }) {
   }
   const wipe = $('lpWipe')
   wipe.querySelector('input').oninput = (e) => wipe.style.setProperty('--wipe', e.target.value + '%')
-  const track = home.querySelector('.sceneReel')
-  const dots = [...home.querySelectorAll('[data-dot]')]
-  const scrollToSlide = (i) => {
-    slide = (i + gallery.length) % gallery.length
-    const item = track.children[slide]
-    track.scrollTo({
-      left: item.offsetLeft - (track.clientWidth - item.clientWidth) / 2,
-      behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth',
-    })
-  }
-  dots.forEach((b, i) => {
-    b.onclick = () => scrollToSlide(i)
-    b.setAttribute('aria-pressed', i === 0)
-  })
-  $('lpPrev').onclick = () => scrollToSlide(slide - 1)
-  $('lpNext').onclick = () => scrollToSlide(slide + 1)
-  track.onscroll = () => {
-    const x = track.scrollLeft + track.clientWidth / 2
-    slide = [...track.children].findIndex(
-      (e) => Math.abs(e.offsetLeft + e.clientWidth / 2 - x) < e.clientWidth / 2 + 6,
-    )
-    if (slide < 0) slide = 0
-    dots.forEach((b, i) => b.setAttribute('aria-pressed', i === slide))
-  }
+  mountVenueReel($('venues'))
   return {
     ready() {
       initialized = true

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+- The location carousel advances every four seconds while visible and wraps from the last location to the first. Touch, manual controls and a pause button keep the viewer in control. A reduced-motion preference disables autoplay by default.
+
 ## 0.6.0
 
 - Plan a camera move on a still image or 3D frame with Cropper.js. Export a silent clip or the two crops with motion parameters.
