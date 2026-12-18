@@ -457,89 +457,482 @@ body > main :is(#cameraPanel, #actorPanel):not([hidden]) {
     line-height: 1.45;
   }
 }
-@media (max-width: 900px) {
+#studioTray {
+  display: contents;
+}
+#studioDock {
+  display: none;
+}
+
+/* Compact workspace. The preview stays visible while the lower inspector
+   scrolls. A horizontal phone puts the same inspector beside the preview. */
+@media (max-width: 900px),
+  (max-width: 1080px) and (max-height: 540px),
+  (max-width: 1080px) and (orientation: portrait) {
+  body:not(.atHome) {
+    --ws-height: var(--lpViewport, 100dvh);
+    --ws-head: calc(50px + env(safe-area-inset-top, 0px));
+    --ws-bottom: env(safe-area-inset-bottom, 0px);
+    --ws-left: env(safe-area-inset-left, 0px);
+    --ws-right: env(safe-area-inset-right, 0px);
+    height: var(--ws-height);
+    min-height: 0;
+    overflow: hidden;
+  }
   body > header {
-    padding: 7px 10px 0;
-    row-gap: 5px;
+    height: var(--ws-head);
+    padding: env(safe-area-inset-top, 0px) calc(var(--ws-right) + 10px) 0 calc(var(--ws-left) + 6px);
+    gap: 2px;
+    flex-wrap: nowrap;
   }
-  body > header #toolbar {
-    padding: 2px 0;
-    border-top: 1px solid var(--stroke);
-    gap: 1px;
+  body > header :is(.sep, .wide, #help, #file i:first-child),
+  body > header #toolbar,
+  body > main .stagebar :is(#shotLabel, .live, .sep, strong, #openMulti, #openTakes) {
+    display: none;
   }
-  body > main .stage:not(.expand),
-  body > main .board {
+  body > header :is(#homeBtn, #undo, #redo, #openSearch, #file) {
+    display: inline-flex;
+    height: 42px;
+    min-width: 40px;
+    padding: 0 6px;
+    gap: 4px;
+    flex: none;
+  }
+  body > header #file {
+    max-width: 35%;
+    min-width: 0;
+    flex: 0 1 auto;
+    padding-inline: 2px;
+    gap: 2px;
+  }
+  body > header #file strong {
+    font-weight: 600;
+  }
+  body > header .grow {
+    flex: 1;
+  }
+  body > header #openSearch {
+    color: #b4d9ff;
+    margin: 0;
+  }
+  body > header #openSearch span {
+    display: inline;
+  }
+  body > header #export {
+    min-height: 36px;
     padding-inline: 12px;
+    margin-left: 4px;
+    border-radius: 18px;
+    white-space: nowrap;
   }
-  body > main #strip {
-    --shot-width: 135px;
+  body > main {
+    height: calc(100% - var(--ws-head));
+    min-height: 0;
+    display: grid;
+    grid-template-areas: 'stage' 'tray' 'dock';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    padding: 0 var(--ws-right) 0 var(--ws-left);
+    background: #171719;
+    --ws-edge: clamp(10px, 3vw, 18px);
   }
-  body > main .stage:not(.expand) .matte:not(.vertical) {
-    height: min(calc((100vw - 24px) * 0.5625), 65dvh);
+  body > main .stage:not(.expand) {
+    padding-inline: var(--ws-edge);
+    min-width: 0;
+    min-height: 0;
   }
-  body > main .stagebar {
-    justify-content: space-between;
+  body > main .stage.expand {
+    padding: env(safe-area-inset-top, 0px) calc(var(--ws-right) + 8px) var(--ws-bottom)
+      calc(var(--ws-left) + 8px);
+  }
+  body > main .stage:not(.expand) .matte {
+    height: min(calc((100vw - 2 * var(--ws-edge)) * 0.5625), var(--ws-height) * 0.44);
+    min-height: 0;
+  }
+  body > main .stage:not(.expand) .matte.vertical {
+    height: calc(var(--ws-height) * 0.43);
   }
   body > main .stagebar,
   body > main .transport {
-    height: 45px;
+    gap: 0;
+    height: 48px;
+    justify-content: space-between;
   }
-  body > main aside {
-    border-top-color: #030304;
-  }
-}
-@media (max-width: 645px) {
-  body > header #toolbar {
-    justify-content: space-evenly;
-  }
-  body > header #toolbar button {
-    padding: 0 4px;
-  }
-  body > main .stagebar {
-    gap: 2px;
+  body > main .stagebar .grow {
+    flex: 1;
+    order: 1;
   }
   body > main .stagebar button {
-    padding: 0 5px;
-    min-width: 30px;
+    order: 2;
+  }
+  body > main :is(#safe, #grid, #loop) {
+    display: inline-flex;
+  }
+  body > main .stagebar button,
+  body > main .transport button,
+  body > main .boardbar button {
+    display: inline-flex;
+    padding: 0;
+    min-width: 40px;
+    min-height: 41px;
+    flex: none;
   }
   body > main .stagebar .aspect {
-    padding: 0 5px;
-    gap: 3px;
+    padding-inline: 8px;
+    min-height: 35px;
+    margin-right: 5px;
+    gap: 5px;
+    font-size: 13px;
   }
-  body > main .boardbar {
-    height: 42px;
+  body > main .aspect select {
+    height: 100%;
+    font-size: 16px;
   }
-  body > main .boardbar strong {
-    display: inline;
-    white-space: nowrap;
+  body > main .transport output {
+    margin: 0 5px;
+    font-size: 11px;
   }
-  body > main .boardbar button {
-    min-width: 30px;
+  body > main #scrub {
+    height: 44px;
   }
-  body > main .board {
-    height: 160px;
+  body > main #scrub::-webkit-slider-thumb,
+  body > main aside input[type='range']::-webkit-slider-thumb {
+    height: 17px;
+    width: 17px;
+    margin-top: -6.5px;
   }
   body > main #readout {
     font-size: 10px;
   }
-  body > main aside > .tabs button {
-    min-height: 35px;
+  body > main #studioTray {
+    grid-area: tray;
+    display: block;
+    overflow: auto;
+    min-height: 0;
+    min-width: 0;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #ffffff28 transparent;
+    background: var(--panel);
+    border-top: 1px solid #ffffff0a;
+    container-type: inline-size;
   }
-  body > main :is(#motions, #lights) button {
-    min-height: 39px;
+  body > main .stage {
+    container-type: inline-size;
   }
-}
-@media (max-width: 365px) {
-  body > header #toolbar button {
-    padding-inline: 2px;
+  @container (max-width: 390px) {
+    body > main .transport #total {
+      display: none;
+    }
   }
-  body > main .stagebar button {
-    padding: 0 3px;
+  @container (max-width: 365px) {
+    body > main #stage .stagebar .aspect i:first-child {
+      display: none;
+    }
+  }
+  @container (max-width: 280px) {
+    body > main #stage .stagebar .aspect i:last-of-type {
+      display: none;
+    }
+    body > main #stage .stagebar .aspect {
+      padding-inline: 6px;
+    }
+  }
+  body > main[data-pane='board'] #studioTray :is(#cameraPanel, #actorPanel, .tabs),
+  body > main:not([data-pane='board']) :is(.board, .director),
+  body > main:not([data-pane='actors']) aside > .tabs,
+  body > main[data-pane='actors'] aside > .tabs :is(#shotTab, #blockTab),
+  body > main[data-pane='actors'] aside > .tabs::before {
+    display: none;
+  }
+  body > main .board {
+    background: #141416;
+    height: auto;
+    padding-inline: var(--ws-edge);
+  }
+  body > main .boardbar {
+    height: 48px;
+    gap: 0;
+    white-space: nowrap;
+  }
+  body > main .boardbar #count {
+    margin-left: 4px;
+  }
+  body > main .boardbar > i,
+  body > main .boardbar .sep {
+    display: none;
+  }
+  body > main .boardbar strong {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  body > main #count {
+    font-size: 11px;
+  }
+  body > main #strip {
+    flex: none;
+    padding-bottom: 14px;
+    --shot-width: clamp(111px, 37cqw, 179px);
+    scroll-snap-type: x proximity;
+  }
+  body > main #strip .card {
+    scroll-snap-align: center;
+  }
+  body > main #strip .card .line {
+    gap: 4px;
+  }
+  body > main aside {
+    display: block;
+    overflow: visible;
+    border: 0;
+    position: relative;
+    margin-inline: auto;
+    max-width: 680px;
   }
   body > main aside section {
-    padding-inline: 12px;
+    max-width: 680px;
+    margin-inline: auto;
+    padding: 10px var(--ws-edge) 18px;
+  }
+  body > main aside .line {
+    gap: 6px;
+  }
+  body > main .director {
+    border: none;
+  }
+  body > main .compose {
+    margin-top: 6px;
+  }
+  body > main #brief,
+  body > main aside :is(input:not([type='range']), #actor) {
+    font-size: 16px;
+    scroll-margin-block: 16px;
+  }
+  body > main #brief {
+    line-height: 1.48;
+    min-height: 60px;
+  }
+  body
+    > main
+    aside
+    :is(button, #generate, .tabs button, #motions button, #lights button, .parameter, .name input) {
+    min-height: 42px;
+  }
+  body > main aside .line button:not(.primary) {
+    min-height: 40px;
+  }
+  body > main .parameter .number {
+    height: 36px;
+  }
+  body > main .parameter {
+    grid-template-columns: 55px minmax(42px, 1fr) 83px;
+    gap: 9px;
+    min-height: 46px;
+  }
+  body > main aside input[type='range'] {
+    height: 44px;
+    touch-action: pan-y;
+  }
+  body > main #map {
+    max-width: min(100%, calc(var(--ws-height) * 0.55));
+    margin-inline: auto;
+  }
+  body > main aside > .tabs {
+    display: flex;
+    position: absolute;
+    z-index: 1;
+    top: 10px;
+    right: calc(var(--ws-edge) + 96px);
+    margin: 0;
+    width: fit-content;
+    padding: 0;
+    background: transparent;
+  }
+  body > main aside > .tabs #loadModel {
+    padding-inline: 10px;
+    color: #a1d0ff;
+    background: #087dff1f;
+    border-radius: 24px;
+  }
+  body > main #studioDock {
+    grid-area: dock;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 4px 5px calc(4px + var(--ws-bottom));
+    background: #121214;
+    border-top: 1px solid var(--stroke);
+  }
+  html[data-soft-keys] body:not(.atHome):has(#studioTray :focus) {
+    position: relative;
+    top: var(--lpOffset, 0px);
+  }
+  html[data-soft-keys] body > main:has(#studioTray :focus) {
+    grid-template-areas: 'tray';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  html[data-soft-keys] body > main:has(#studioTray :focus) :is(#studioDock, #stage) {
+    display: none;
+  }
+  #studioDock button {
+    -webkit-tap-highlight-color: transparent;
+    flex-direction: column;
+    min-height: 50px;
+    color: #babac1;
+    gap: 4px;
+    font-size: 12px;
+    padding: 0;
+    border-radius: 13px;
+    line-height: 1.2;
+  }
+  #studioDock button svg {
+    width: 21px;
+    height: 21px;
+  }
+  #studioDock button[aria-pressed='true'] {
+    color: #91caff;
+    background: #0a84ff22;
+    font-weight: 600;
+  }
+  @container (max-width: 390px) {
+    body > main #check .wide {
+      display: none;
+    }
+    body > main .boardbar button {
+      min-width: 36px;
+    }
+  }
+  @container (max-width: 350px) {
+    body > main .boardbar strong,
+    body > main .boardbar > i,
+    body > main .director .line > i,
+    body > main #motions svg {
+      display: none;
+    }
+    body > main aside section {
+      padding-inline: 10px;
+    }
+    body > main .boardbar button {
+      min-width: 34px;
+    }
+    body > main .boardbar #count {
+      margin-left: 0;
+    }
+    body > main aside > .tabs #loadModel {
+      padding-inline: 6px;
+    }
+    body > main aside > .tabs #loadModel i,
+    body > main #newActor i {
+      display: none;
+    }
+    body > main aside > .tabs {
+      right: 78px;
+    }
+    body > main .mapTools {
+      flex-wrap: wrap;
+    }
+    body > main .director h2 {
+      white-space: nowrap;
+    }
   }
 }
+@media (max-width: 650px) {
+  body > header #homeBtn span,
+  body > header #export svg,
+  body > main .stagebar .aspect i:first-child {
+    display: none;
+  }
+  body > main .stagebar .aspect {
+    padding-inline: 6px;
+    gap: 3px;
+  }
+}
+@media (max-width: 377px) {
+  body > header #openSearch span {
+    display: none;
+  }
+  body > main .stagebar button,
+  body > main .transport button {
+    min-width: 37px;
+  }
+  body > main .stagebar .aspect {
+    margin-right: 3px;
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  body > main .transport output {
+    margin-inline: 2px;
+    font-size: 10px;
+  }
+}
+@media (min-width: 540px) and (max-width: 900px) and (orientation: landscape),
+  (min-width: 540px) and (max-width: 1080px) and (max-height: 540px) {
+  body > main {
+    grid-template-areas: 'stage tray' 'stage dock';
+    grid-template-columns: minmax(0, 1fr) clamp(260px, 38vw, 345px);
+    grid-template-rows: minmax(0, 1fr) auto;
+    --ws-edge: 10px;
+  }
+  body > main .stage:not(.expand) {
+    padding-bottom: var(--ws-bottom);
+  }
+  body > main .stage:not(.expand) .matte,
+  body > main .stage:not(.expand) .matte.vertical {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  body > main #studioTray {
+    border-left: 1px solid #030304;
+    border-top: 0;
+  }
+  body > main .stagebar,
+  body > main .transport {
+    height: 42px;
+  }
+  body > main #studioDock {
+    padding: 2px 0 calc(2px + var(--ws-bottom));
+  }
+  #studioDock button {
+    min-height: 44px;
+    border-radius: 10px;
+    font-size: 11px;
+    gap: 2px;
+  }
+  #studioDock button svg {
+    width: 18px;
+    height: 18px;
+  }
+  body > main #strip {
+    --shot-width: clamp(114px, 43cqw, 146px);
+  }
+}
+@media (min-width: 540px) and (max-width: 800px) and (orientation: landscape) {
+  body > main .stagebar .aspect {
+    margin-right: 1px;
+    padding-inline: 3px;
+    gap: 1px;
+    font-size: 12px;
+  }
+  body > main .stagebar .aspect i:first-child,
+  body > main .transport #total {
+    display: none;
+  }
+  body > main .stagebar button,
+  body > main .transport button {
+    min-width: 34px;
+  }
+}
+@media (max-width: 539px) and (max-height: 520px) {
+  body > main .stage:not(.expand) .matte,
+  body > main .stage:not(.expand) .matte.vertical {
+    height: calc(var(--ws-height) * 0.26);
+  }
+  body > main:has(#studioTray :is(input:not([type='range']), textarea):focus) :is(#stage, #studioDock) {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   body:not(.atHome) > main .board,
   body:not(.atHome) > main aside {

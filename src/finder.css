@@ -251,3 +251,84 @@
     font-size: 12px;
   }
 }
+
+/* Keep the viewfinder and shutter usable while the lens controls scroll. */
+@media (max-width: 800px), (max-height: 540px) and (max-width: 1024px) {
+  #vfPanel .vfBody {
+    display: grid;
+    grid-template: clamp(120px, min(53vw, 30dvh), 320px) minmax(0, 1fr) / minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .vfFrame {
+    height: auto;
+    position: static;
+    padding: 6px;
+  }
+  .vfPanel {
+    padding: 10px 12px 0;
+    border: 0;
+    scroll-padding-bottom: 56px;
+  }
+  .vfPanel .vfGroup:last-child {
+    position: sticky;
+    bottom: 0;
+    margin: 0 -12px;
+    padding: 8px 12px;
+    background: #1c1c1ff7;
+    border-top: 1px solid var(--stroke);
+    z-index: 2;
+  }
+  #vfClose {
+    flex: none;
+    width: 40px;
+    min-height: 40px;
+  }
+  .vfTop {
+    padding: 6px 12px;
+  }
+  .vfGroup button,
+  .vfExport button {
+    min-height: 38px;
+  }
+  .vfRail {
+    padding: 6px 10px;
+  }
+  #vfStrip {
+    min-height: 58px;
+  }
+  #vfStrip button {
+    width: 28px;
+    height: 28px;
+  }
+  #vfStrip canvas {
+    height: 58px;
+    width: 96px;
+  }
+  #vfZoom {
+    min-height: 32px;
+    margin-block: 0 4px;
+  }
+}
+@media (min-width: 550px) and (max-width: 1024px) and (max-height: 540px) {
+  #vfPanel .vfBody {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(264px, 39%, 360px);
+  }
+  .vfTop {
+    padding-block: 2px;
+  }
+  .vfExport {
+    flex-direction: row;
+  }
+  .vfExport button {
+    min-width: 90px;
+  }
+  #vfSources img {
+    height: 50px;
+  }
+  .vfPanel .vfGroup {
+    margin-bottom: 9px;
+  }
+  .vfPanel .vfGroup:last-child {
+    margin-bottom: 0;
+  }
+}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0
+
+- Added a phone home screen with four shortcuts, a landscape layout and controls that respect screen insets. The page retains the current section on rotation.
+- Switch between storyboard, camera, blocking and editing from the 3D workspace dock. Drag to orbit or pinch to dolly. Wide windows retain the desktop controls.
+- Pinch to zoom the Cut timeline, swipe to pan, and open the bin and properties next to the preview. Devices unable to decode the demo can edit a still storyboard instead.
+- Improved touch and keyboard layouts across tool dialogs, including grading, shot cards and the viewfinder. Added `npm run responsive` for rotation and touch tests with Chrome or WebKit.
+
 ## 0.8.0
 
 - Scroll through the front element of a cinema lens into a full-screen viewfinder. The transition reverses on scroll and switches to separate stills when reduced motion is enabled.

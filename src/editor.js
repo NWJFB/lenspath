@@ -111,9 +111,16 @@ export function setupEdit(api) {
   const timeline = mountTimeline(root, { get: view, select, seek, run, put, stop, notice })
   const total = () => editLength(clips)
   const canReplace = () => !dirty || confirm('替换当前剪辑？未保存的改动会丢失。')
+  const compact = matchMedia('(max-width: 850px), (max-height: 550px)')
   const drawer = (name) => {
-    app.dataset.drawer = app.dataset.drawer === name ? '' : name
+    app.dataset.drawer = compact.matches ? name : ''
+    for (const key of ['Bin', 'Props']) {
+      $('Show' + key).setAttribute('aria-controls', 'ed' + key)
+      $('Show' + key).setAttribute('aria-expanded', app.dataset.drawer === key.toLowerCase())
+    }
   }
+  compact.addEventListener('change', () => drawer(''))
+  drawer('')
   function paint(list = clips) {
     paintPending = { list, assets, aspect, at: Math.min(frame, Math.max(0, total() - 1)) }
     if (!painting) flush()
@@ -309,7 +316,7 @@ export function setupEdit(api) {
     const next = clips.filter((c) => c.track === 'T1' && c.start > frame).sort((a, b) => a.start - b.start)[0]
     if (next) t.frames = Math.min(next.start - frame, t.frames)
     if (run({ type: 'add', clip: t })) {
-      app.dataset.drawer = 'props'
+      drawer('props')
       $('Caption').select()
     }
   }
@@ -485,11 +492,10 @@ export function setupEdit(api) {
     shelf()
     refresh()
     timeline.reset()
-    notice(
-      demo
-        ? '示例 · 导入素材将替换示例。拖动片段换序，拖动两端裁剪。'
-        : '素材保留在此页面，离开前请保存工程 ZIP。',
-    )
+    const tip = compact.matches
+      ? '导入将替换示例。双指缩放时间线，拖动标尺预览。'
+      : '示例 · 导入素材将替换示例。拖动片段换序，拖动两端裁剪。'
+    notice(demo ? tip : '素材保留在此页面，离开前请保存工程 ZIP。')
   }
   async function gather(files, existing = []) {
     const items = Object.create(null)
@@ -545,20 +551,47 @@ export function setupEdit(api) {
   }
   const openDemo = () =>
     task('载入示例素材', async () => {
-      const sample = async (url, name) => {
+      const sample = async (url, name, type = 'video/mp4') => {
         const response = await fetch(url)
-        if (!response.ok) throw Error('示例暂时无法读取，请导入本地视频。')
-        return new File([await response.blob()], name, { type: 'video/mp4' })
+        if (!response.ok) throw Error('示例暂时无法读取，请导入本地素材。')
+        return new File([await response.blob()], name, { type })
       }
-      const files = await Promise.all([sample(REEL, '晨昏线.mp4'), sample(ARC_FILM, '星际回廊.mp4')])
-      const bin = await gather(files)
-      const [a, b] = Object.values(bin)
+      // Some browsers can play the reel in a <video> but cannot decode it
+      // frame by frame. Offer an editable storyboard only for our own demo.
+      let bin
+      if (typeof VideoDecoder !== 'undefined') {
+        const files = await Promise.all([sample(REEL, '晨昏线.mp4'), sample(ARC_FILM, '星际回廊.mp4')])
+        try {
+          bin = await gather(files)
+        } catch {
+          // gather disposes any partially decoded clips.
+        }
+      }
+      const stills = !bin
+      if (stills) {
+        const pictures = ['villa', 'orbital', 'desert', 'city']
+        const files = await Promise.all(
+          pictures.map((key) => sample(GALLERY[key], key + '.webp', 'image/webp')),
+        )
+        bin = await gather(files)
+      }
+      const media = Object.values(bin)
+      const [a, b] = media
       const list = [0, 96, 216].map((start, i) =>
-        clip(a, 'V1', start, { frames: [96, 120, 120][i], offset: start, volume: 0 }),
+        clip(stills ? media[i] : a, 'V1', start, {
+          frames: [96, 120, 120][i],
+          offset: stills ? 0 : start,
+          volume: 0,
+        }),
       )
       list.push(
-        clip(b, 'V2', 144, { offset: 24, frames: 96, fadeIn: 8, fadeOut: 8 }),
-        clip(a, 'A1', 0, { frames: 336 }),
+        clip(stills ? media[3] : b, 'V2', 144, {
+          offset: stills ? 0 : 24,
+          frames: 96,
+          fadeIn: 8,
+          fadeOut: 8,
+        }),
+        ...(stills ? [] : [clip(a, 'A1', 0, { frames: 336 })]),
         clip(null, 'T1', 18, { text: '晨　昏　线', frames: 68, fadeIn: 8, fadeOut: 12, fontSize: 6.5 }),
         clip(null, 'T1', 245, {
           text: '越过这道光，天就亮了。',
@@ -569,7 +602,9 @@ export function setupEdit(api) {
         }),
       )
       try {
-        replace({ title: '晨昏线 · 剪辑示例', aspect: '16:9', assets: bin, clips: list }, true)
+        const title = stills ? '晨昏线 · 静帧分镜' : '晨昏线 · 剪辑示例'
+        replace({ title, aspect: '16:9', assets: bin, clips: list }, true)
+        if (stills) notice('示例视频解码不可用，已载入静帧。导入将替换示例。')
       } catch (e) {
         dispose(bin)
         throw e
@@ -737,8 +772,14 @@ export function setupEdit(api) {
     root.close()
     document.getElementById('openAnimatic').click()
   })
-  on('ShowBin', () => drawer('bin'))
-  on('ShowProps', () => drawer('props'))
+  for (const key of ['Bin', 'Props']) {
+    const name = key.toLowerCase()
+    on('Show' + key, () => drawer(app.dataset.drawer === name ? '' : name))
+    on('Hide' + key, () => {
+      drawer('')
+      $('Show' + key).focus({ preventScroll: true })
+    })
+  }
   on('Play', play)
   on('Back', () => {
     seek(frame - 1)
@@ -748,13 +789,26 @@ export function setupEdit(api) {
     seek(frame + 1)
     timeline.cursor(true)
   })
+  const monitor = root.querySelector('.edMonitor')
+  function syncMax() {
+    const full = document.fullscreenElement === monitor || app.classList.contains('edTheater')
+    $('Max').innerHTML = ICONS[full ? 'minimize' : 'maximize']
+    $('Max').title = full ? '退出全屏' : '全屏预览'
+    $('Max').setAttribute('aria-label', $('Max').title)
+  }
+  document.addEventListener('fullscreenchange', syncMax)
   on('Max', async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen()
-      else await root.querySelector('.edMonitor').requestFullscreen()
-    } catch {
-      notice('当前浏览器无法切换全屏。')
+    if (app.classList.contains('edTheater')) app.classList.remove('edTheater')
+    else if (document.fullscreenElement === monitor) await document.exitFullscreen()
+    else {
+      try {
+        await monitor.requestFullscreen()
+      } catch {
+        // Some phone browsers only offer native fullscreen for video elements.
+        app.classList.add('edTheater')
+      }
     }
+    syncMax()
   })
   on('Mute', () => {
     const resume = playing
@@ -775,6 +829,9 @@ export function setupEdit(api) {
   on('Ripple', () => remove(true))
   on('Undo', () => history(undo, redo))
   on('Redo', () => history(redo, undo))
+  root.querySelector('.edCuts').addEventListener('click', (e) => {
+    if (e.target.closest('#edSplit,#edDelete,#edRipple,#edCopy')) drawer('')
+  })
   $('Title').oninput = () => {
     dirty = true
     demo = false
@@ -833,10 +890,19 @@ export function setupEdit(api) {
     if (busy) {
       e.preventDefault()
       $('Cancel').click()
+    } else if (app.classList.contains('edTheater')) {
+      e.preventDefault()
+      $('Max').click()
+    } else if (app.dataset.drawer) {
+      e.preventDefault()
+      drawer('')
     }
   }
   root.onclose = () => {
     stop()
+    drawer('')
+    app.classList.remove('edTheater')
+    syncMax()
     context?.close()
     context = null
     api.close()

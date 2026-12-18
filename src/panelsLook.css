@@ -778,3 +778,385 @@ dialog#reference .rfEyebrow {
     opacity: 1;
   }
 }
+
+/* Use the entire available screen for tools on phones. Keep the action
+   bar outside the scrolling editor and reserve the edges for cutouts. */
+@media (max-width: 790px), (max-width: 1024px) and (max-height: 540px) {
+  body
+    > dialog:is(
+      .lpPanel:not(#lpShelf),
+      #spStudio,
+      #reference,
+      #multicam,
+      #lab,
+      #takes,
+      #drawboard,
+      #animatic,
+      #vfPanel
+    )[open] {
+    --usable-height: var(--lpViewport, 100dvh);
+    width: 100%;
+    max-width: 100%;
+    height: var(--usable-height);
+    max-height: var(--usable-height);
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+      env(safe-area-inset-left, 0px);
+    border: 0;
+    border-radius: 0;
+    overscroll-behavior: contain;
+  }
+  body > dialog:is(#modal, #lpShelf, #lpSearch) {
+    --edge-y: max(10px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+    max-height: calc(var(--lpViewport, 100dvh) - var(--edge-y) * 2);
+    max-width: calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  }
+  body > dialog#lpSearch {
+    --search-top: max(var(--edge-y), min(4dvh, 34px));
+    max-height: calc(var(--lpViewport, 100dvh) - var(--search-top) - var(--edge-y));
+  }
+  html[data-soft-keys] body > dialog#lpSearch {
+    margin-block: 0;
+  }
+  #lpSearch .lpTop {
+    padding: 8px 13px;
+  }
+  #lpSearch .lpTop button {
+    min-height: 38px;
+    padding-inline: 12px;
+  }
+  body > dialog.lpPanel .lpTop {
+    padding: 7px 13px;
+    gap: 8px;
+  }
+  body > dialog.lpPanel .lpTop .lpSecondary {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  body > dialog.lpPanel .lpTop .lpExit,
+  dialog#modal #close,
+  dialog#spStudio #spClose,
+  dialog#lab #exitLab {
+    width: 40px;
+    min-height: 40px;
+    margin-left: auto;
+    flex: none;
+  }
+  dialog.lpPanel > .lpFoot {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  dialog.lpPanel > .lpFoot button {
+    min-height: 40px;
+    padding-inline: 11px;
+  }
+  dialog.lpPanel > .lpFoot .lpSecondary {
+    max-height: 3.3em;
+    overflow: auto;
+  }
+  body
+    > dialog:is(.lpPanel, #spStudio, #modal, #lab, #reference, #multicam, #animatic, #takes, #drawboard)
+    :is(input:not([type]), input[type='text'], input[type='number'], textarea):not([readonly]) {
+    font-size: 16px;
+  }
+  dialog#spStudio .spBar {
+    padding: 7px 12px;
+  }
+  dialog#spStudio #spTabs {
+    padding: 6px 10px;
+  }
+  dialog#spStudio :is(#spTabs, #spFoot, .spCol) button:not(.spBody) {
+    min-height: 38px;
+  }
+  dialog#spStudio .spCol {
+    padding: 12px;
+    gap: 9px;
+  }
+  dialog#spStudio .spRow {
+    gap: 6px;
+  }
+  dialog#spStudio .spBeat {
+    padding: 8px;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 6px;
+  }
+  dialog#spStudio .spBeat input[type='checkbox'] {
+    width: 21px;
+    height: 21px;
+    margin-top: 7px;
+  }
+  dialog#spStudio .spBeat :is(.spLen, .spName) {
+    min-height: 36px;
+  }
+  dialog#spStudio .spBeat .spLen {
+    max-width: 64px;
+  }
+  dialog#spStudio .spBeat .spBody {
+    min-height: 32px;
+    font-size: 14px;
+  }
+  dialog#spStudio #spTitle {
+    max-width: none;
+  }
+  dialog#spStudio .spTiny {
+    padding-inline: 6px;
+  }
+  /* Keep the actual picture visible while scrolling through controls. */
+  dialog#lpFinish .lpSplit {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  dialog#lpFinish .lpViewer {
+    gap: 5px;
+    padding: 8px 12px;
+  }
+  dialog#lpFinish .lpPicture {
+    height: clamp(100px, min(52vw, 27dvh), 340px);
+  }
+  dialog#lpFinish .lpSettings {
+    min-height: 0;
+    overflow: auto;
+    padding: 12px;
+  }
+  #lpFinish .lpTabs button,
+  #lpFinish .lpViewer button {
+    min-height: 38px;
+  }
+  #lpFinish .lpSlider {
+    min-height: 44px;
+  }
+  #lpFinish .lpSlider input[type='range'] {
+    height: 36px;
+    touch-action: pan-y;
+  }
+  #lpFinish .lpSlider input[type='range']::-webkit-slider-thumb {
+    margin-top: -8px;
+    width: 19px;
+    height: 19px;
+  }
+  dialog#lab .labHeader,
+  dialog#multicam .mc-head,
+  dialog#animatic .amHead {
+    position: sticky;
+    top: 0;
+    background: #222328;
+    z-index: 3;
+  }
+  #lab .labHeader {
+    padding: 6px 12px;
+  }
+  #lab .labViews {
+    padding: 10px 12px 4px;
+  }
+  #lab :is(.labSetup, .labScrub, .takeTitle, .labFooter) :is(button, input[type='number'], select) {
+    min-height: 38px;
+  }
+  #lab .labSetup .tick {
+    min-height: 38px;
+    gap: 8px;
+  }
+  #lab .tick input {
+    width: 20px;
+    height: 20px;
+  }
+  #lab .labScrub {
+    margin: 6px 12px 10px;
+  }
+  /* Before import, leave the empty model pane as a short explanatory row. */
+  #lab .labViews:has(#sourceVideo[hidden]) .take:last-child .monitor {
+    aspect-ratio: auto;
+    height: 64px;
+  }
+  #lab #modelHint {
+    flex-direction: row;
+    padding: 6px;
+  }
+  #lab .labFooter {
+    padding: 10px 12px;
+  }
+  #lab .labFooter button {
+    flex: auto;
+  }
+  dialog#reference #rfWelcome button,
+  dialog#reference .rfHead button,
+  dialog#animatic .amHead button,
+  dialog#takes .tkHead button,
+  dialog#drawboard .dbBar button {
+    min-height: 38px;
+  }
+  dialog#animatic #amClose,
+  dialog#takes #takeClose {
+    width: 38px;
+    flex: none;
+  }
+  dialog#animatic .amHead {
+    padding: 7px 10px;
+  }
+  dialog#drawboard .dbBar:first-of-type {
+    position: sticky;
+    top: 0;
+    background: #222328;
+    z-index: 3;
+  }
+}
+@media (min-width: 551px) and (max-width: 790px) and (min-height: 541px) {
+  #lab .labViews:has(#sourceVideo[hidden]) .take:last-child .monitor {
+    height: auto;
+    aspect-ratio: 16/9;
+  }
+}
+@media (max-width: 375px) {
+  dialog#animatic .amHead {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  dialog#animatic .amHead button {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  dialog#animatic .amHead strong svg {
+    display: none;
+  }
+  #spStudio #spMiddle > .spRow:first-child h3 {
+    display: none;
+  }
+  #spStudio #spCount {
+    order: -1;
+  }
+  body > dialog.lpPanel > .lpFoot button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  body > dialog#colorMatch > .lpFoot {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  body > dialog#colorMatch > .lpFoot button {
+    padding-inline: 6px;
+  }
+  #lab #smooth {
+    max-width: 102px;
+  }
+}
+@media (min-width: 550px) and (max-height: 540px) and (max-width: 1024px) {
+  body > dialog.lpPanel .lpTop {
+    padding-block: 2px;
+  }
+  body > dialog.lpPanel > .lpFoot {
+    flex-wrap: nowrap;
+    padding: 5px 10px;
+  }
+  body > dialog.lpPanel > .lpFoot .lpSecondary {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  body > dialog.lpPanel > .lpFoot button {
+    flex: none;
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+  dialog#spStudio #spFoot {
+    flex-wrap: nowrap;
+    padding-block: 4px;
+  }
+  dialog#spStudio #spFoot #spStatus {
+    flex: 1;
+    order: -1;
+    max-height: 3em;
+    min-width: 0;
+  }
+  dialog#spStudio #spTabs,
+  dialog#spStudio .spBar {
+    padding-block: 3px;
+  }
+  dialog#spStudio #spRows {
+    flex: none;
+    overflow: visible;
+    min-height: auto;
+  }
+  @media (max-width: 922px) {
+    dialog#spStudio #spMiddle[data-current='true'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-auto-rows: max-content;
+      padding: 6px 10px;
+      gap: 5px 10px;
+    }
+    dialog#spStudio #spMiddle > :is(#spSceneName, #spRows, #spGuide) {
+      grid-column: 1 / -1;
+    }
+    #spStudio #spMiddle > .spRow:first-child h3 {
+      display: none;
+    }
+    #spStudio #spCount {
+      order: -1;
+    }
+  }
+  body > dialog:is(#colorMatch, #workflowLab, #shotWall) > .lpFoot {
+    flex-wrap: nowrap;
+    padding: 5px 10px;
+  }
+  body > dialog:is(#colorMatch, #workflowLab, #shotWall) > .lpFoot .lpSecondary {
+    min-width: 0;
+    flex: 1;
+    text-align: left;
+  }
+  dialog#colorMatch .lpBody {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(230px, 37%, 352px);
+  }
+  dialog#colorMatch .cmLeft,
+  dialog#colorMatch .cmSide {
+    padding: 8px;
+    gap: 4px;
+    overflow: auto;
+  }
+  #colorMatch #cmView {
+    min-height: 100px;
+  }
+  #colorMatch .cmLeft label {
+    margin: 0;
+    min-height: 34px;
+  }
+  #colorMatch #cmValues {
+    font-size: 12px;
+    gap: 3px;
+  }
+  dialog#lpFinish .lpSplit {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(245px, 40%, 345px);
+  }
+  dialog#lpFinish .lpViewer {
+    min-height: 0;
+    padding: 6px 10px;
+  }
+  dialog#lpFinish .lpPicture {
+    flex: 1;
+    height: auto;
+    min-height: 70px;
+  }
+  dialog#lpFinish .lpSettings {
+    padding: 8px;
+  }
+  #lab .labHeader {
+    padding-block: 3px;
+  }
+  #lab .labViews {
+    grid-template-columns: 1fr 1fr;
+  }
+  #lab .labViews .monitor,
+  #lab .labViews:has(#sourceVideo[hidden]) .take:last-child .monitor {
+    height: clamp(120px, 100dvh - 173px, 260px);
+    aspect-ratio: auto;
+  }
+  #lab .labViews #modelHint {
+    flex-direction: column;
+  }
+  #lab .labSetup {
+    padding: 8px 12px;
+  }
+}

@@ -27,8 +27,9 @@ export function panel() {
     button('Exit', '关闭剪辑', 'x', false) +
     '</div>' +
     '<div class="edWorkspace">' +
-    '<div class="edLibrary"><div class="edHeader"><strong>素材库</strong><span id="edCount"></span><span class="edFlex"></span>' +
+    '<div class="edLibrary" id="edBin"><div class="edHeader"><strong>素材库</strong><span id="edCount"></span><span class="edFlex"></span>' +
     button('Demo', '示例', 'player-play') +
+    button('HideBin', '收起素材库', 'x', false, 'edCompact') +
     '</div>' +
     '<div class="edSourceTools">' +
     button('Import', '导入素材', 'upload', true, 'edLight') +
@@ -52,29 +53,29 @@ export function panel() {
     button('Mute', '预览静音', 'volume', false) +
     button('Max', '全屏预览', 'maximize', false) +
     '</span></div></div>' +
-    '<div class="edProperties"><div class="edHeader"><strong>片段属性</strong><span id="edKind"></span><span class="edFlex"></span>' +
+    '<div class="edProperties" id="edProps"><div class="edHeader"><strong>片段属性</strong><span id="edKind"></span><span class="edFlex"></span>' +
     button('Reset', '重置效果', 'refresh', false) +
+    button('HideProps', '收起片段属性', 'x', false, 'edCompact') +
     '</div><div id="edInspector"></div></div></div>' +
-    '<div class="edPhone">' +
-    button('ShowBin', '素材', 'folder') +
-    button('ShowProps', '属性', 'adjustments-horizontal') +
-    '</div>' +
     '<div class="edTools">' +
+    '<div class="edHistory" role="group" aria-label="历史和时间线缩放">' +
     button('Undo', '撤销', 'arrow-back-up', false) +
     button('Redo', '重做', 'arrow-forward-up', false) +
-    '<i></i>' +
-    button('Split', '分割', 'scissors') +
-    button('Copy', '复制', 'copy') +
-    button('Delete', '删除', 'trash') +
-    button('Ripple', '波纹删除', 'arrows-horizontal') +
-    button('Text', '字幕', 'typography') +
-    '<span class="edFlex"></span>' +
+    '<i></i><span class="edFlex"></span>' +
     button('Magnet', '吸附', 'magnet', false) +
     button('ZoomOut', '缩小', 'minus', false) +
     '<input id="edZoom" type="range" min="0" max="100" value="0" aria-label="时间线缩放">' +
     button('ZoomIn', '放大', 'plus', false) +
     button('Fit', '适配时间线', 'focus-centered', false) +
-    '</div>' +
+    '</div><div class="edCuts" role="group" aria-label="剪辑工具">' +
+    button('ShowBin', '素材', 'folder', true, 'edCompact') +
+    button('Split', '分割', 'scissors') +
+    button('Copy', '复制', 'copy') +
+    button('Delete', '删除', 'trash') +
+    button('Ripple', '波纹删除', 'arrows-horizontal') +
+    button('Text', '字幕', 'typography') +
+    button('ShowProps', '属性', 'adjustments-horizontal', true, 'edCompact') +
+    '</div></div>' +
     '<div id="edScroll"><div id="edBoard"><div class="edRule"><div class="edLabel">时间线</div><div id="edRuler"></div></div><div id="edTracks"></div><div id="edNeedle"></div></div></div>' +
     '<div class="edStatus"><span id="edInfo" role="status"></span><span>空格 播放　S 分割　← → 逐帧　Shift + Delete 波纹删除</span></div>' +
     '</div><div id="edBusy" hidden role="status"><div><strong></strong><progress max="1"></progress>' +

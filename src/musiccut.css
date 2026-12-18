@@ -223,3 +223,32 @@
     font-size: 12px;
   }
 }
+
+@media (max-width: 850px), (max-width: 1024px) and (max-height: 540px) {
+  .mcPanel .mcLine :is(button, select, input[type='number']),
+  .mcPanel .mcRow button {
+    min-height: 38px;
+  }
+  .mcPanel .mcGrid label {
+    margin: 0;
+  }
+  .mcPanel .mcRow {
+    grid-template-columns: minmax(0, 1fr) 47px 65px 39px 34px;
+  }
+  .mcPanel #mcPrev,
+  .mcPanel #mcNext {
+    min-width: 38px;
+  }
+}
+@media (min-width: 640px) and (max-height: 540px) {
+  .mcPanel .mcSplit {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(305px, 1fr);
+    gap: 10px;
+    min-height: 180px;
+  }
+  .mcPanel .mcMonitor,
+  .mcPanel .mcResults {
+    height: 188px;
+  }
+}

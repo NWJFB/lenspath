@@ -1,3 +1,4 @@
+import { setupStudioTouch, bindViewGestures } from './studioTouch.js'
 import {setupTakes} from './takes.js'
 import {setupScreenplay} from './screenplay.js'
 import {setupAnimatic} from './animatic.js'
@@ -575,37 +576,7 @@ bind('remove', () => {
   notify('已删除镜头，可撤销')
 })
 
-let drag
-canvas.onpointerdown = (e) => {
-  if (e.button !== 0 || drag) return
-  pause()
-  drag = {
-    id: e.pointerId,
-    x: e.clientX,
-    y: e.clientY,
-    a: cameraAt(current(), phase).azimuth,
-    h: cameraAt(current(), phase).elevation,
-    started: false,
-  }
-  canvas.setPointerCapture(e.pointerId)
-}
-canvas.onpointermove = (e) => {
-  if (!drag || e.pointerId !== drag.id) return
-  const x = e.clientX - drag.x,
-    y = e.clientY - drag.y
-  if (!drag.started) {
-    if (Math.hypot(x, y) < 3) return
-    begin()
-    drag.target = editableCamera()
-    drag.started = true
-  }
-  if (!drag.target) return
-  drag.target.azimuth =
-    ((((Math.round(drag.a - (x * 240) / canvas.clientWidth) + 540) % 360) + 360) % 360) - 180
-  drag.target.elevation = clamp(Math.round(drag.h + (y * 100) / canvas.clientHeight), -10, 65)
-  edited()
-}
-canvas.onlostpointercapture = () => (drag = null)
+bindViewGestures(canvas, { pause, camera: () => cameraAt(current(), phase), begin, editableCamera, edited })
 canvas.onwheel = (e) => {
   e.preventDefault()
   adjust(
@@ -1076,6 +1047,7 @@ const api={
     notify('工程已更新，可以撤销')
   }
 }
+setupStudioTouch()
 setupSuite(api)
 bind('openPhotoMove',setupPhotoMove(api))
 bind('openMusicCut',setupMusicCut(api))

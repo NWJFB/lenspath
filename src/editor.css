@@ -159,8 +159,7 @@
 .edTools,
 .edStatus,
 .edAux,
-.edSourceTools,
-.edPhone {
+.edSourceTools {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -457,6 +456,25 @@
 #editor #edPlay[aria-label='播放'] svg {
   margin-left: 2px;
 }
+#editor .edTheater .edMonitor {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  border-radius: 0;
+  z-index: 12;
+}
+#editor .edTheater .edWorkspace {
+  position: static;
+}
+#editor .edTheater .edMonitor,
+.edMonitor:fullscreen {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+.edTheater .edMonitor .edHeader {
+  display: none;
+}
+.edTheater .edMonitor .edStage,
 .edMonitor:fullscreen .edStage {
   margin: 0;
   background: #000;
@@ -547,8 +565,16 @@
 #editor #edInspector input[type='number'] {
   font-variant-numeric: tabular-nums;
 }
-#editor .edPhone {
+#editor .edCompact {
   display: none;
+}
+.edHistory,
+.edCuts {
+  display: contents;
+}
+.edHistory .edFlex,
+.edHistory .edFlex ~ * {
+  order: 1;
 }
 #editor .edTools {
   gap: 3px;
@@ -557,7 +583,7 @@
   scrollbar-width: none;
   background: transparent;
 }
-.edTools > i {
+.edTools i {
   height: 15px;
   width: 1px;
   background: #424246;
@@ -651,7 +677,7 @@
 .edSegments {
   position: relative;
   cursor: crosshair;
-  touch-action: pan-x;
+  touch-action: none;
 }
 #edRuler span {
   position: absolute;
@@ -915,107 +941,278 @@
     font-size: 12px;
   }
 }
-@media (max-width: 850px) {
+/* On a phone the viewer stays in place while the lower editing surface
+   switches between the timeline, the selected clip and the media bin. */
+@media (max-width: 850px), (max-height: 550px) {
   #editor {
-    --gutter: 75px;
+    --gutter: 52px;
+    --hit: 42px;
+    --deck: 62px;
+    --head: 48px;
+    --readout: 24px;
+    --usable: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    --tracks: clamp(178px, min(34dvh, var(--usable) - 415px), 345px);
+    height: var(--lpViewport, 100dvh);
+    top: var(--lpOffset, 0px);
+    bottom: auto;
+    margin: 0;
   }
   #editor .edApp {
-    grid-template-rows: 46px minmax(0, 1fr) 41px 44px clamp(209px, 34dvh, 330px) 32px;
+    padding: env(safe-area-inset-top) max(5px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(5px, env(safe-area-inset-left));
+    grid-template-areas: 'bar' 'viewer' 'zoom' 'tracks' 'status' 'deck';
+    grid-template-rows: var(--head) minmax(0, 1fr) var(--hit) var(--tracks) var(--readout) var(--deck);
   }
-  .edWorkspace {
-    display: block;
+  #editor :is(.edWorkspace, .edTools) {
+    display: contents;
+  }
+  #editor button {
+    touch-action: manipulation;
+  }
+  #editor .edBar {
+    grid-area: bar;
+    gap: 0;
+    padding: 0;
+  }
+  #editor .edBar strong {
+    font-size: 15px;
+    margin: 0 5px;
+  }
+  #editor .edBar strong svg {
+    width: 21px;
+  }
+  #editor #edTitle {
+    min-width: 0;
+    flex: 1;
+    width: 0;
+    padding: 4px;
+    position: static;
+    transform: none;
+    text-align: left;
+    min-height: var(--hit);
+  }
+  #editor :is(input:not([type='range']), textarea, select) {
+    font-size: 16px;
+    min-height: 38px;
+  }
+  #editor .edBar .edFlex,
+  #editor .edBar button:not(#edExport) > span,
+  #editor .edStatus > span:last-child,
+  #editor .edHistory > i {
+    display: none;
+  }
+  #editor .edBar button,
+  #editor #edExit,
+  #editor .edHeader button,
+  #editor .edTransport button {
+    padding: 0;
+    min-height: var(--hit);
+    min-width: var(--hit);
+    margin: 0;
+  }
+  #editor #edExport {
+    padding: 0 13px;
+    margin: 0 3px;
+    min-height: calc(var(--hit) - 4px);
+  }
+  #editor #edSave {
+    margin: 0;
   }
   #editor .edMonitor {
-    height: 100%;
+    grid-area: viewer;
+    background: #151517;
   }
-  #editor .edLibrary,
-  #editor .edProperties {
+  #editor .edHeader {
+    padding: 0 6px 0 12px;
+    gap: 6px;
+    min-height: var(--hit);
+  }
+  #editor #edAspect {
+    width: 78px;
+    min-height: calc(var(--hit) - 6px);
+    font-size: 16px;
+  }
+  #editor .edStage {
+    margin: 0 5px;
+  }
+  #editor .edTransport {
+    min-height: calc(var(--hit) + 4px);
+    padding: 0 5px;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  #editor .edTransport > div {
+    gap: 2px;
+  }
+  #editor .edTransport > span:first-child {
+    font-size: 0;
+    flex-direction: column;
+    align-items: start;
+    gap: 1px;
+    padding-left: 5px;
+  }
+  #edTime {
+    font-size: 12px;
+  }
+  #edEnd {
+    display: inline;
+    font-size: 10px;
+  }
+  #editor .edHistory {
+    grid-area: zoom;
+    display: flex;
+    align-items: center;
+    background: transparent;
+    justify-content: space-between;
+  }
+  #editor .edHistory button {
+    min-width: var(--hit);
+    min-height: var(--hit);
+    padding: 0;
+  }
+  #editor #edZoom {
+    flex: 0 1 110px;
+    min-width: 0;
+  }
+  #editor input[type='range'] {
+    height: 34px;
+  }
+  #editor input[type='range']::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    margin-top: -7.5px;
+  }
+  #editor #edScroll {
+    grid-area: tracks;
+    border-radius: 10px;
+  }
+  #editor #edBoard {
+    grid-template-rows: 32px 1fr;
+    min-height: 178px;
+  }
+  #editor #edTracks {
+    grid-template-rows: 0.88fr 1fr 1.27fr 0.93fr 0.93fr;
+  }
+  #editor .edLabel {
+    padding: 0;
+    gap: 2px;
+    justify-content: center;
+    font-size: 11px;
+  }
+  #editor .edLabel b {
     display: none;
-    position: absolute;
-    inset: 0;
+  }
+  #editor .edLane .edLabel span {
+    color: var(--track);
+  }
+  #editor .edLane:has(.chosen) .edLabel span {
+    color: var(--cut-accent);
+  }
+  #editor .edGrip {
+    width: min(15px, 26%);
+  }
+  #editor .edClipName {
+    left: 5px;
+  }
+  #editor .chosen .edClipName {
+    left: 16px;
+    right: 15px;
+  }
+  #editor .edClip:not(.chosen) .edGrip {
+    background: transparent;
+  }
+  #editor .edClip:not(.chosen) .edGrip::before {
+    display: none;
+  }
+  #editor .edStatus {
+    grid-area: status;
+    padding: 0 5px;
+    color: var(--dim);
+  }
+  #editor .edCuts {
+    display: grid;
+    grid-area: deck;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    background: #212124;
+    border-radius: 14px;
+    padding: 3px;
+    margin-bottom: 3px;
+  }
+  #editor .edCuts button {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    font-size: 12px;
+    gap: 4px;
+    border-radius: 11px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #editor .edCuts svg {
+    width: 20px;
+    height: 20px;
+  }
+  #editor .edCuts .edCompact {
+    color: var(--blue);
+  }
+  #editor .edCuts button[aria-expanded='true'] {
+    color: white;
+    background: #3c4758;
+  }
+  #editor .edHeader .edCompact {
+    display: flex;
+  }
+  #editor :is(.edLibrary, .edProperties) {
+    display: none;
+    grid-row: zoom-start / tracks-end;
+    grid-column: tracks-start / tracks-end;
+    margin-top: 3px;
     z-index: 8;
+    box-shadow: 0 -2px 12px #0004;
   }
   #editor [data-drawer='bin'] .edLibrary,
   #editor [data-drawer='props'] .edProperties {
     display: flex;
   }
-  #editor .edPhone {
-    display: flex;
-    gap: 3px;
-    background: #232326;
-    padding: 4px;
-    border-radius: 11px;
-    margin-top: 3px;
-    justify-content: space-around;
+  #editor [data-drawer]:not([data-drawer='']) :is(.edHistory, #edScroll) {
+    visibility: hidden;
   }
-  #editor .edPhone button {
-    flex: 1;
-    font-size: 12px;
+  #editor #edShelf {
+    grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+    padding: 5px 9px;
+    overscroll-behavior: contain;
   }
-  #editor [data-drawer='bin'] #edShowBin,
-  #editor [data-drawer='props'] #edShowProps {
-    color: white;
-    background: #414145;
+  #editor .edSourceTools,
+  #editor .edAux {
+    padding: 4px 8px;
   }
-  #edShelf {
-    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+  #editor :is(.edSourceTools, .edAux, #edInspector, .edAsset > div) button {
+    min-height: var(--hit);
   }
-  #edBoard {
-    min-height: 210px;
+  #editor #edInspector {
+    overscroll-behavior: contain;
   }
-  #editor .edLabel {
-    padding: 0 5px;
-    gap: 4px;
-    font-size: 10px;
+  #editor #edInspector label.edRange {
+    min-height: 38px;
   }
-  #editor .edBar {
-    gap: 3px;
-    padding: 0 2px;
+  #editor .edAsset > div button {
+    min-width: var(--hit);
   }
-  #editor #edExit,
-  #editor #edSave {
-    margin: 0;
+  #editor #edExports {
+    max-height: calc(
+      var(--lpViewport, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px
+    );
+    padding: 0 15px 14px;
+    overflow: auto;
+    overscroll-behavior: contain;
   }
-  #editor .edBar button:not(#edExport) > span,
-  .edStatus > span:last-child {
-    display: none;
+  #editor #edExports .edHeader {
+    position: sticky;
+    top: 0;
+    background: #262629;
+    min-height: 48px;
+    padding: 0;
   }
-  #editor .edBar button {
-    padding: 0 7px;
-  }
-  #editor .edBar strong {
-    margin-right: 4px;
-    font-size: 14px;
-  }
-  #editor .edBar strong svg {
-    width: 19px;
-  }
-  #editor .edTools {
-    padding: 0 6px;
-  }
-  .edStatus {
-    padding: 0 8px;
-    white-space: normal;
-    line-height: 1.25;
-  }
-  #edInfo {
-    max-height: 30px;
-  }
-  #editor .edGrip {
-    width: 11px;
-  }
-  #editor .edHeader {
-    min-height: 36px;
-  }
-  .edTransport {
-    min-height: 40px;
-  }
-  .edTransport > div {
-    gap: 12px;
-  }
-  #editor #edTitle {
-    flex: 1;
-    width: 0;
+  #editor #edExports > button {
+    min-height: 44px;
   }
 }
 @media (max-width: 510px) {
@@ -1026,115 +1223,122 @@
   #editor .edBar strong b {
     font-size: 14px;
   }
-  #editor .edBar .edFlex {
-    display: none;
-  }
-  #editor .edBar strong svg {
-    margin-right: 4px;
-  }
-  #editor #edTitle {
-    padding: 4px;
-    font-size: 11px;
-  }
   #editor #edExport svg {
     display: none;
   }
   #editor #edExport {
     padding: 0 10px;
   }
-  #editor .edStage {
-    margin: 0 5px;
+  #editor .edBar #edTitle:not(:focus) {
+    font-size: 13px;
   }
 }
-@media (max-height: 610px) {
-  #editor .edApp {
-    grid-template-rows: 38px minmax(0, 1fr) 35px 32dvh 20px;
+@media (max-width: 374px), (max-height: 640px) and (max-width: 850px) {
+  #editor {
+    --hit: 36px;
+    --deck: 52px;
+    --head: 42px;
+    --readout: 20px;
   }
-  #editor .edHeader,
-  #editor .edTransport {
-    min-height: 32px;
-  }
-}
-@media (max-height: 610px) and (max-width: 850px) {
-  #editor .edApp {
-    grid-template-rows: 36px minmax(0, 1fr) 30px 32px 28dvh 20px;
-  }
-  .edLibrary .edHeader,
-  .edSourceTools,
-  .edAux {
-    padding-block: 1px;
-  }
-}
-@media (max-width: 850px) {
-  #editor .edApp {
-    padding-inline: 4px;
-  }
-  #editor .edBar button {
-    height: 33px;
-  }
-  #editor .edStatus {
-    padding-inline: 4px;
-  }
-  #editor .edTools {
-    padding-inline: 2px;
-    gap: 2px;
-  }
-  #editor .edTools button {
-    min-width: 34px;
-    min-height: 34px;
-  }
-  #editor .edPhone button {
-    min-height: 28px;
-  }
-  #editor .edClipName {
-    left: 12px;
-  }
-  .edLibrary .edSourceTools {
-    padding: 7px 10px;
-  }
-  #editor #edTitle {
-    min-width: 0;
-  }
-}
-@media (max-width: 510px) {
-  #editor .edTools button span {
+  #editor .edBar strong b {
     display: none;
   }
-  #editor .edTools {
+  #editor .edCuts button {
+    font-size: 11px;
+    gap: 1px;
+  }
+  #editor #edRipple span {
+    font-size: min(11px, 3.25vw);
+  }
+}
+@media (max-height: 550px) and (min-width: 550px) {
+  #editor {
+    --head: 43px;
+    --hit: 38px;
+    --deck: 50px;
+    --readout: 21px;
+  }
+  #editor .edApp {
+    grid-template-areas: 'bar bar' 'viewer zoom' 'viewer tracks' 'status status' 'deck deck';
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 1.25fr);
+    grid-template-rows: var(--head) var(--hit) minmax(0, 1fr) var(--readout) var(--deck);
+    column-gap: 5px;
+  }
+  #editor .edCuts button {
+    flex-direction: row;
+    gap: 5px;
+    font-size: 12px;
+  }
+  #editor .edMonitor .edHeader strong,
+  #editor .edMonitor .edHeader #edCodec {
+    display: none;
+  }
+  #editor #edCanvas {
+    max-width: 100%;
+  }
+}
+@media (max-height: 550px) and (max-width: 740px) {
+  #editor {
+    --hit: 34px;
+  }
+  #editor .edTransport > span:first-child {
+    padding-left: 0;
+  }
+  #editor .edCuts button {
+    flex-direction: column;
     gap: 0;
-    justify-content: space-between;
+    font-size: 11px;
   }
-  #editor .edTools button {
-    padding-inline: 3px;
-    min-width: 31px;
-    flex: 1;
+  #editor .edCuts svg {
+    width: 17px;
+    height: 17px;
   }
-  #editor .edTools > i {
-    margin-inline: 2px;
-  }
-  #editor .edTools .edFlex {
-    display: none;
-  }
-  #editor #edZoom {
-    display: none;
-  }
-  #editor .edLabel b {
-    padding-inline: 3px;
-  }
-}
-@media (max-height: 610px) and (max-width: 850px) {
-  #editor .edPhone {
-    margin: 0;
-    padding: 1px;
-  }
-  #editor .edApp {
-    grid-template-rows: 38px minmax(0, 1fr) 30px 35px 28dvh 23px;
-  }
-  #editor .edStatus {
+  #editor #edTime {
     font-size: 10px;
   }
-  #editor .edSourceTools {
-    padding-block: 1px;
+}
+@media (max-height: 550px) and (max-width: 549px) {
+  #editor {
+    --tracks: clamp(150px, 34dvh, 186px);
+  }
+  #editor #edBoard {
+    min-height: 145px;
+    grid-template-rows: 25px 1fr;
+  }
+  #editor .edApp[data-drawer]:not([data-drawer='']) :is(.edLibrary, .edProperties) {
+    grid-row: viewer-start / tracks-end;
+  }
+  #editor .edApp[data-drawer]:not([data-drawer='']) .edMonitor {
+    visibility: hidden;
+  }
+}
+@media (max-height: 360px) and (min-width: 550px) {
+  #editor {
+    --head: 36px;
+    --hit: 34px;
+    --deck: 44px;
+    --readout: 18px;
+  }
+  #editor #edBoard {
+    min-height: 150px;
+    grid-template-rows: 25px 1fr;
+  }
+}
+/* Make space for the keyboard without resizing the canvas or the timeline
+   during ordinary scrolling. A software keyboard can leave less than 200px. */
+@media (max-width: 850px), (max-height: 550px) {
+  :root[data-soft-keys] #editor .edApp[data-drawer='props'] .edProperties {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    border-radius: 0;
+  }
+}
+@media (max-height: 285px) {
+  #editor .edApp[data-drawer]:not([data-drawer='']) :is(.edLibrary, .edProperties) {
+    position: absolute;
+    inset: 0;
   }
 }
 @keyframes cutPanelIn {

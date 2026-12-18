@@ -1483,135 +1483,639 @@ body.atHome {
     flex-basis: 100%;
   }
 }
-@media (max-width: 710px), (max-aspect-ratio: 4/5) {
-  #lpHero {
-    --screen: max(635px, calc(100svh - var(--navH)));
+/* On phones the lens sits between the title and the row of actions.
+   All targets stay inside the small viewport even with browser chrome open. */
+#home #navStudio {
+  gap: 0;
+}
+.pocketRail {
+  display: contents;
+}
+.introBrief {
+  display: none;
+}
+#home .pocketRail > :not(#enterGate) {
+  display: none;
+}
+#home .lpNavRow {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+#home .lpLast {
+  padding-bottom: max(22px, env(safe-area-inset-bottom, 0px));
+}
+#home #lpLinks {
+  overscroll-behavior: contain;
+}
+#home .lpIndex button {
+  text-align: left;
+}
+#home .lpSceneBar {
+  touch-action: pan-y pinch-zoom;
+}
+#home .sceneReel {
+  overscroll-behavior-inline: contain;
+}
+@media (max-width: 950px) {
+  #home :is(.lpCta, .lpDetail) svg {
+    display: none;
   }
-  .lensIntro {
-    align-items: flex-start;
-    padding: clamp(26px, 6svh, 82px) 0 0;
-    text-align: center;
+  #home {
+    --edge: max(
+      5vw,
+      calc(env(safe-area-inset-left, 0px) + 10px),
+      calc(env(safe-area-inset-right, 0px) + 10px)
+    );
+    --page: calc(100% - 2 * var(--edge));
+    --navH: calc(56px + env(safe-area-inset-top, 0px));
+    --space: clamp(42px, 7svh, 68px);
+    -webkit-tap-highlight-color: transparent;
   }
-  .introCopy {
-    width: 100%;
+  #home .lpNavRight {
+    gap: 4px;
   }
-  .lpKicker {
-    font-size: 15px;
-  }
-  #home h1 {
-    font-size: clamp(48px, min(12.5vw, 7.9svh), 78px);
-    line-height: 1.08;
-    letter-spacing: -0.015em;
-    margin: 13px 0 17px;
-  }
-  #home .introText {
-    font-size: clamp(15px, 3.95vw, 18px);
-    line-height: 1.53;
-  }
-  #home .ctaRow {
-    gap: 23px;
+  #home .lpNavRow :is(button, a) {
+    height: 44px;
+    min-width: 44px;
     justify-content: center;
-    margin-top: 20px;
   }
-  #home .lpCta,
-  #home #watchReel,
-  #home .lpDetail {
+  #home #navStudio {
+    height: 36px;
     font-size: 14px;
-    min-height: 42px;
-    gap: 6px;
+    padding-inline: 14px;
   }
-  #home .lpCta {
-    padding: 0 17px;
+  #home #lpHamburger {
+    margin-right: -10px;
   }
-  #lpGlass {
-    width: min(178vw, calc(var(--screen) * 1.08));
-    left: calc(45vw - min(90vw, var(--screen) * 0.55));
-    top: 73%;
-    mask-image: linear-gradient(180deg, transparent, #000 17%, #000 86%, transparent);
-  }
-  .lensBody i {
-    width: 47vw;
-  }
-  #home #enterGate {
-    bottom: 1%;
-    font-size: 0;
-    gap: 0;
-  }
-  #enterGate svg {
+  #home .lpNavRight :is(a, [data-go='tools']) svg {
     width: 21px;
     height: 21px;
   }
-  .irisStop {
-    width: clamp(12px, 3.2vw, 18px);
-    margin-left: 6px;
+  #home #lpLinks {
+    padding: 4px 0 max(28px, env(safe-area-inset-bottom, 0px));
   }
-  #projection {
-    padding-bottom: max(23px, env(safe-area-inset-bottom));
+  #home .lpIndex {
+    gap: 22px 14px;
   }
-  #home .projectionTitle h2 {
-    font-size: clamp(28px, 7.9vw, 42px);
+  #home .lpIndex strong {
+    margin-bottom: 4px;
+    font-size: 14px;
   }
-}
-@media (max-width: 520px) {
-  #home .lpNavRight a {
-    display: none;
+  #home .lpIndex button {
+    min-height: 44px;
+    line-height: 1.3;
   }
-  #home .lpNavRight {
-    gap: 12px;
+  #home .lpQuick {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
   }
-  #home #labPick button {
-    font-size: 12px;
+  #home .lpQuick button {
+    min-height: 44px;
+    color: #e6e7ee;
+    font-size: 14px;
   }
-  #home #coverTabs img {
-    width: 62px;
-    height: 36px;
+  #home .lpLast :is(a, button) {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
   }
-  .lpSceneId span {
-    min-width: 62px;
+  #home .lpLast {
+    gap: 3px 16px;
+    font-size: 14px;
   }
-  .lpSceneId small {
-    font-size: 10px;
+  #home .lpFooter .lpIndex {
+    margin-bottom: 22px;
   }
-  .lpSceneId strong {
-    font-size: 13px;
+  #home .lpFooter .lpIndex button {
+    font-size: 14px;
+    min-height: 40px;
   }
   #home .lpSceneBar :is(button, #findFrame) {
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
   }
   #home .lpSceneBar #coverTabs button {
     width: auto;
     height: auto;
   }
-  #home .lpNavRow {
+  #home #coverTabs img {
+    height: 44px;
+    width: clamp(65px, 19vw, 78px);
+  }
+  #home #lpPage :is(#lpPrev, #lpNext, #lpSceneToggle) {
+    width: 44px;
+    height: 44px;
+    margin: 0 4px;
+  }
+  #home #lpPage button[data-dot] {
+    height: 44px;
+    width: clamp(24px, 8vw, 40px);
+  }
+  #home .sceneFrame button {
+    min-height: 44px;
+  }
+  #home :is(.lpDetail, .lpCta, #watchReel, #tryTakes, #tourEdit, #tourSeek, #labPick button) {
+    min-height: 44px;
+  }
+  #home #tourToggle {
+    min-width: 44px;
+    height: 44px;
+  }
+  #home .tourPlay {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+  #home .optic .opGlass button {
+    min-height: 44px;
+  }
+  #home #lpReel button {
+    width: 44px;
+    height: 44px;
+    top: 8px;
+    left: max(8px, env(safe-area-inset-left, 0px));
+  }
+  #home #lpWipe b svg {
+    width: 44px;
+    height: 44px;
+  }
+  #home .benchRow p {
+    font-size: 16px;
+  }
+}
+@media (max-width: 520px) {
+  #home .lpNavRight {
+    gap: 2px;
+  }
+  #home .lpNavRight a {
+    display: none;
+  }
+  #navStudio span {
+    display: none;
+  }
+  #home #navStudio {
+    font-size: 14px;
+    padding: 0 12px;
+  }
+  #home .lpSceneBar {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    row-gap: 12px;
+  }
+  #home .lpSceneId,
+  #home .lpSceneOptions {
     gap: 5px;
   }
-  #home .lpQuick {
-    gap: 12px 16px;
+  #home .lpSceneId span {
+    min-width: 60px;
+  }
+  #home .lpSceneId small {
+    font-size: 12px;
+  }
+  #home .lpSceneId strong {
+    font-size: 14px;
+  }
+  #home .lpSceneBar #coverTabs {
+    gap: 8px;
+  }
+  #home #labPick button {
+    display: flex;
+    flex-direction: column;
+    height: 62px;
+    gap: 5px;
+    justify-content: center;
+    font-size: 14px;
+  }
+  #home #labPick svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+  }
+  .labScene,
+  .labScene[data-tool='edit'] {
+    min-height: clamp(396px, 52svh, 450px);
+  }
+  .labScene[data-tool='edit'] {
+    justify-content: space-between;
+  }
+  .labScene[data-tool='edit'] #labPic {
+    margin-bottom: 5%;
+    max-height: 23svh;
+    object-fit: contain;
+  }
+  .labCopy {
+    margin: 24px 6%;
+  }
+  #home .labCopy p {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  #home .labScene[data-tool='edit'] .labCopy {
+    margin-bottom: 16px;
+  }
+  #home .labScene:not([data-tool='edit']) .labCopy {
+    background: none;
+  }
+  #home .lpBand .ctaRow {
+    justify-content: center;
+    gap: 18px;
+  }
+}
+@media (max-width: 360px) {
+  #home .lpSceneBar :is(button, #findFrame) {
+    width: 40px;
+    height: 44px;
+  }
+  #home .lpSceneId,
+  #home .lpSceneOptions {
+    gap: 3px;
   }
   #home .lpQuick button {
     font-size: 13px;
   }
-}
-@media (max-width: 365px) {
-  #home .lpNavRight {
-    gap: 10px;
-  }
-  #home #labPick svg {
-    display: none;
-  }
   #home #lpTop {
     font-size: 18px;
   }
-  #home #navStudio {
-    padding: 0 10px;
+  #home #lpPage :is(#lpPrev, #lpNext, #lpSceneToggle) {
+    margin: 0 2px;
   }
-  #home .lpSceneId {
-    gap: 4px;
+}
+@media (max-width: 710px) and (orientation: portrait), (max-aspect-ratio: 4/5) and (max-width: 950px) {
+  #lpHero {
+    --screen: max(450px, calc(100svh - var(--navH)));
+    --foot: max(env(safe-area-inset-bottom, 0px), clamp(12px, 3svh, 32px));
+    --rail: clamp(68px, 9.2svh, 86px);
+    --footprint: calc(var(--foot) + var(--rail) + clamp(16px, 3svh, 30px));
+    --glass: min(220vw, calc(var(--screen) * 1.07));
+  }
+  .lensIntro {
+    padding: clamp(20px, 4.8svh, 66px) 0 0;
+    align-items: flex-start;
+    text-align: center;
+  }
+  .introCopy {
+    width: 100%;
+    position: static;
+  }
+  .lpKicker {
+    display: none;
+  }
+  #home h1 {
+    font-size: clamp(32px, min(11.1vw, 6.7svh), 74px);
+    margin: 0 0 clamp(10px, 1.8svh, 22px);
+    letter-spacing: -0.042em;
+    line-height: 1.16;
+    white-space: nowrap;
+  }
+  #home h1 br {
+    display: none;
+  }
+  #home .introText {
+    font-size: clamp(16px, 4.15vw, 21px);
+    line-height: 1.48;
+    letter-spacing: 0.01em;
+  }
+  #lpGlass {
+    width: var(--glass);
+    left: calc(38vw - var(--glass) * 0.472);
+    top: calc(50% - var(--foot) / 2);
+    mask-image: linear-gradient(180deg, transparent 2%, #000 22%, #000 79%, transparent 98%);
+  }
+  .lensBody i {
+    width: calc(var(--glass) * 0.27);
+  }
+  #home .lensIntro .ctaRow {
+    position: absolute;
+    bottom: var(--footprint);
+    left: 0;
+    width: 100%;
+    margin: 0;
+    justify-content: center;
+    gap: clamp(10px, 3.2vw, 20px);
+  }
+  #home .lensIntro :is(.lpCta, #watchReel) {
+    width: clamp(125px, 38vw, 180px);
+    min-height: clamp(46px, 5.9svh, 54px);
+    justify-content: center;
+    border-radius: 100px;
+    font-size: 16px;
+    gap: 7px;
+  }
+  #home .lensIntro #watchReel {
+    background: #17171be6;
+    color: #f7f8ff;
+    box-shadow: inset 0 0 0 1px #ffffff26;
+  }
+  #home .lensIntro #watchReel svg {
+    width: 21px;
+    height: 21px;
+  }
+  .pocketRail {
+    position: absolute;
+    bottom: var(--foot);
+    left: 50%;
+    translate: -50% 0;
+    width: min(var(--page), 520px);
+    height: var(--rail);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid #ffffff29;
+    padding-top: clamp(7px, 1.5svh, 16px);
+    animation: lpTypeIn 0.9s 0.28s backwards;
+  }
+  #home .pocketRail :is(button, #enterGate) {
+    display: flex;
+    position: static;
+    translate: none;
+    padding: 0;
+    font-size: 14px;
+    letter-spacing: 0;
+    font-weight: 500;
+    color: #e2e3ea;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 7px;
+    border-radius: 14px;
+    min-height: 48px;
+  }
+  #home .pocketRail button:active {
+    background: #ffffff1c;
+  }
+  #home .pocketRail :is(button, #enterGate) svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.65;
+    order: -1;
+    color: #f6f7ff;
+  }
+  .irisStop {
+    width: clamp(11px, 3vw, 21px);
+    margin-left: 5px;
+  }
+  #projection {
+    padding-bottom: var(--foot);
+  }
+  #home .projectionTitle h2 {
+    font-size: clamp(28px, 7.9vw, 42px);
+  }
+}
+@media (max-width: 710px) and (max-height: 675px) and (orientation: portrait) {
+  #home .lensIntro {
+    padding-top: 2.7svh;
+  }
+  #home .lensIntro .introText {
+    display: none;
+  }
+  .introBrief {
+    display: block;
+    font-size: 16px;
+    color: #b0b0b9;
+  }
+  #lpHero {
+    --glass: min(180vw, calc(var(--screen) * 0.97));
+  }
+  #lpGlass {
+    top: 45%;
+  }
+  #home .pocketRail :is(button, #enterGate) {
+    font-size: 13px;
+    gap: 5px;
+  }
+}
+/* Phones held sideways have a shallow canvas and room for two columns. */
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 1080px) {
+  #home {
+    --navH: calc(46px + env(safe-area-inset-top, 0px));
+    --space: 32px;
+  }
+  #home #lpTop {
+    font-size: 19px;
+    gap: 6px;
+  }
+  #home #lpTop svg {
+    width: 23px;
+    height: 23px;
+  }
+  #lpHero {
+    --screen: max(232px, calc(100svh - var(--navH)));
+  }
+  .lensIntro {
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    align-items: center;
+    text-align: left;
+  }
+  .introCopy {
+    width: 55%;
+  }
+  .lpKicker {
+    display: none;
+  }
+  #home h1 {
+    font-size: clamp(32px, min(7vw, 12svh), 60px);
+    line-height: 1.05;
+    margin: 0 0 10px;
+  }
+  #home .introText {
+    font-size: clamp(14px, 2.25vw, 17px);
+    line-height: 1.45;
   }
   #home .ctaRow {
-    gap: 15px;
+    gap: 16px;
+    margin-top: 14px;
+    justify-content: flex-start;
   }
+  #home .lensIntro :is(.lpCta, #watchReel) {
+    font-size: 14px;
+    min-height: 44px;
+  }
+  #home .lensIntro .lpCta {
+    padding: 0 17px;
+  }
+  #lpGlass {
+    width: min(99vw, calc(var(--screen) * 1.82));
+    left: calc(68vw - min(46.73vw, var(--screen) * 0.86));
+    top: 47%;
+    mask-image: linear-gradient(90deg, transparent 17%, #000 39%, #000 91%, transparent);
+  }
+  #home #enterGate {
+    bottom: env(safe-area-inset-bottom, 0px);
+    left: 68%;
+    font-size: 0;
+    gap: 0;
+    min-height: 40px;
+  }
+  #home #projection {
+    padding: 16px 0 max(10px, env(safe-area-inset-bottom, 0px));
+  }
+  #home .projectionTitle .lpChapter {
+    display: none;
+  }
+  #home .projectionTitle h2 {
+    font-size: clamp(23px, 7svh, 34px);
+  }
+  #home .lpSceneBar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #home #coverTabs img {
+    width: clamp(41px, 7.6vw, 65px);
+    height: 38px;
+  }
+  #home .lpSceneBar #coverTabs {
+    gap: 5px;
+    padding: 4px;
+  }
+  #home .lpSceneBar :is(button, #findFrame) {
+    width: 42px;
+    height: 42px;
+  }
+  .lpSceneId,
+  .lpSceneOptions {
+    gap: 5px;
+  }
+  #home .lpIndex {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  #home .lpIndex button {
+    font-size: 14px;
+  }
+  #home .lpQuick {
+    margin-bottom: 9px;
+    padding: 0;
+  }
+  #home .lpSceneId span {
+    min-width: 60px;
+  }
+  #home .lpSceneId strong {
+    font-size: 14px;
+  }
+  #home .lpSceneBar #findFrame span {
+    display: none;
+  }
+  #home #venues .sceneReel {
+    --card: min(83vw, calc(146svh));
+    margin-top: 18px;
+  }
+  #venues .sceneFrame {
+    aspect-ratio: 2.16;
+    max-height: 62svh;
+  }
+  .sceneFrame > div {
+    padding: 10% 4% 3%;
+    flex-direction: row;
+    gap: 10px;
+  }
+  .sceneFrame strong {
+    font-size: 20px;
+  }
+  #home .sceneFrame button {
+    margin: 0 0 0 auto;
+  }
+  #home .lpMonitor {
+    max-width: 112svh;
+  }
+  #home .lpBand .ctaRow {
+    justify-content: center;
+  }
+  #home .lpSceneBar #coverTabs button {
+    width: auto;
+    height: auto;
+  }
+  #home .labScene {
+    min-height: 230px;
+    flex-direction: row;
+    align-items: center;
+  }
+  #home .labCopy {
+    margin: 16px 4%;
+    width: 40%;
+  }
+  #home .labScene[data-tool='edit'] #labPic {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    left: 47%;
+    width: 51%;
+    margin: 0;
+  }
+  #home .labCopy h3 {
+    font-size: 22px;
+  }
+  #home .labCopy p {
+    font-size: 14px;
+    line-height: 1.45;
+    margin: 10px 0;
+  }
+  #home .labScene:before {
+    background: linear-gradient(90deg, #101116e6, transparent);
+  }
+  #home .labScene[data-tool='edit']:before {
+    display: none;
+  }
+  #home #labPick {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    width: 100%;
+  }
+  #home #labPick button {
+    padding: 0;
+    height: 44px;
+  }
+  #home #labPick button svg {
+    display: none;
+  }
+  .labRail {
+    margin-top: 12px;
+  }
+}
+@media (orientation: landscape) and (max-width: 620px) {
+  #home .lpIndex {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #home .lpSceneBar #coverTabs {
+    display: none;
+  }
+  #home .lensIntro .introText {
+    display: none;
+  }
+  #home .lpSceneId {
+    gap: 8px;
+  }
+  #home .sceneFrame > div > span {
+    display: none;
+  }
+  #home #labPick {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (orientation: landscape) and (max-height: 336px) {
+  #home .lensIntro .introText {
+    display: none;
+  }
+}
+@media (pointer: coarse), (max-width: 950px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body :is(input:not([type='range'], [type='checkbox'], [type='radio'], [type='color']), textarea, select) {
+    font-size: max(16px, 1rem) !important;
+  }
+  button,
+  a {
+    touch-action: manipulation;
+  }
+}
+/* When the keyboard overlays the layout viewport, anchor modal controls to
+   the visible area. Reset automatically on blur or keyboard dismissal. */
+html[data-soft-keys] body dialog[open] {
+  top: var(--lpOffset) !important;
+  bottom: calc(100dvh - var(--lpOffset) - var(--lpViewport)) !important;
+  max-height: var(--lpViewport) !important;
 }
 @media (prefers-reduced-motion: reduce) {
   #home *:not(.sceneReel),

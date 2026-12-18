@@ -1,4 +1,5 @@
 import { mountOpening, mountShowcase } from './opening.js'
+import { adaptScreen } from './screen.js'
 import { mountVenueReel } from './venueReel.js'
 import { setupTakes } from './takes.js'
 import { setupTheater, heroBar, tour, tourMarkup } from './theater.js'
@@ -177,12 +178,15 @@ function template() {
     <div class="lpNavRight">
      <button aria-label="查找功能" title="查找功能 (Ctrl + K)" data-go="tools">${ICONS.search}</button>
      <a aria-label="GitHub 开源仓库" href="https://github.com/NWJFB/lenspath" target="_blank" rel="noopener noreferrer">${ICONS['brand-github']}</a>
-     <button data-go="studio" id="navStudio">进入工作台</button>
+     <button data-go="studio" id="navStudio"><span>进入</span>工作台</button>
      <button id="lpHamburger" aria-controls="lpLinks" aria-expanded="false" aria-label="展开导航">${ICONS['menu-2']}</button>
     </div>
   </div>
   <div id="lpLinks" hidden>
-   <div class="lpWrap"><div class="lpQuick">${nav.map(([id, t]) => '<button data-go="' + id + '">' + t + '</button>').join('')}</div>
+   <div class="lpWrap"><div class="lpQuick">${nav
+     .filter(([id]) => id !== 'edit')
+     .map(([id, t]) => '<button data-go="' + id + '">' + t + '</button>')
+     .join('')}</div>
     <div class="lpIndex">${directory()}</div>
    </div>
   </div>
@@ -199,10 +203,16 @@ function template() {
          <p class="lpKicker">Lenspath 影像工作室</p>
          <h1>先看见，<br>再开拍<span class="irisStop">。</span></h1>
          <p class="introText">在浏览器里写剧本、预演三维运镜，<br>再把镜头剪成一部短片。</p>
+         <p class="introBrief">写剧本，排机位，剪成片。</p>
          <div class="ctaRow">${launch('studio', '开始创作')}<button id="watchReel">${play} 观看影片</button></div>
         </div>
        </div>
-       <button id="enterGate" data-go="projection">向下取景${ICONS['chevron-down']}</button>
+       <div class="pocketRail" role="group" aria-label="快速开始">
+        <button data-go="screenplay">${ICONS.script}写剧本</button>
+        <button data-go="motion">${ICONS.video}视频转白模</button>
+        <button data-go="edit">${ICONS.scissors}多轨剪辑</button>
+        <button id="enterGate" data-go="projection"><span>向下取景</span>${ICONS['chevron-down']}</button>
+       </div>
     </div>
     <div id="projection" aria-label="概念分镜放映">
       <div class="lpWrap projectionTitle">${eyebrow('01', '导演取景器')}<h2>把世界框进镜头。</h2></div>
@@ -256,7 +266,7 @@ function template() {
    <div id="lpPage"><button aria-label="上一个片场" id="lpPrev">${ICONS['chevron-left']}</button>${gallery.map((k) => '<button aria-label="' + venues[k] + '" data-dot="' + k + '"></button>').join('')}<button aria-label="下一个片场" id="lpNext">${ICONS['chevron-right']}</button><button id="lpSceneToggle" aria-label="暂停片场轮播"></button></div>
  </section>
  <footer class="lpFooter"><div>
-   <p>Lenspath 0.8 · 浏览器本地处理。三维预演需要 WebGL 2，视频导出取决于浏览器编码能力。推荐使用最新版桌面 Chrome 或 Edge。单人动作由视频估算，快速运动和遮挡可能带来误差。首页镜头、取景三幕与白模为 AI 概念图，取景器模拟画面裁切。《天台回响》与片场展示来自 Lenspath 三维渲染。</p>
+   <p>Lenspath 0.9 · 素材和草稿保存在当前设备。换设备时，请先保存工程包，在另一台设备上打开。三维预演需要 WebGL 2，视频导出取决于浏览器编码能力。单人动作由视频估算，快速运动和遮挡可能带来误差。首页镜头、取景三幕与白模为 AI 概念图，取景器模拟画面裁切。《天台回响》与片场展示来自 Lenspath 三维渲染。</p>
    <div class="lpIndex">${directory()}</div>
    <div class="lpLast"><span>Lenspath  ·  MIT License</span>${RELEASE_LINKS ? '<a download href="./Lenspath-offline.zip">下载离线版</a><a download href="./Lenspath-source.zip">本版源码</a>' : ''}<a href="https://github.com/NWJFB/lenspath" target="_blank" rel="noopener noreferrer">GitHub</a><button id="toTop">回到顶部</button></div>
  </div></footer>
@@ -304,6 +314,7 @@ export function setupHome({ pause, apply, activate, get, close, notify }) {
   for (const img of home.querySelectorAll('[data-still]')) img.src = scenePicture(img.dataset.still)
   const sync = setupTheater(pause)
   const measure = mountOpening()
+  adaptScreen(home)
   mountShowcase(toolsPanel, scenePicture)
   const syncFilm = tour((p, compare) => {
     const use = (next) => {
@@ -343,10 +354,12 @@ export function setupHome({ pause, apply, activate, get, close, notify }) {
     more = $('lpMore'),
     links = $('lpLinks')
   function openMenu(active) {
+    if (links.hidden === !active) return
     menu.setAttribute('aria-expanded', active)
     more.setAttribute('aria-expanded', active)
     menu.setAttribute('aria-label', active ? '收起导航' : '展开导航')
     links.hidden = $('lpShade').hidden = !active
+    if (active) links.scrollTop = 0
     menu.innerHTML = ICONS[active ? 'x' : 'menu-2']
   }
   menu.onclick = more.onclick = () => openMenu(links.hidden)
@@ -354,9 +367,8 @@ export function setupHome({ pause, apply, activate, get, close, notify }) {
   document.addEventListener('focusin', (e) => {
     if (!links.hidden && !e.target.closest('.lpNav')) openMenu(false)
   })
-  window.addEventListener('resize', () => {
-    if (!links.hidden) openMenu(false)
-  })
+  // A phone's URL bar can resize the window while the tool list is scrolling.
+  matchMedia('(max-width: 950px)').addEventListener('change', () => openMenu(false))
   const reel = $('lpReel'),
     video = reel.querySelector('video')
   function play() {
