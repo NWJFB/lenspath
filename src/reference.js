@@ -88,6 +88,7 @@ export function matchRhythm(project, shots, settings) {
       elevation: 2,
       azimuth: angles[i % angles.length],
     }
+    if(ref.action?.trim())s.action=cleanName(ref.action,480)
     if (scale >= 3 && target) {
       mark(s, target)
       s.focus = target.id
@@ -111,6 +112,7 @@ export function matchRhythm(project, shots, settings) {
   })
   return {
     ...project,
+    ...([settings.subject,settings.style].some(t=>t?.trim())?{styleNote:cleanName([settings.subject,settings.style].filter(Boolean).join('，'),400)}:{}),
     title: cleanName(settings.name, 40) || '参考分镜',
     aspect: settings.aspect,
     shots: sequence,

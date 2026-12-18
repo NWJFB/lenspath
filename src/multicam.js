@@ -14,7 +14,7 @@ import {
 
 const FPS = 24
 const ids = 'ABCD'
-const tints = ['#c3fa65', '#80d5ff', '#ffc48d', '#cca3ff']
+const tints = ['#75b7ff', '#80d5ff', '#ffc48d', '#cca3ff']
 const startCuts = () => [{ frame: 0, cam: 0 }]
 const selected = (cuts, frame) => cuts.findLastIndex((c) => c.frame <= frame)
 const frames = (shot) => Math.round(shot.duration * FPS)

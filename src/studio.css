@@ -1,0 +1,596 @@
+/* The editor stays dark so the viewer sets the white point. */
+[hidden] {
+  display: none !important;
+}
+:root {
+  --panel: #1c1c1e;
+  --soft: #2a2a2d;
+  --stroke: #ffffff20;
+  --lime: #69b0ff;
+  --mute: #acadb4;
+  --bg: #111113;
+}
+button.primary {
+  background: #0071e3;
+  color: #fff;
+  border-radius: 10px;
+  font-weight: 550;
+}
+button.primary:hover:not(:disabled) {
+  background: #0077ed;
+}
+body > header {
+  padding: 0 18px;
+  background: #1c1c1ef5;
+  gap: 4px;
+  white-space: nowrap;
+}
+#homeBtn {
+  display: flex;
+  font-size: 20px;
+  letter-spacing: -0.85px;
+  gap: 6px;
+  color: white;
+  font-weight: 600;
+}
+#homeBtn svg {
+  width: 25px;
+  height: 25px;
+  stroke-width: 2;
+}
+header > .sep:first-of-type {
+  margin: 0 9px;
+}
+#file {
+  max-width: 16%;
+}
+#toolbar {
+  background: #303033;
+  display: flex;
+  padding: 3px;
+  border-radius: 12px;
+  align-items: center;
+  gap: 1px;
+}
+#toolbar button,
+#openSearch {
+  color: #ececf0;
+  font-size: 13px;
+  padding: 0 12px;
+  gap: 6px;
+  background: transparent;
+  flex: none;
+}
+#toolbar button:hover,
+#openSearch:hover {
+  background: #ffffff1a;
+}
+#toolbar i {
+  display: flex;
+}
+#toolbar svg,
+#openSearch svg {
+  width: 17px;
+  height: 17px;
+}
+#openSearch {
+  color: var(--lime);
+  margin-left: 4px;
+}
+#export {
+  margin-left: 6px;
+  border-radius: 24px;
+}
+#lensLaunch,
+#notesLaunch {
+  color: var(--lime);
+  font-size: 13px;
+  background: #0071e31c;
+  flex: none;
+  white-space: nowrap;
+}
+#lensLaunch:hover,
+#notesLaunch:hover {
+  background: #0071e336;
+}
+dialog::backdrop {
+  background: #0008;
+  backdrop-filter: blur(12px);
+}
+#lpSearch,
+.lpPanel {
+  background: #212124;
+  color: #f5f5f7;
+  border-radius: 22px;
+  border: 1px solid #ffffff2b;
+  box-shadow: 0 30px 90px #0008;
+  overflow: hidden;
+  padding: 0;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+}
+.lpPanel {
+  width: 1200px;
+  height: min(870px, 92dvh);
+}
+#lpSearch[open],
+.lpPanel[open] {
+  display: flex;
+  flex-direction: column;
+}
+.lpTop,
+.lpFoot,
+.lpLine,
+.lpVersion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lpTop,
+.lpFoot {
+  background: #272729;
+  flex: none;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--stroke);
+}
+.lpTop strong {
+  font-size: 17px;
+  white-space: nowrap;
+}
+.lpSecondary,
+.lpVersion small {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--mute);
+}
+.lpFoot {
+  border: 0;
+  border-top: 1px solid var(--stroke);
+}
+.lpFoot .lpSecondary {
+  flex: 1;
+}
+.lpPanel button:not(.primary) {
+  background: #ffffff10;
+  color: #e9e9ec;
+  border-radius: 9px;
+}
+.lpPanel button:hover:not(:disabled) {
+  background: #ffffff1a;
+  color: #fff;
+}
+.lpPanel button[aria-pressed='true'],
+.lpPanel button[aria-pressed='true']:hover {
+  background: #0071e3;
+  color: white;
+}
+.lpPanel .lpTop .lpExit {
+  width: 32px;
+  font: 22px/1 Arial;
+  border-radius: 50%;
+  flex: none;
+}
+#lpSearch {
+  width: 620px;
+  height: auto;
+}
+#lpSearch .lpTop {
+  padding: 12px 14px;
+}
+#lpSearch input {
+  background: transparent;
+  border: none;
+  outline: none;
+  flex: 1;
+  font-size: 19px;
+  min-height: 40px;
+}
+#lpSearch > div + div {
+  padding: 9px;
+  overflow: auto;
+  max-height: 56dvh;
+}
+#lpSearch > div + div button {
+  width: 100%;
+  padding: 13px 15px;
+  gap: 13px;
+  color: white;
+  justify-content: flex-start;
+}
+#lpSearch button span {
+  margin-left: auto;
+  color: var(--mute);
+  font-size: 13px;
+}
+#lpSearch button[aria-pressed='true'],
+#lpSearch button[aria-pressed='true'] span {
+  background: #0071e3;
+  color: white;
+}
+.lpBody {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+.lpSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 366px;
+  grid-template-rows: minmax(0, 1fr);
+}
+.lpViewer,
+.lpNotePreview {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: #111113;
+}
+.lpPicture {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #050505;
+  border-radius: 12px;
+  overflow: hidden;
+}
+#lookPreview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.lpViewer .lpLine button {
+  flex: none;
+  min-width: 64px;
+}
+.lpViewer .lpLine canvas {
+  width: min(30%, 192px);
+  height: auto;
+  background: #202023;
+  border-radius: 5px;
+}
+.lpViewer input[type='range'] {
+  flex: 1;
+}
+.lpPanel input[type='range'] {
+  appearance: auto;
+  background: transparent;
+  height: 18px;
+  accent-color: #0a84ff;
+  margin: 0;
+  cursor: pointer;
+  min-width: 0;
+  width: 100%;
+}
+.lpPanel output {
+  font: 13px var(--mono);
+  color: #ececef;
+}
+.lpSettings {
+  border-left: 1px solid var(--stroke);
+  padding: 20px;
+  overflow: auto;
+}
+.lpTabs {
+  border-radius: 11px;
+  background: #151517;
+  gap: 4px;
+  padding: 4px;
+}
+.lpTabs button {
+  flex: 1;
+}
+.lpPresets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 18px 0;
+  font-size: 13px;
+}
+.lpPresets button {
+  padding: 8px 2px;
+  min-height: 42px;
+}
+.lpPanel h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 14px 0 8px;
+}
+.lpSlider {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 80px minmax(0, 1fr) 35px;
+  gap: 8px;
+  font-size: 13px;
+  min-height: 37px;
+}
+.lpSlider output {
+  text-align: right;
+}
+.lpSettings .lpSecondary {
+  margin-top: 18px;
+}
+.lpPanel textarea,
+.lpPanel select,
+#versionName {
+  width: 100%;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  background: #323236;
+  padding: 10px 12px;
+  color: #fff;
+  line-height: 1.6;
+}
+.lpPanel textarea {
+  display: block;
+  resize: vertical;
+  margin-top: 6px;
+  min-height: 74px;
+}
+.lpPanel label:not(.lpSlider) {
+  display: block;
+  color: #dddde0;
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+.lpNotePreview {
+  overflow: auto;
+}
+.lpNotePreview > textarea {
+  flex: 1;
+  min-height: 150px;
+  margin: 0;
+  background: #1c1c1e;
+  color: #d5d5da;
+}
+.lpFrames {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.lpFrames canvas {
+  width: 100%;
+  max-height: 20dvh;
+  object-fit: contain;
+  display: block;
+  border-radius: 9px;
+  background: #080808;
+  margin-bottom: 6px;
+}
+.lpFrames span {
+  font-size: 13px;
+  color: var(--mute);
+}
+#lpShelf {
+  width: 1030px;
+  height: auto;
+}
+.lpLibrary {
+  padding: 20px 24px 32px;
+}
+.lpLibrary .lpLine h3 {
+  margin: 0;
+}
+#versionName {
+  flex: 1;
+}
+.lpVersions {
+  padding: 12px 0 16px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--stroke);
+}
+.lpVersion {
+  padding: 8px 0;
+}
+.lpVersion > div {
+  flex: 1;
+  min-width: 0;
+}
+.lpVersion strong,
+.lpVersion small {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.lpVersion img {
+  height: 56px;
+  width: 98px;
+  object-fit: contain;
+  background: #101010;
+  border-radius: 7px;
+}
+.lpSetList {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.lpSetList button {
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 0 10px;
+}
+.lpSetList img {
+  width: 100%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+}
+@media (max-width: 1340px) {
+  body > header {
+    padding: 0 10px;
+    gap: 1px;
+  }
+  #toolbar button,
+  #openSearch {
+    padding: 0 8px;
+    gap: 4px;
+  }
+  #export {
+    margin-left: 3px;
+  }
+  #toolbar button i {
+    display: none;
+  }
+}
+@media (max-width: 1110px) {
+  #homeBtn span,
+  header > .sep,
+  #openSearch span {
+    display: none;
+  }
+  #file {
+    max-width: 15%;
+  }
+  #toolbar button {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  #export {
+    padding: 0 12px;
+  }
+}
+@media (max-width: 900px) {
+  body > header {
+    height: auto;
+    padding: 8px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  #toolbar {
+    order: 10;
+    flex-basis: 100%;
+    overflow-x: auto;
+    justify-content: safe center;
+    scrollbar-width: none;
+    gap: 2px;
+  }
+  #toolbar button {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+  #toolbar button i {
+    display: flex;
+  }
+  #file {
+    max-width: 35%;
+  }
+  #homeBtn span,
+  #openSearch span {
+    display: block;
+  }
+  #export {
+    min-height: 32px;
+  }
+}
+@media (max-width: 790px) {
+  .lpPanel {
+    height: 96dvh;
+    max-height: calc(100dvh - 12px);
+    max-width: calc(100vw - 12px);
+    border-radius: 17px;
+  }
+  .lpSplit {
+    display: block;
+  }
+  .lpTop,
+  .lpFoot,
+  .lpLine,
+  .lpVersion {
+    gap: 7px;
+  }
+  .lpTop,
+  .lpFoot {
+    padding: 9px 12px;
+  }
+  .lpTop .lpSecondary {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lpSettings,
+  .lpNotePreview,
+  .lpViewer,
+  .lpLibrary {
+    padding: 12px;
+    overflow: visible;
+  }
+  .lpViewer,
+  .lpNotePreview {
+    gap: 9px;
+  }
+  .lpPicture {
+    flex: none;
+    height: clamp(180px, 32svh, 410px);
+  }
+  .lpSettings {
+    border: 0;
+  }
+  .lpFoot {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .lpFoot .lpSecondary {
+    flex-basis: 100%;
+    font-size: 12px;
+  }
+  .lpFoot button {
+    font-size: 13px;
+    padding: 0 8px;
+  }
+  .lpViewer .lpLine canvas {
+    width: 23%;
+  }
+  .lpViewer .lpLine .lpSecondary {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .lpLibrary {
+    overflow: auto;
+  }
+  .lpLibrary .lpLine h3,
+  .lpVersion img {
+    display: none;
+  }
+  .lpSetList {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #lpSearch button span {
+    font-size: 11px;
+  }
+}
+@media (max-width: 645px) {
+  #homeBtn span,
+  #openSearch span,
+  #toolbar button i {
+    display: none;
+  }
+  #toolbar button {
+    padding: 0 6px;
+  }
+  #file {
+    max-width: 31%;
+  }
+}
+@media (max-width: 425px) {
+  #toolbar button {
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  #lpSearch > div + div button {
+    padding: 12px 5px;
+    gap: 6px;
+  }
+  #file {
+    max-width: 28%;
+    padding: 0 4px;
+    gap: 4px;
+  }
+  #export {
+    padding: 0 8px;
+  }
+  header #help {
+    display: none;
+  }
+}

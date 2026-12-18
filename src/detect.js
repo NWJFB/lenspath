@@ -1,20 +1,32 @@
 import { PoseLandmarker } from '@mediapipe/tasks-vision'
 import { sampleCount } from './track.js'
 
-// build.js stores the pinned model, loader and WASM in inert elements. Decompress
-// only when the user requests a capture. The browser never fetches a model URL.
-async function asset(name) {
-  const encoded = document.getElementById('pose-' + name)?.textContent
-  if (!encoded) throw Error('姿态模型未打包，请使用完整的 Lenspath 页面。')
-  const raw = atob(encoded)
-  const bytes = new Uint8Array(raw.length)
-  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
+// Single-file builds embed the whole detector. On the hosted site the three
+// pinned components load only on capture, from this origin, with integrity checks.
+async function asset(name, signal) {
+  const el = document.getElementById('pose-' + name)
+  if (!el) throw Error('姿态模型未打包，请使用完整的 Lenspath 页面。')
+  let bytes
+  if (WEB_BUILD) {
+    const response = await fetch(el.dataset.file, { mode: 'same-origin', redirect: 'error', signal })
+    if (!response.ok) throw Error('暂时无法加载动作模型，请检查网络或使用单文件离线版。')
+    bytes = new Uint8Array(await response.arrayBuffer())
+    const digest = await crypto.subtle.digest('SHA-256', bytes)
+    const hash = Array.from(new Uint8Array(digest), (v) => v.toString(16).padStart(2, '0')).join('')
+    if (hash !== el.dataset.sha) throw Error('模型文件校验未通过，请刷新后重试。')
+  } else {
+    const raw = atob(el.textContent)
+    bytes = new Uint8Array(raw.length)
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
+  }
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
 
 async function loadDetector(signal) {
-  const [loader, wasm, modelAssetBuffer] = await Promise.all(['loader', 'wasm', 'model'].map(asset))
+  const [loader, wasm, modelAssetBuffer] = await Promise.all(
+    ['loader', 'wasm', 'model'].map((name) => asset(name, signal)),
+  )
   signal?.throwIfAborted()
   const wasmLoaderPath = URL.createObjectURL(new Blob([loader], { type: 'text/javascript' }))
   const wasmBinaryPath = URL.createObjectURL(new Blob([wasm], { type: 'application/wasm' }))

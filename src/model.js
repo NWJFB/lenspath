@@ -1,3 +1,4 @@
+import {readGrade,venues} from './film.js'
 export const motions = {
   still: '固定',
   push: '推进',
@@ -116,6 +117,7 @@ function cast(actors) {
       id: code(a.id),
       asset: code(a.asset),
       name: plainText(a.name, 20),
+      ...(a.continuity!==undefined?{continuity:plainText(a.continuity,280)}:{}),
       height: numbers(a.height, 0.2, 8),
       visible: a.visible,
       x: numbers(a.x, -10, 10),
@@ -132,6 +134,9 @@ function extendShot(shot, s, actors) {
       throw Error('剪辑范围无效')
     shot[key] = [...range]
   }
+  if(s.grade!==undefined)shot.grade=readGrade(s.grade)
+  if(s.action!==undefined)shot.action=plainText(s.action,480)
+  if(s.marker!==undefined)shot.marker=plainText(s.marker,60)
   if (s.line !== undefined) shot.line = plainText(s.line, 240)
   if (s.blocking !== undefined) {
     if (
@@ -369,8 +374,8 @@ export function parseProject(raw) {
     return actors ? extendShot(shot, s, actors) : shot
   })
   if (actors) {
-    if (!['city', 'desert', 'studio'].includes(p.set)) throw Error('未知场景')
-    return { version: 2, title: plainText(p.title, 40), set: p.set, actors, aspect: p.aspect, shots }
+    if (typeof p.set!=='string'||!Object.hasOwn(venues,p.set)) throw Error('未知场景')
+    return { version: 2, title: plainText(p.title, 40), set: p.set, actors, aspect: p.aspect, shots,...(p.styleNote!==undefined?{styleNote:plainText(p.styleNote,400)}:{}) }
   }
   return { version: 1, title: plainText(p.title, 40), aspect: p.aspect, shots }
 }

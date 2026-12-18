@@ -4,22 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#131415">
-<meta name="description" content="Lenspath 3D 运镜分镜台，输入中英文镜头描述，预览相机运动，自动拉片，四路切镜，视频转动作白模，编排双人对话与角色走位，离线导出预演视频、工程和视频提示词。">
+<meta name="description" content="Lenspath 从剧本、参考片和动作白模开始，预演三维机位和走位，完成调色、分镜标注与有声样片。">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <title>Lenspath · 3D 运镜分镜台</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23151616' rx='7'/%3E%3Cpath d='M5 24L13 8H19L11 24M15 24L23 8H29L21 24' fill='%23c5f865'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23151616' rx='7'/%3E%3Cpath d='M5 24L13 8H19L11 24M15 24L23 8H29L21 24' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="<!--preload-->" fetchpriority="high">
 <!--style-->
 </head>
-<body>
+<body class="atHome">
+<div id="home"></div>
 <header>
-  <div class="brand"><span class="logo" aria-hidden="true"></span>Lenspath</div>
+  <button class="brand" id="homeBtn" aria-label="返回 Lenspath 首页"><i data-i="aperture"></i><span>Lenspath</span></button>
   <span class="sep"></span>
   <button id="file" title="项目菜单"><i data-i="folder"></i><strong id="title">雨夜接头</strong><i data-i="chevron-down"></i></button>
   <span class="grow"></span>
+  <div id="toolbar">
+  <button id="openScript"><i data-i="script"></i>剧本</button>
   <button id="openRef" title="拆镜、参考帧和提示词"><i data-i="movie"></i>自动拉片</button>
   <button id="openLab" title="参考视频转三维动作白模"><i data-i="video"></i><span>视频转白模</span></button>
+  <button id="openFinish"><i data-i="color-filter"></i>调色</button>
+  <button id="openDraw"><i data-i="brush"></i>画板</button>
+  <button id="openAnimatic"><i data-i="wave-sine"></i>样片剪辑</button>
+  </div>
+  <button id="openNotes" hidden>连续性手册</button><button id="openShelf" hidden>资料库</button>
+  <button id="openSearch" aria-label="全部工具" title="全部工具 (Ctrl+K)"><i data-i="layout-grid"></i><span>工具</span></button>
+  <span class="sep tools"></span>
   <button id="undo" title="撤销 (Ctrl+Z)" data-i="arrow-back-up" disabled></button>
   <button id="redo" title="重做 (Ctrl+Shift+Z)" data-i="arrow-forward-up" disabled></button>
-  <span class="sep tools"></span>
   <button id="help" title="使用帮助 (?)" data-i="help-circle"></button>
   <button id="export" class="primary"><i data-i="download"></i>导出<span class="wide">分镜</span></button>
 </header>
@@ -30,7 +41,7 @@
       <span class="grow"></span>
       <button id="openMulti" title="四路机位同步试剪"><i data-i="video"></i>多机位</button>
       <label class="aspect scene"><i data-i="cube"></i><span id="venue"></span><i data-i="chevron-down"></i>
-<select id="set" aria-label="切换场景"><option value="city">霓虹天台</option><option value="desert">荒漠星门</option><option value="studio">动作棚</option></select></label>
+<select id="set" aria-label="切换场景"><option value="city">霓虹天台</option><option value="villa">海岸客厅</option><option value="orbital">星际回廊</option><option value="desert">荒漠星门</option><option value="studio">动作棚</option></select></label>
       <label class="aspect"><i data-i="aspect-ratio"></i><span id="ratio">16:9</span><i data-i="chevron-down"></i>
         <select id="aspect" aria-label="项目画幅"><option>16:9</option><option>2.39:1</option><option>9:16</option><option>1:1</option></select>
       </label>
@@ -84,14 +95,14 @@
     <section class="settings" id="cameraPanel">
       <div class="line"><i data-i="adjustments-horizontal"></i><h2>镜头参数</h2><span class="grow"></span><button id="prompt" title="查看当前分镜的视频提示词"><i data-i="file-text"></i>提示词</button></div>
       <div class="line name"><span id="index">01</span><input id="name" aria-label="镜头名称" maxlength="30"><i data-i="pencil"></i></div>
-      <div class="label">运镜方式</div><div id="motions"></div>
+      <div class="line lensLine"><div class="label">运镜方式</div><span class="grow"></span><button id="lensLaunch">12 种运镜与景深<i data-i="chevron-right"></i></button></div><div id="motions"></div>
       <div class="line toolsRow">
 <button id="keyframe" title="开启关键帧或在当前时刻插入一帧 (K)"><i data-i="keyframe"></i>关键帧</button>
 <span class="grow"></span><button id="dolly">滑动变焦</button></div>
 <div id="keys" hidden></div>
 <div id="ranges"></div>
       <div class="label">环境光线</div><div id="lights"></div>
-    <div class="label sublabel">本镜台词 · SRT</div>
+    <div class="line"><div class="label sublabel">本镜台词 · SRT</div><span class="grow"></span><button id="notesLaunch">连续性手册</button></div>
       <input class="field" id="cue" placeholder="角色名：台词" maxlength="240" aria-label="本镜台词">
     </section>
     <section id="actorPanel" hidden>
@@ -147,5 +158,6 @@
 <input type="file" id="input" accept=".json,.zip" hidden>
 <input type="file" id="glb" accept=".glb" hidden><div id="toast" hidden role="status"></div>
 <noscript>使用 Lenspath 需要 JavaScript 和 WebGL 2。</noscript>
+<template id="heroArt"><img src="<!--hero-->" alt="Lenspath 35 mm 电影镜头内映着日落时分的群山和山脊上的身影" width="1888" height="836" fetchpriority="high"></template>
 <!--bundle-->
 </body></html>

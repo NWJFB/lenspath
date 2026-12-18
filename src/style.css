@@ -7,7 +7,7 @@
   --stroke: #303137;
   --mute: #a1a3ab;
   --fg: #f1f2f5;
-  --lime: #c3fa65;
+  --lime: #58a6ff;
   --soft: #222328;
   --mono: 'SFMono-Regular', Consolas, monospace;
   color-scheme: dark;
@@ -76,14 +76,14 @@ button[aria-pressed='true'],
 }
 button.primary {
   background: var(--lime);
-  color: #172108;
+  color: #ffffff;
   font-weight: 650;
   padding: 0 17px;
   min-height: 36px;
 }
 button.primary:hover:not(:disabled) {
-  background: #d2ff8d;
-  color: #121c03;
+  background: #409cff;
+  color: #ffffff;
 }
 i {
   display: inline-flex;
@@ -661,7 +661,7 @@ aside .line > button:not(.primary) {
 #motions button[aria-pressed='true'],
 #lights button[aria-pressed='true'] {
   color: var(--lime);
-  background: #c3fa6510;
+  background: #58a6ff10;
   border-color: #a7d9518c;
 }
 #ranges {
@@ -1197,16 +1197,16 @@ aside .line #switchMode {
 }
 
 #openLab {
-  border: 1px solid #455039;
+  border: 1px solid #384867;
   color: var(--lime);
-  background: #c3fa6508;
+  background: #58a6ff08;
   font-size: 13px;
   padding: 0 11px;
   white-space: nowrap;
   margin-right: 8px;
 }
 #openLab:hover {
-  background: #c3fa6516;
+  background: #58a6ff16;
 }
 #lab {
   width: min(1080px, 96vw);
@@ -1454,14 +1454,14 @@ aside .line #switchMode {
 }
 
 #openRef,#openMulti{color:var(--lime);white-space:nowrap;font-size:13px}
-#openRef{background:#c3fa6510;padding:0 12px}
+#openRef{background:#58a6ff10;padding:0 12px}
 #openMulti{margin-right:4px}
 #reference[open]{width:min(1540px,97vw);height:min(1060px,94dvh);max-width:none;max-height:none;display:flex;flex-direction:column;padding:0;overflow:hidden;font-size:13px;background:var(--bg)}
 #reference [hidden]{display:none!important}
 #reference button{white-space:nowrap}
 #reference button:not(.primary):not(:disabled){color:#d3d6db}
-#reference button:not(:disabled):hover,#reference [aria-pressed="true"]:not(:disabled){color:var(--lime)!important;background:#c3fa6515}
-#reference button.primary:hover:not(:disabled){color:var(--bg)!important;background:#d2ff8d}
+#reference button:not(:disabled):hover,#reference [aria-pressed="true"]:not(:disabled){color:var(--lime)!important;background:#58a6ff15}
+#reference button.primary:hover:not(:disabled){color:var(--bg)!important;background:#409cff}
 #reference small,#rfInfo,#rfName{color:var(--mute);font-size:12px}
 #reference label{font-size:12px;color:#b4b7c0;display:block}
 #reference textarea,#reference select,#reference input:not([type=range]){width:100%;background:#131417;border:1px solid var(--stroke);border-radius:6px;color:var(--fg);padding:7px 9px;font-size:13px;margin:4px 0 0;height:auto;line-height:1.6}
@@ -1494,7 +1494,7 @@ aside .line #switchMode {
 #rfPlayer{position:absolute;width:100%;height:100%;inset:0;object-fit:contain;cursor:pointer}
 #rfControl button,#rfRight button{font-size:12px;background:#24262b;min-height:29px}
 #rfControl .rfRow{gap:6px;flex-wrap:wrap}
-#reference #rfPlay,#reference #rfCut,#reference #rfCopy{color:var(--lime);background:#c3fa6517}
+#reference #rfPlay,#reference #rfCut,#reference #rfCopy{color:var(--lime);background:#58a6ff17}
 #rfRail{height:30px;position:relative;margin:8px 0}
 #rfBars{display:flex;position:absolute;inset:6px 7px;background:#222429;border-radius:4px;overflow:hidden}
 #rfBars div{background:#34373e;box-shadow:inset 1px 0 #91959a}

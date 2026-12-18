@@ -1,3 +1,5 @@
+import { createVilla,createOrbital } from './sets.js'
+import { makeFinishingPass } from './grade.js'
 import { createStudio } from './studio.js'
 import * as THREE from 'three'
 import { createLandscape } from './landscape.js'
@@ -12,12 +14,13 @@ export function makeStage(canvas) {
   const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.04, 500)
   const roster = makeActors()
   const sets = new Map()
-  let scene, world, light
+  let scene, world, light, finish
   function setProject(project = {}) {
-    const key = ['city', 'studio'].includes(project.set) ? project.set : 'desert'
+    const factories={city:createCity,studio:createStudio,desert:createLandscape,villa:createVilla,orbital:createOrbital}
+    const key = Object.hasOwn(factories,project.set)?project.set:'desert'
     if (!sets.has(key)) {
       const next = new THREE.Scene()
-      const create = key === 'studio' ? createStudio : key === 'city' ? createCity : createLandscape
+      const create = factories[key]
       sets.set(key, { scene: next, world: create(next, THREE) })
     }
     const chosen = sets.get(key)
@@ -47,7 +50,10 @@ export function makeStage(canvas) {
     const subjects = roster.update(s, phase, time)
     world.contacts?.(subjects)
     world.update(time)
-    renderer.render(scene, camera)
+    if(s.grade&&Object.values(s.grade).some(Boolean)){
+      finish??=makeFinishingPass(renderer)
+      finish(scene,camera,p,s.grade,time,w,h)
+    }else renderer.render(scene, camera)
   }
   function draw(s, phase, aspect, time, playing = false) {
     const needed = Math.max(canvas.clientWidth, canvas.clientHeight) * Math.min(2, devicePixelRatio)

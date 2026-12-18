@@ -3,6 +3,9 @@ import { gzipSync } from 'fflate'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+const web = process.argv.includes('--web')
+const out = web ? 'dist/web' : 'dist'
+await mkdir(out, { recursive: true })
 const read = (path) => readFile(path, 'utf8')
 
 // Fetch once at build time. Only verified files can enter the offline HTML,
@@ -45,12 +48,21 @@ const [model, notice, loader, wasm] = await Promise.all([
   readFile(runtime + 'js'),
   readFile(runtime + 'wasm'),
 ])
-const poseAssets = Object.entries({ model, loader, wasm })
-  .map(([name, data]) => {
-    const payload = Buffer.from(gzipSync(data, { level: 6, mtime: 0 })).toString('base64')
-    return '<script type="application/octet-stream" id="pose-' + name + '">' + payload + '</script>'
-  })
-  .join('\n')
+const poseAssets = (
+  await Promise.all(
+    Object.entries({ model, loader, wasm }).map(async ([name, data]) => {
+      if (web) {
+        const zipped = gzipSync(data, { level: 6, mtime: 0 })
+        const hash = createHash('sha256').update(zipped).digest('hex')
+        const file = 'capture-' + name + '-' + hash.slice(0, 12) + '.bin'
+        await writeFile(join(out, file), zipped)
+        return `<script type="application/octet-stream" id="pose-${name}" data-file="${file}" data-sha="${hash}"></script>`
+      }
+      const payload = Buffer.from(gzipSync(data, { level: 6, mtime: 0 })).toString('base64')
+      return '<script type="application/octet-stream" id="pose-' + name + '">' + payload + '</script>'
+    }),
+  )
+).join('\n')
 const icons = {}
 const names = (
   'folder chevron-down arrow-back-up arrow-forward-up ' +
@@ -58,19 +70,37 @@ const names = (
   'camera plus trash copy chevron-left chevron-right movie zoom-in zoom-out rotate-360 arrows-horizontal ' +
   'arrow-bar-to-up focus-2 refresh adjustments-horizontal moon sun sunset x ' +
   'file-text file-import file-zip photo device-floppy pencil restore repeat help-circle ' +
-  'aspect-ratio cube focus-centered layout-grid keyframe route video text-caption file-code map-pin user-plus'
+  'arrow-up-right square letter-t brand-github search menu-2 photo-edit stack-2 ' +
+  'aspect-ratio cube focus-centered layout-grid keyframe route video text-caption file-code map-pin user-plus aperture cut script palette brush wand stars color-filter wave-sine movie command folders history arrows-exchange binoculars layout-cards book home chevron-down dots'
 ).split(' ')
 for (const name of names) {
   let svg = await read('node_modules/@tabler/icons/icons/outline/' + name + '.svg')
   icons[name] = svg.replace('<svg', '<svg aria-hidden="true" focusable="false"').replace(/\s+/g, ' ')
 }
+async function media(file, type) {
+  const data = await readFile('src/' + file)
+  if (!web) return 'data:' + type + ';base64,' + data.toString('base64')
+  await writeFile(join(out, file), data)
+  return './' + file
+}
+const gallery = {}
+for (const id of ['city', 'villa', 'orbital', 'desert', 'studio', 'silver', 'motion', 'editor', 'multi']) {
+  gallery[id] = await media('cover-' + id + '.webp', 'image/webp')
+}
+const showreel = await media('showreel.mp4', 'video/mp4')
 const { outputFiles } = await build({
   entryPoints: ['src/main.js'],
   bundle: true,
   write: false,
   minify: true,
   target: 'es2022',
-  define: { ICONS: JSON.stringify(icons) },
+  define: {
+    WEB_BUILD: JSON.stringify(web),
+    RELEASE_LINKS: JSON.stringify(web && process.argv.includes('--downloads')),
+    ICONS: JSON.stringify(icons),
+    GALLERY: JSON.stringify(gallery),
+    REEL: JSON.stringify(showreel),
+  },
   legalComments: 'inline',
 })
 const licenses = await Promise.all(
@@ -85,14 +115,19 @@ licenses.push(
     '\n' +
     notice.toString('utf8'),
 )
-const style = await read('src/style.css')
+const style = (await Promise.all(['style', 'studio', 'home'].map((s) => read('src/' + s + '.css')))).join(
+  '\n',
+)
+const hero = await media('lens.webp', 'image/webp')
 const html = (await read('src/index.html'))
+  .replace('<!--hero-->', () => hero)
+  .replace('<!--preload-->', () => (web ? hero : ''))
+  .replace('<link rel="preload" as="image" href="" fetchpriority="high">', '')
   .replace('<!--style-->', () => '<style>' + style + '</style>')
   .replace(
     '<!--bundle-->',
     () => poseAssets + '\n<script>' + outputFiles[0].text.replaceAll('</script', '<\\/script') + '</script>',
   )
 const artifact = html + '\n<!--\n' + licenses.join('\n') + '\n-->\n'
-await mkdir('dist', { recursive: true })
-await writeFile('dist/index.html', artifact)
-console.log('Built self-contained dist/index.html', Buffer.byteLength(artifact), 'bytes')
+await writeFile(join(out, 'index.html'), artifact)
+console.log('Built', out + '/index.html', Buffer.byteLength(artifact), 'bytes')

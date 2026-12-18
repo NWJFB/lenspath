@@ -1,3 +1,9 @@
+import {setupScreenplay} from './screenplay.js'
+import {setupAnimatic} from './animatic.js'
+import {setupDrawboard} from './drawboard.js'
+import {setupSuite} from './suite.js'
+import {setupHome} from './home.js'
+import {venues} from './film.js'
 import { setupReference } from './reference.js'
 import { setupMulticam } from './multicam.js'
 import { localKeys, detachCamera, seconds } from './model.js'
@@ -150,7 +156,7 @@ function draw() {
   text('subtitle', current().line ?? '')
   if (current().keys) lensControls()
   panel.draw()
-  stage?.draw(current(), phase, project.aspect, t, playing)
+  if(!document.body.classList.contains('atHome'))stage?.draw(current(), phase, project.aspect, t, playing)
 }
 function pause() {
   if (!playing) return
@@ -248,7 +254,7 @@ let timer
 function queuePreviews(delay = 50) {
   clearTimeout(timer)
   timer = setTimeout(function renderNext() {
-    if (playing || !stage || document.querySelector('dialog[open]')) return
+    if (playing || !stage || document.body.classList.contains('atHome') || document.querySelector('dialog[open]')) return
     for (const [i, s] of project.shots.entries()) {
       const img = strip.children[i].querySelector('img')
       const id = JSON.stringify([s, elapsed(i), project.aspect, project.set, project.actors])
@@ -292,6 +298,7 @@ function renderStrip() {
     node(info, 'strong', s.name)
     node(info, 'em', movement(s))
     const id = JSON.stringify([s, elapsed(i), project.aspect, project.set, project.actors])
+    if(s.marker)btn.title=s.marker
     if (cache.has(id)) {
       img.src = cache.get(id)
       img.dataset.key = id
@@ -429,7 +436,7 @@ function sync() {
 function refresh() {
   stage?.setProject(project)
   $('set').value = project.set
-  text('venue', { city: '霓虹天台', desert: '荒漠星门', studio: '动作棚' }[project.set])
+  text('venue', venues[project.set])
   text('title', project.title)
   text('ratio', project.aspect)
   $('aspect').value = project.aspect
@@ -700,6 +707,7 @@ function help() {
     'p',
     '按 K 设置关键帧，拖时间轴再调参数即可插帧。点击基础运镜可清除关键帧。浏览器草稿和 JSON 仅保存模型引用，导入 GLB 后请导出完整 ZIP。',
   )
+  option('查找全部工具 · Ctrl+K','layout-grid',()=>$('openSearch').click())
   const a = node(content, 'a', 'GitHub · 源码与使用说明')
   a.href = 'https://github.com/NWJFB/lenspath'
   a.target = '_blank'
@@ -773,6 +781,7 @@ function downloadProject() {
 }
 bind('file', () => {
   show('项目')
+  option('项目资料库 · 保存与恢复版本','folders',()=>$('openShelf').click())
   option('重命名项目', 'pencil', rename)
   option('打开工程 · ZIP / JSON', 'file-import', () => $('input').click())
   option('保存工程 JSON', 'device-floppy', downloadProject)
@@ -790,6 +799,7 @@ bind('file', () => {
     replace(demo())
     notify('已恢复示例，可撤销')
   })
+  option('回到首页','home',()=>$('homeBtn').click())
   option('使用帮助与源码', 'help-circle', help)
 })
 $('input').onchange = async (e) => {
@@ -813,6 +823,7 @@ $('input').onchange = async (e) => {
 }
 bind('prompt', () => {
   show('镜头 ' + two(index + 1) + ' · 视频提示词')
+  option('编辑角色、道具与动作','book',()=>$('openNotes').click())
   const area = node(content, 'textarea')
   area.readOnly = true
   area.rows = 11
@@ -923,6 +934,7 @@ bind('export', () => {
 
 window.addEventListener('keydown', (e) => {
   if (
+    document.body.classList.contains('atHome') ||
     document.querySelector('dialog[open]') ||
     e.isComposing ||
     ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)
@@ -1043,6 +1055,27 @@ bind(
     },
   }),
 )
+const api={
+  get:()=>({project,index,stage,phase}),
+  pause,close:resumeStage,notify,
+  apply(next,i=0){
+    const p=upgrade(parseProject(JSON.stringify(next)))
+    begin()
+    project=p
+    index=clamp(i,0,p.shots.length-1)
+    phase=0
+    refresh()
+    $('shotTab').click()
+    notify('工程已更新，可以撤销')
+  }
+}
+setupSuite(api)
+bind('openScript',setupScreenplay(api))
+bind('openAnimatic',setupAnimatic(api))
+bind('openDraw',setupDrawboard(api))
+bind('lensLaunch',()=>$('openFinish').click())
+bind('notesLaunch',()=>$('openNotes').click())
+const navigation=setupHome({...api,activate:()=>{fit();resumeStage()}})
 refresh()
 requestAnimationFrame(() => {
   try {
@@ -1058,6 +1091,5 @@ requestAnimationFrame(() => {
     text('loading', '无法启动 WebGL 2，请开启浏览器硬件加速并刷新。仍可编辑、导出文字和工程。')
   }
   if (initialWarning) notify(initialWarning)
-  if (location.hash === '#breakdown') $('openRef').click()
-  if (location.hash === '#multicam') $('openMulti').click()
+  navigation.ready()
 })

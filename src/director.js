@@ -1,3 +1,4 @@
+import {locationText,lookName} from './film.js'
 import { seconds, detachBlocking, localKeys, actor, mark, limit, parseProject } from './model.js'
 // Two small, supervised nearest-neighbour models. The labelled examples are
 // original training data and ship with the planner, so inference also works offline.
@@ -291,12 +292,7 @@ function studioPrompt(s, p) {
       for (const k of ['x', 'z', 'yaw', 'toX', 'toZ', 'toYaw']) b[k] = brief(b[k])
   }
   const cast = p.actors.filter((a) => a.visible)
-  const set =
-    p.set === 'studio'
-      ? '中性灰动作棚，地面有米制网格'
-      : p.set === 'city'
-        ? '雨中的霓虹天台，湿地面倒映灯牌，远处有空中列车'
-        : '荒漠峡谷，风沙掠过环形遗迹'
+  const set = locationText[p.set]
   const view = (k) =>
     brief(k.lens) +
     'mm，距目标 ' +
@@ -342,6 +338,10 @@ function studioPrompt(s, p) {
       '。' +
       { night: '深蓝夜色', day: '白昼', dusk: '黄昏' }[s.light] +
       '。',
+    ...cast.filter(a=>a.continuity).map(a=>a.name+' 的造型与道具保持 '+a.continuity+'。'),
+    ...(p.styleNote?['全片风格采用 '+p.styleNote+'。']:[]),
+    ...(s.grade?['色调为'+lookName(s.grade)+'。'+(s.grade.blur?'焦平面清晰，前后景平滑虚化。':'')]:[]),
+    ...(s.action?['动作安排为 '+s.action+'。']:[]),
     '摄影机以世界 +Z 为 0°，向 +X 为正。' +
       (focus ? '跟随 ' + focus.name + '。' : '围绕场景中心。') +
       path +

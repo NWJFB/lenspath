@@ -32,10 +32,18 @@ try {
     if (process.env.MOTION_OUT) await data.saveAs(process.env.MOTION_OUT + name)
     return readFile(await data.path())
   }
-  await page.goto(url)
+  await page.goto(url.split('#')[0] + '#studio')
   await page.locator('.card img[src]').nth(4).waitFor()
   page.on('request', (r) => {
-    if (/^https?:/.test(r.url())) requests.push(r.url())
+    if (!/^https?:/.test(r.url())) return
+    const path = new URL(r.url())
+    if (
+      path.origin === new URL(url).origin &&
+      r.method() === 'GET' &&
+      /\/(?:capture-(?:model|loader|wasm)-[0-9a-f]{12}\.bin|cover-\w+\.webp)$/.test(path.pathname)
+    )
+      return
+    requests.push(r.url())
   })
   await click('openLab')
   await el('referenceFile').setInputFiles(process.env.REFERENCE)

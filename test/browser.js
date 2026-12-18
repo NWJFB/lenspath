@@ -35,7 +35,7 @@ try {
     assert.equal(b.readUInt32BE(20), 1080)
     assert.ok(b.length > 90000, 'Check for empty canvas')
   }
-  await page.goto(url)
+  await page.goto(url.split('#')[0]+'#studio')
   await page.locator('.card img[src]').nth(4).waitFor()
   assert.deepEqual(errors, [])
   if (process.env.PREVIEW) await page.screenshot({ path: process.env.PREVIEW })

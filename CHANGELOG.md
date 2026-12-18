@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0
+
+- Enter through a responsive product overview with an original 14-second reel, an interactive color comparison and a scene gallery. Open `#studio` to bypass the overview. The hosted edition defers the pose engine until capture. The standalone edition works offline.
+
+### From script to camera
+
+- Import UTF-8 TXT, Markdown or SRT in the script workspace. Select beats across scenes, name shots, bind up to four on-screen actors and choose reverse shots, close coverage or a locked wide shot. Export a shooting list and edited subtitles. SRT input also supports selected cues at their source timestamps.
+- Stage scenes in a coastal living room or an orbital corridor. The camera lab offers 12 editable moves, eight looks including neutral, and 11 controls for color and depth of field. Compare with the ungraded frame or sync the grade across shots.
+- Keep project style, character and prop notes, and per-shot action with the project. The prompt generator includes these notes alongside the camera path and dialogue.
+
+### Review, sound and storage
+
+- Mark up first, middle and final frames with arrows, strokes, rectangles and text. Export individual PNGs, a first-frame ZIP or a JPEG storyboard.
+- Assemble a separate animatic from 3D mid-frame stills and local images. Edit captions, timing and transitions, align cuts to estimated beats and export video or a stereo WAV. The animatic is held for the current page session.
+- Save multiple local project versions and referenced GLBs in IndexedDB. Keep a separate full ZIP for backup or transfer. Board annotations and animatic media have their own exports.
+- Open the workspace directly with `#studio` and find tools with Ctrl/Cmd+K. The generated cinema lens artwork on the home page is concept art. User footage, scripts and media are processed locally.
+
 ## 0.3.0
 
 - Break down up to 90 seconds of local footage on a 24 fps grid. Review suggested cuts, image movement, palettes and first/middle/last frames. Add shot sizes, actions and consistent character and style notes.

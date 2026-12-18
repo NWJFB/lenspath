@@ -44,7 +44,7 @@ try {
     const [d] = await Promise.all([page.waitForEvent('download', { timeout: 180000 }), action()])
     return readFile(await d.path())
   }
-  await page.goto(url)
+  await page.goto(url.split('#')[0]+'#studio')
   await page.locator('.card img[src]').nth(4).waitFor()
   await click('openRef')
   await snap('rf-in')

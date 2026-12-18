@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+const url = process.env.DEMO_URL || new URL('../dist/index.html', import.meta.url).href
+const browser = await chromium.launch({
+  channel: process.env.BROWSER_CHANNEL || 'chrome',
+  args: ['--enable-unsafe-swiftshader'],
+})
+try {
+  const ctx = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: 'reduce',
+    offline: url.startsWith('file:'),
+  })
+  const p = await ctx.newPage()
+  p.setDefaultTimeout(28000)
+  const errors = [],
+    urls = []
+  p.on('pageerror', (e) => {
+    errors.push(e.message)
+    console.log(e.message)
+  })
+  p.on('console', (m) => {
+    if (m.type() === 'error') {
+      errors.push(m.text().slice(0, 300))
+      console.log(errors.at(-1))
+    }
+  })
+  p.on('request', (r) => {
+    if (/^https?:/.test(r.url())) urls.push(r.url())
+  })
+  p.on('dialog', (d) => d.accept())
+  const get = (id) => p.locator('#' + id)
+  const click = (id) => get(id).click()
+  const snap = async (name) => {
+    if (process.env.AUDIT_DIR)
+      await p.screenshot({ path: process.env.AUDIT_DIR + '/' + name + '.jpg', quality: 90 })
+  }
+  const draft = () => p.evaluate(() => JSON.parse(localStorage.getItem('lenspath:draft:v2')))
+  const noScroll = async () =>
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+  await p.goto(url)
+  await p.waitForFunction(() => document.querySelector('#heroLens img')?.naturalWidth > 0)
+  await noScroll()
+  assert.equal(
+    urls.some((u) => u.includes('capture-') || u.endsWith('.mp4')),
+    false,
+  )
+  await click('watchReel')
+  await p.waitForFunction(() => document.querySelector('#lpReel video')?.currentTime > 0)
+  const media = await p
+    .locator('#lpReel video')
+    .evaluate((v) => [Math.round(v.duration), v.videoWidth, v.videoHeight])
+  assert.deepEqual(media, [14, 1280, 720])
+  await p.locator('#lpReel button').click()
+  await click('lpNext')
+  await p.locator('[data-dot=orbital][aria-pressed=true]').waitFor()
+  await get('lpWipe').locator('input').fill('70')
+  assert.equal(await get('lpWipe').evaluate((e) => e.style.getPropertyValue('--wipe')), '70%')
+  await p.locator('#lpHero [data-go=studio]').click()
+  await p.locator('.card img[src]').nth(4).waitFor()
+  await noScroll()
+  const baseline = await draft()
+  await click('openFinish')
+  await p.locator('[data-look=toy]').click()
+  await get('grade-focus').fill('9')
+  await click('lookCompare')
+  await snap('grade4')
+  await click('lookRig')
+  await p.locator('[data-rig=surge]').click()
+  await click('lookApply')
+  await p.locator('#lpFinish').waitFor({ state: 'detached' })
+  const after = await draft()
+  assert.equal(after.shots[0].grade.focus, 9)
+  assert.ok(after.shots[0].keys.length >= 3)
+  await click('undo')
+  assert.deepEqual((await draft()).shots[0], baseline.shots[0])
+  await click('redo')
+  await click('notesLaunch')
+  await get('noteAction').fill('抬起右手')
+  await get('noteStyle').fill('街角的风吹向画面左侧')
+  assert.match(await p.locator('.lpNotePreview>textarea').inputValue(), /右手/)
+  await snap('notes4')
+  await click('noteApply')
+  assert.equal((await draft()).shots[0].action, '抬起右手')
+  await p.keyboard.press('Control+k')
+  await p.locator('#lpSearch input').fill('资料库')
+  await p.locator('#lpSearch input').press('Enter')
+  await get('versionName').fill('第二稿')
+  await click('versionSave')
+  await p.locator('.lpVersion strong').waitFor()
+  await snap('shelf4')
+  await p.locator('#lpShelf [data-scene=villa]').click()
+  assert.equal((await draft()).set, 'villa')
+  await click('openSearch')
+  await p.getByRole('button', { name: /项目资料库/ }).click()
+  await p.locator('.lpVersion button').first().click()
+  await get('lpShelf').waitFor({ state: 'detached' })
+  assert.equal((await draft()).title, '第二稿')
+  assert.equal((await draft()).shots[0].grade.focus, 9)
+  for (const [tool, dlg] of [
+    ['openScript', 'spStudio'],
+    ['openDraw', 'drawboard'],
+    ['openAnimatic', 'animatic'],
+  ]) {
+    await click(tool)
+    await get(dlg).waitFor()
+    if (dlg === 'spStudio') {
+      await click('spOrbital')
+      assert.equal(await get('spSet').inputValue(), 'orbital')
+      assert.equal(await get('spTitle').inputValue(), '提前十秒')
+      await p.locator('#spMonitor canvas').waitFor()
+      await snap('spStudio4')
+      await click('spApply')
+      await get(dlg).waitFor({ state: 'hidden' })
+      const short = await draft()
+      assert.equal(short.set, 'orbital')
+      assert.equal(short.shots.length, 10)
+      assert.equal(short.shots.reduce((sum, shot) => sum + shot.duration, 0), 20)
+      await click('undo')
+      continue
+    }
+    await snap(dlg + '4')
+    await p.keyboard.press('Escape')
+    await get(dlg).waitFor({ state: 'hidden' })
+  }
+  await click('homeBtn')
+  for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
+    await p.setViewportSize({ width, height: 844 })
+    await noScroll()
+  }
+  await p.setViewportSize({ width: 390, height: 844 })
+  await click('lpHamburger')
+  await p.locator('#lpLinks [data-go=finish]').click()
+  await get('lookRig').waitFor()
+  await noScroll()
+  await snap('mobilegrade4')
+  await p.keyboard.press('Escape')
+  await click('homeBtn')
+  await p.locator('[data-place=orbital] button').click()
+  assert.equal((await draft()).set, 'orbital')
+  await noScroll()
+  await p.reload()
+  await get('homeBtn').waitFor()
+  assert.equal((await draft()).set, 'orbital')
+  assert.equal(
+    urls.some((u) => u.includes('capture-')),
+    false,
+  )
+  if (url.startsWith('file:')) assert.deepEqual(urls, [])
+  assert.deepEqual(errors, [])
+  console.log(
+    'PASS: product page, 14s reel, split view, 3D grading, keyframes, undo, notes, local versions, tools, seven widths, mobile deep links and reload',
+  )
+} finally {
+  await browser.close()
+}

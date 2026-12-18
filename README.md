@@ -1,21 +1,39 @@
 # Lenspath · 3D 运镜分镜台
 
-**[在线试拍](https://nwjfb.github.io/lenspath/) · [下载离线版](https://nwjfb.github.io/lenspath/Lenspath-offline.zip) · [12 秒分镜包](https://nwjfb.github.io/lenspath/Lenspath-12s.zip) · [开发任务](TASKS.md) · [English](#english)**
+**[在线试拍](https://lenspath-studio.rocky-boar-8571.chatgpt.site/) · [下载离线版](https://lenspath-studio.rocky-boar-8571.chatgpt.site/Lenspath-offline.zip) · [0.4 源码](https://lenspath-studio.rocky-boar-8571.chatgpt.site/Lenspath-source.zip) · [开发任务](TASKS.md) · [English](#english)**
 
 林岚走到天台边上，周野从另一侧靠近。等他们开口，摄影机应该越过谁的肩膀？把两句对白粘进 Lenspath，在三维场景里排一遍，再把带切点的相机交给 Blender，或把无声预演和字幕交给剪辑。
 
-![Lenspath 的三维取景器、分镜序列和镜头参数](https://nwjfb.github.io/lenspath/preview.png)
+![Lenspath 的三维取景器、分镜序列和镜头参数](src/cover-editor.webp)
 
-Lenspath 在浏览器里工作。离线版解压后直接打开 `index.html`，无需登录、API 密钥或在线模型。编辑器为中文，运镜描述支持中文和英文。三维预览需要 WebGL 2，视频编码还需要浏览器提供相应的 WebCodecs 编码器。
+Lenspath 在浏览器里工作。离线版解压后直接打开 `Lenspath-v0.4.0.html`，无需登录、API 密钥或在线模型。剧本、图片、视频、音频和角色模型在本机处理，编辑器不会上传这些素材。编辑器为中文，运镜描述支持中文和英文。三维预览需要 WebGL 2，视频编码还需要浏览器提供相应的 WebCodecs 编码器。
 
-## v0.3.0 快速体验 · 拆一段参考片，试剪四个机位
+## v0.4.0 · 把一页剧本排成能试剪的分镜
+
+从首页进入工作台，或在页面地址末尾加 `#studio` 直达。点「工具」或按 **Ctrl+K**（macOS 用 **⌘K**）搜索，按 ↑ / ↓ 选中，按 Enter 打开。首页的电影镜头主图是原创生成的概念图，实际三维效果请看取景器。
+
+1. **留一个可恢复的版本。** 在「项目资料库」点「保存版本」。挑选「海岸客厅」试拍窗边逆光，或在「星际回廊」检查向纵深推进的透视。打开场景模板会载入相应的示例工程。只想给现有戏换布景，直接用工作台的场景选择器。
+2. **用剧本排机位。** 打开「剧本工作室」，试排《末班电车》的两场九镜。也可以粘贴原文，或导入 UTF-8 的 TXT、MD、SRT。按场次勾选最多 12 段，绑定演员，点正文看首尾帧。比较「对白正反打」「情绪近景」「固定全景」，修改镜名与时长，保存拍摄清单和字幕，再点「生成 3D 分镜」。保留字幕间隔会多用镜头，详见[选段与时码规则](docs/ai.md#剧本工作室)。
+3. **给台词留反应时间。** 选中林岚问起车票的镜头，在「镜头实验室」试播「缓慢逼近」。从「调色与景深」挑一个预设，拖动「对比原片」分界看清面罩和身后的霓虹灯。点「应用本镜」只更新当前镜头。「调色同步全片」会复制调色和景深设置，运镜调整只作用于当前镜头。
+4. **交代连续性。** 在「连续性手册」填写全片风格、角色服装与道具、单镜动作。核对首尾帧，点击「复制本镜」或下载「全片脚本」。要把文字留在工程中，点「应用到工程」。这些说明写入视频提示词，人物走位仍需在取景器里确认。
+5. **画出调度，再试声音。** 在「分镜画板」选首、中、尾帧，用箭头、画笔、矩形或文字标记视线和移动方向。可下载当前帧 PNG、首帧 ZIP 或分镜表 JPG。首帧 ZIP 只收首帧。画板标注另存于本机，需要交接时请导出图片。
+
+### 样片剪辑台
+
+「样片剪辑台」从当前三维工程逐镜取中帧，适合先试听对白、配乐和切点。点「重新取帧」可用最新分镜替换画面轨。要检查实际三维运镜，使用主工作台的「预演视频」。
+
+- **剪画面。** 加入或替换 PNG、JPEG、WebP，拖动换序，调整时长、推拉或横移，选择硬切或叠化。样片最多 24 镜，每镜最多 15 秒。每镜字幕最多 240 字，长句自动分页并烧录到画面。播放时检查每页是否留够阅读时间。
+- **对声音。** 导入本地音频，或点「试用节拍配乐」。拖动波形对齐起点，点「自动踩点」把附近切点向估算的重拍移动，单个切点最多调整 8 帧，总时长保持不变。听一遍对白尾音，再决定是否保留。
+- **交样片。** 浏览器支持时可导出带声视频，也能分开下载无声视频与等长的 48 kHz 双声道 WAV。样片剪辑只在本页暂存，刷新前先导出。另存三维工程不会把样片音轨和外加图片打进分镜包。
+
+## 拆一段参考片，试剪四个机位
 
 想知道一场对话在谁开口时切镜，还是在听者抬头时切镜？先从参考片找出切点，再用自己的角色试两种剪法。
 
-1. [打开自动拉片](https://nwjfb.github.io/lenspath/#breakdown)。没有素材就试拆《雨夜接头》，浏览器会在本机生成 10 秒样片。也可选本地视频，指定最多 90 秒的片段，点「开始拉片」。
+1. [打开自动拉片](https://lenspath-studio.rocky-boar-8571.chatgpt.site/#breakdown)。没有素材就试拆《雨夜接头》，浏览器会在本机生成 10 秒样片。也可选本地视频，指定最多 90 秒的片段，点「开始拉片」。
 2. 在 24 fps 参考时间线上逐镜检查首尾帧。发现切早了，逐帧挪动切点。闪光造成误切就删除切点，漏掉反打就补一个。给镜头改名，补写动作，标景别，校正画面运动。填写主体和风格后，可逐镜复制提示词。
 3. 点「套用节奏」，将前 12 镜的节奏带进三维分镜台，每镜最多 15 秒。可以撤销。想先研究一段单人动作，就选「本镜转白模」，从镜头开头取 0.5–15 秒，短于半秒的镜头需先调整切点。
-4. 在三维分镜台选一镜，点[多机位](https://nwjfb.github.io/lenspath/#multicam)。四路画面同步显示同一段表演。按空格播放，按 1–4 或点击画面切换机位，暂停后用左右方向键逐帧找切点。也可点「一键试剪」再改。应用后，人物沿用原镜走位，整个工程最多 12 镜。
+4. 在三维分镜台选一镜，点[多机位](https://lenspath-studio.rocky-boar-8571.chatgpt.site/#multicam)。四路画面同步显示同一段表演。按空格播放，按 1–4 或点击画面切换机位，暂停后用左右方向键逐帧找切点。也可点「一键试剪」再改。应用后，人物沿用原镜走位，整个工程最多 12 镜。
 
 ### 把拆镜结果交给剪辑和 AI 视频制作
 
@@ -41,7 +59,7 @@ Lenspath 在浏览器里工作。离线版解压后直接打开 `index.html`，�
 4. 点「动画 GLB」保存可播放的白模，或点「关节 JSON」保存 33 个关节点的轨迹。点「新建白模分镜」则把当前观察角度带入动作棚，生成一个同长度的固定机位镜头。可撤销回原工程。
 5. 在分镜台按空格检查动作，重新布置机位、切换场景或导出 24 fps 预演。跨设备编辑请保存完整 ZIP。原始参考视频和声音不会进入分镜包，关节 JSON 需单独下载。
 
-姿态模型、运行库和 WebAssembly 已随页面打包，视频在本机处理。单目估算容易把摄影机运动当成人物移动，快速转身和长时间遮挡可能造成抖动、脚滑或关节错位。白模用于排练动作与构图，无法还原原人物外貌、服装、精确步距或表情。详见[采样、坐标和模型来源](docs/ai.md#视频转白模)。
+离线版内置姿态模型、运行库和 WebAssembly。在线版在提取动作时从本站加载并校验这些文件，视频在本机处理。单目估算容易把摄影机运动当成人物移动，快速转身和长时间遮挡可能造成抖动、脚滑或关节错位。白模用于排练动作与构图，无法还原原人物外貌、服装、精确步距或表情。详见[采样、坐标和模型来源](docs/ai.md#视频转白模)。
 
 ## 先看一场 24 秒的戏
 
@@ -70,7 +88,8 @@ Lenspath 在浏览器里工作。离线版解压后直接打开 `index.html`，�
 - **镜头**　拖动画面改变方位，滚轮改变距离。可选固定、推进、拉远、环绕、横移、升起。点「滑动变焦」试拍一次 32 → 80 mm、3.2 → 8 m 的同步后拉，观察目标平面大小与背景的变化。
 - **关键帧**　按 K 建立首尾帧。拖到中间，再按 K 或调整镜头参数即可插帧。每镜最多 8 个关键帧，可分别改变焦距、距离、方位、仰俯和目标高度。选择基础运镜预设会清除这组关键帧。
 - **走位**　每个工程最多 4 个角色。为每镜设置起点、终点和朝向，用「沿用上一镜落点」接续走位，用「跟随」让摄影机随角色移动。人物重叠、穿模和越轴需要手动检查。
-- **场景**　可在「霓虹天台」「荒漠星门」「动作棚」间切换，逐镜指定日间、黄昏或月夜。天台积水会反射角色和灯牌，动作棚用一米网格辅助判断空间关系。画幅可选 16:9、2.39:1、9:16、1:1。
+- **镜头实验室**　12 种运镜预设覆盖推进、后拉、升降、环绕、滑动变焦等拍法。应用后替换当前镜头的摄影机关键帧，人物走位和台词保留。8 种画面预设含原色、琥珀、青橙、负片、银幕黑白、冷调、柔雾和微缩。11 项调节包括曝光、对比度、饱和度、色温、青橙分色、褪黑、暗角、颗粒、景深虚化、焦点偏移、焦平面倾斜。先调高虚化，再移动焦点比较前后景。双击滑杆可归零。
+- **场景**　可在「霓虹天台」「海岸客厅」「星际回廊」「荒漠星门」「动作棚」间切换，逐镜指定日间、黄昏或月夜。天台积水会反射角色和灯牌，动作棚用一米网格辅助判断空间关系。画幅可选 16:9、2.39:1、9:16、1:1。
 - **导入 GLB**　选择自带二进制数据的 GLB 2.0，单个文件最多 32 MiB。使用三角网格和内嵌 PNG 或 JPEG 贴图，导出时关闭 Draco、Meshopt 等压缩。若有动画，播放第一段。尺寸和复杂度限制见[模型载入代码](src/actors.js)。
 
 想用文字试拍运镜，可打开「示例 · 荒星来信」，在「AI 分镜」的运镜模式输入下面这段，再点「生成分镜」。
@@ -89,11 +108,12 @@ Lenspath 在浏览器里工作。离线版解压后直接打开 `index.html`，�
 
 ## 导出与继续编辑
 
-**换设备或使用自带模型时，优先保存完整 ZIP。** 浏览器草稿和 JSON 只记录模型标识。点击项目名 →「打开工程 · ZIP / JSON」可直接读回 Lenspath 导出的原始 ZIP。请保留原包，重新压缩的 ZIP 可能无法识别。旧版 JSON 可直接打开。同一浏览器存有可用的旧版草稿时，项目菜单还会显示恢复入口。
+**换设备或使用自带模型时，优先保存完整 ZIP。** 「项目资料库」在当前浏览器的 IndexedDB 中逐次保存工程版本和所用的外部 GLB。自动草稿和单独导出的 JSON 只记录模型标识。浏览器存储受可用空间和站点来源限制，清除网站数据会丢失本机版本。另存 ZIP 后，点击项目名 →「打开工程 · ZIP / JSON」读回 Lenspath 导出的原始包。请保留原包，重新压缩的 ZIP 可能无法识别。旧版 JSON 可直接打开。同一浏览器存有可用的旧版草稿时，项目菜单还会显示恢复入口。
 
 | 需要什么 | 导出内容 |
 | --- | --- |
-| 交给剪辑 | 24 fps 无声预演视频，长边 1280 或 1920 px。优先尝试 MP4/H.264，设备不支持时尝试 WebM/VP9。视频单独导出，未放入 ZIP |
+| 交给剪辑 | 主工作台导出 24 fps 无声三维预演视频，长边 1280 或 1920 px。优先尝试 MP4/H.264，设备不支持时尝试 WebM/VP9。视频单独导出，未放入 ZIP |
+| 试配乐或对白 | 样片剪辑台导出中帧和外加图片组成的样片，可带一条音轨及画面字幕，也可单独导出 WAV |
 | 校对白 | 有台词时可导出 SRT。每句覆盖本镜时段，无台词的镜头保留时间间隔 |
 | 交给三维师 | Blender 摄影机脚本。将自己导出的 `camera.py` 在 Blender 的 Scripting 工作区打开并运行，创建独立场景，含逐帧相机位置、旋转、焦距和剪切标记。布景、角色与灯光需另行准备 |
 | 要一张定帧 | PNG 保存当前时刻，长边 1920 px。三分线、安全框等编辑辅助线不进入画面 |
@@ -105,7 +125,11 @@ Lenspath 在浏览器里工作。离线版解压后直接打开 `index.html`，�
 
 ## English
 
-Lenspath is an offline, browser-based 3D shot planner. Open the [live editor](https://nwjfb.github.io/lenspath/) or unzip the [offline build](https://nwjfb.github.io/lenspath/Lenspath-offline.zip). The interface is in Chinese. Press Space to play the rooftop scene. Drag to orbit, scroll to dolly, press K for camera keys, G for thirds and S for safe areas.
+Lenspath is an offline, browser-based 3D shot planner. Open the [live editor](https://lenspath-studio.rocky-boar-8571.chatgpt.site/) or unzip the [offline build](https://lenspath-studio.rocky-boar-8571.chatgpt.site/Lenspath-offline.zip). The interface is in Chinese. In v0.4.0, append `#studio` to open the workspace directly. Press Ctrl/Cmd+K to search for tools, Space to play, K for camera keys, G for thirds and S for safe areas. Drag to orbit and scroll to dolly. The original generated lens image on the home page is concept art. The viewfinder shows the rendered 3D scenes.
+
+Open **剧本工作室** to import TXT, Markdown or SRT, bind actors and plan up to 12 shots. **镜头实验室** provides 12 editable moves, 8 looks including the neutral image, and 11 grading and focus controls. **连续性手册** carries the visual style, character and prop notes and per-shot action into prompts. Use **项目资料库** to keep local IndexedDB versions with their referenced GLB files.
+
+Use **分镜画板** to annotate first, middle or last frames. **样片剪辑台** builds a separate animatic from mid-frame stills and your own images. Add audio, adjust cuts to beats and export video or WAV before refreshing. Your source media is processed locally.
 
 In v0.3.0, open **自动拉片** to try a locally generated ten-second sample or analyze up to 90 seconds of your own footage. Review the cuts at 24 fps and add action notes. Download a ZIP with contact sheets, three stills per shot, Chinese prompts, CSV, a CMX3600 video EDL and `analysis.json`. Reopen the analysis with the same source file. The ZIP includes stills and the file name but excludes the source video and audio. Image movement and cuts are estimates.
 
@@ -126,14 +150,18 @@ Use **导出分镜 → 完整分镜包** for a portable ZIP with the project, re
 Use Node.js 22.12+ and npm. The smoke test launches Google Chrome through Playwright.
 
 ```sh
-git clone https://github.com/NWJFB/lenspath.git
+# Unzip the v0.4.0 source archive first.
 cd lenspath
 npm ci
 npm test
 npm run build
 npm run smoke
+npm run studio
+npm run build:web
 node test/workbench.js
 ```
+
+Use `dist/index.html` for the single-file edition or serve `dist/web/` over HTTPS. For a hosted release, `node build.js --web --downloads` adds footer links to `Lenspath-offline.zip` and `Lenspath-source.zip`. Put those archives in `dist/web/` before publishing.
 
 The first build downloads the [Pose Landmarker Lite float16 v1 weights](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) and [MediaPipe license](https://github.com/google-ai-edge/mediapipe/blob/v0.10.21/LICENSE). [build.js](build.js) checks their pinned SHA-256 digests. The WebAssembly loader and binary come from [@mediapipe/tasks-vision 0.10.21](https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.21).
 
@@ -144,9 +172,12 @@ Open `dist/index.html` directly. The runtime needs no model downloads. Motion ca
 | Source | Responsibility |
 | --- | --- |
 | [director.js](src/director.js) | Training examples, classification, dialogue coverage and prompts |
+| [screenplay.js](src/screenplay.js) | Script beats, cast bindings, SRT timing and shooting lists |
+| [suite.js](src/suite.js) · [presets.js](src/presets.js) · [film.js](src/film.js) · [grade.js](src/grade.js) | Tool search, version library, continuity notes, camera rigs and depth-aware grading |
+| [animatic.js](src/animatic.js) · [drawboard.js](src/drawboard.js) | Still-image editing, soundtracks and frame annotations |
 | [model.js](src/model.js) | Project validation, camera interpolation, blocking and timeline |
 | [check.js](src/check.js) | Frame-by-frame composition checks, cut continuity and group framing |
-| [stage.js](src/stage.js) · [city.js](src/city.js) · [landscape.js](src/landscape.js) · [studio.js](src/studio.js) | Renderer, procedural locations and lighting |
+| [stage.js](src/stage.js) · [city.js](src/city.js) · [landscape.js](src/landscape.js) · [studio.js](src/studio.js) · [sets.js](src/sets.js) | Renderer, procedural locations and lighting |
 | [actors.js](src/actors.js) · [explorer.js](src/explorer.js) | Character animation and GLB import |
 | [reference.js](src/reference.js) · [analyze.js](src/analyze.js) · [shotpack.js](src/shotpack.js) | Reference cuts, image motion, contact sheets, prompts and edit lists |
 | [multicam.js](src/multicam.js) | Synchronized camera views and live cuts |
