@@ -1,10 +1,14 @@
 #editor {
-  --line: #303236;
-  --ink: #f1f2f5;
-  --dim: #a3a6ae;
-  --blue: #81bdff;
-  --panel: #191a1d;
-  --gutter: 94px;
+  --line: #ffffff15;
+  --ink: #f5f5f7;
+  --dim: #acacb3;
+  --blue: #80bfff;
+  --panel: #202023;
+  --chrome: #29292d;
+  --field: #323236;
+  --gutter: 98px;
+  --cut-accent: #ffd253;
+  --motion: cubic-bezier(0.22, 1, 0.36, 1);
   padding: 0;
   inset: 0;
   width: 100%;
@@ -13,72 +17,122 @@
   max-height: 100dvh;
   border: none;
   border-radius: 0;
-  background: #0a0b0d;
+  background: #101012;
   color: var(--ink);
-  font-size: 13px;
   overflow: hidden;
+  font:
+    13px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    'SF Pro Text',
+    'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei UI',
+    sans-serif;
   font-variant-numeric: tabular-nums;
 }
 #editor * {
   scrollbar-width: thin;
-  scrollbar-color: #505258 transparent;
+  scrollbar-color: #ffffff38 transparent;
 }
 #editor [hidden] {
   display: none !important;
 }
 #editor button {
   white-space: nowrap;
-  color: #d2d5dc;
+  color: #dedee4;
   min-height: 30px;
   gap: 6px;
-  padding: 0 9px;
+  padding: 0 10px;
+  border-radius: 8px;
   font-weight: 500;
+  transition:
+    background-color 0.16s,
+    color 0.16s,
+    box-shadow 0.18s,
+    transform 0.18s var(--motion);
 }
 #editor button:hover:not(:disabled) {
   color: white;
-  background: #33353b;
+  background: #ffffff16;
+}
+#editor button:not(.edClip):not(:disabled):active {
+  transform: scale(0.955);
+  transition-duration: 0.08s;
+}
+#editor :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid #459dfd;
+  outline-offset: 1px;
 }
 #editor svg {
   width: 17px;
   height: 17px;
+  stroke-width: 1.8;
 }
 #editor button[aria-pressed='true'] {
   color: var(--blue);
-  background: #213247;
+  background: #419bff22;
 }
-#editor button.edAccent {
-  background: #f2f5ff;
-  color: #151719;
-  font-weight: 650;
+#editor button.edAccent,
+#editor #edRender {
+  background: #0071e3;
+  color: white;
+  font-weight: 600;
   padding-inline: 17px;
+  box-shadow: inset 0 1px #ffffff25;
 }
-#editor button.edAccent:hover {
-  background: white;
-  color: #000;
+#editor button.edAccent:hover:not(:disabled),
+#editor #edRender:hover {
+  background: #147fed;
+  color: white;
 }
 #editor button.edLight {
-  background: #30333a;
+  background: #414146;
   color: white;
+  box-shadow: inset 0 1px #ffffff12;
+}
+#editor button.edLight:hover {
+  background: #505055;
 }
 #editor :is(input:not([type='range']), textarea, select) {
   width: 100%;
-  border: 1px solid #ffffff0d;
+  border: 0;
   color: var(--ink);
-  background: #282a2f;
-  border-radius: 6px;
-  padding: 5px 8px;
+  background: var(--field);
+  border-radius: 7px;
+  padding: 5px 9px;
   line-height: 1.4;
-  min-height: 29px;
+  min-height: 28px;
+  transition:
+    background-color 0.16s,
+    box-shadow 0.16s;
+}
+#editor :is(input:not([type='range']), textarea, select):hover {
+  background: #414145;
 }
 #editor input[type='range'] {
   height: 20px;
+}
+#editor input[type='range']::-webkit-slider-runnable-track {
+  background: #525258;
+  height: 3px;
+}
+#editor input[type='range']::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
+  box-shadow: 0 1px 3px #0009;
+  transition: transform 0.22s var(--motion);
+}
+#editor input[type='range']:active::-webkit-slider-thumb {
+  transform: scale(1.22);
+  background: var(--blue);
 }
 #editor select {
   cursor: pointer;
 }
 #editor p {
   color: var(--dim);
-  line-height: 1.8;
+  line-height: 1.7;
 }
 #editor small {
   font-size: 11.5px;
@@ -86,9 +140,9 @@
 }
 #editor .edApp {
   display: grid;
-  gap: 2px;
   height: 100%;
-  grid-template-rows: 54px minmax(0, 1fr) 45px clamp(214px, 32vh, 366px) 25px;
+  padding: 0 6px;
+  grid-template-rows: 54px minmax(0, 1fr) 44px clamp(218px, 31dvh, 360px) 27px;
   grid-template-columns: minmax(0, 1fr);
 }
 .edApp > div,
@@ -111,53 +165,99 @@
   align-items: center;
   gap: 7px;
 }
-.edBar {
-  padding: 0 15px;
-  gap: 5px;
+#editor .edBar {
+  padding: 0 10px;
+  gap: 4px;
+  background: transparent;
+  position: relative;
 }
 #editor .edBar strong {
   font-size: 17px;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.45px;
   gap: 5px;
   margin-right: 12px;
 }
 #editor .edBar strong svg {
-  height: 23px;
-  width: 23px;
+  height: 24px;
+  width: 24px;
   margin-right: 3px;
 }
 .edBar strong b {
   color: var(--blue);
   font-weight: 550;
 }
+#editor .edBar button {
+  font-size: 12.5px;
+}
 #editor #edTitle {
   background: transparent;
-  border-color: transparent;
-  width: clamp(150px, 24vw, 410px);
+  width: clamp(145px, 24vw, 390px);
   text-overflow: ellipsis;
-  color: #c3c6cf;
+  font-weight: 550;
+  color: #e6e6e9;
 }
-#editor #edTitle:hover {
-  background: #282a2f;
+@media (min-width: 1130px) {
+  #editor #edTitle {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+  }
+}
+#editor #edTitle:is(:hover, :focus) {
+  background: #ffffff12;
+}
+#editor #edSave {
+  margin-right: 6px;
+}
+#editor #edExit {
+  padding: 0;
+  width: 30px;
+  margin-left: 6px;
+  color: #c5c5cb;
+  border-radius: 50%;
 }
 .edFlex {
   flex: 1;
 }
+.edApp .edWorkspace {
+  background: transparent;
+}
 .edWorkspace {
   display: grid;
-  gap: 2px;
-  grid-template-columns: clamp(230px, 21vw, 360px) minmax(0, 1fr) clamp(252px, 21vw, 346px);
+  gap: 6px;
+  grid-template-columns: clamp(220px, 18.75vw, 350px) minmax(0, 1fr) clamp(245px, 20.5vw, 340px);
   position: relative;
 }
+.edWorkspace > div {
+  border-radius: 13px;
+  overflow: hidden;
+}
 .edHeader {
-  padding: 0 15px;
-  min-height: 42px;
+  padding: 0 14px;
+  min-height: 41px;
   font-size: 13px;
-  gap: 10px;
+  gap: 9px;
 }
 .edHeader > span {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--dim);
+}
+#edCount {
+  padding: 1px 6px;
+  background: #ffffff0e;
+  border-radius: 5px;
+}
+#edCodec {
+  font-size: 10.5px;
+  letter-spacing: 0.035em;
+}
+#editor #edKind {
+  color: var(--blue);
+}
+#editor .edLibrary .edHeader,
+#editor .edProperties .edHeader {
+  background: var(--chrome);
 }
 #editor .edHeader button {
   padding: 0 5px;
@@ -171,12 +271,14 @@
 }
 .edSourceTools,
 .edAux {
-  padding: 6px 12px 12px;
+  padding: 12px;
+  gap: 5px;
 }
-.edSourceTools button,
-.edAux button {
+#editor :is(.edSourceTools, .edAux) button {
   flex: 1;
   font-size: 12px;
+  padding: 0 5px;
+  gap: 5px;
 }
 .edAux {
   padding: 6px 9px;
@@ -185,18 +287,27 @@
 #edShelf {
   overflow: auto;
   flex: 1;
-  padding: 4px 12px 10px;
+  padding: 3px 12px 10px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 13px 9px;
+  gap: 12px 8px;
   align-content: start;
+}
+@media (min-width: 851px) and (min-height: 785px) {
+  #edShelf:not(:has(.edAsset:nth-child(3))) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #editor #edShelf:not(:has(.edAsset:nth-child(3))) .edThumb {
+    aspect-ratio: 16/9;
+    max-height: calc(28dvh - 111px);
+  }
 }
 #edShelf > p {
   grid-column: 1/-1;
   line-height: 1.9;
   text-align: center;
   padding: 40px 0;
-  border: 1px dashed #484b53;
+  border: 1px dashed #48484e;
   border-radius: 10px;
 }
 .edAsset {
@@ -222,19 +333,35 @@
 #editor .edThumb small,
 .edThumb i {
   position: absolute;
-  bottom: 5px;
-  border-radius: 4px;
-  background: #060707ac;
-  color: white;
+  bottom: 6px;
+  background: #141419bb;
+  color: #fff;
+  backdrop-filter: blur(12px);
   font: 11px var(--mono);
 }
 #editor .edThumb small {
-  left: 5px;
-  padding: 2px 4px;
+  left: 6px;
+  padding: 3px 5px;
+  border-radius: 5px;
 }
 .edThumb i {
-  right: 5px;
-  padding: 2px;
+  right: 6px;
+  padding: 3px;
+  border-radius: 50%;
+  transition: background-color 0.18s;
+}
+#editor .edThumb:hover i {
+  background: #0071e3;
+}
+#editor .edThumb img {
+  transition: transform 0.44s var(--motion);
+}
+#editor .edThumb:hover img {
+  transform: scale(1.055);
+}
+#editor .edAsset:focus-within .edThumb {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
 }
 .edAsset > div {
   display: flex;
@@ -255,13 +382,14 @@
   flex: 1;
 }
 #editor .edMonitor {
-  background: #131417;
+  background: #171719;
 }
 #editor #edAspect {
-  width: 78px;
+  width: 73px;
   min-height: 25px;
   font-size: 12px;
   padding: 3px 6px;
+  background: #2d2d31;
 }
 .edStage {
   position: relative;
@@ -298,20 +426,36 @@
 }
 #editor .edTransport > span {
   font: 12px var(--mono);
-  color: #8a8d96;
+  color: #9e9ea6;
 }
-.edTransport b {
-  color: #f1f4ff;
-  font-weight: 550;
+#edTime {
+  color: var(--ink);
+  font-weight: 600;
 }
 .edTransport > span:last-child {
   justify-content: flex-end;
-  gap: 0;
+  gap: 1px;
+}
+#editor .edTransport button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+}
+#editor #edPlay {
+  background: #ffffff10;
+  color: white;
+}
+#editor #edPlay:hover {
+  background: #ffffff29;
 }
 #editor #edPlay svg {
   fill: currentColor;
-  width: 19px;
-  height: 19px;
+  width: 18px;
+  height: 18px;
+}
+#editor #edPlay[aria-label='播放'] svg {
+  margin-left: 2px;
 }
 .edMonitor:fullscreen .edStage {
   margin: 0;
@@ -327,7 +471,7 @@
 }
 #edInspector {
   overflow: auto;
-  padding: 0 16px 20px;
+  padding: 0 15px 20px;
   flex: 1;
 }
 #edInspector > strong {
@@ -336,25 +480,25 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  margin: 6px 0 0;
+  margin: 13px 0 0;
 }
 #edInspector > small {
   display: block;
   font: 11px var(--mono);
-  margin: 5px 0 12px;
+  margin: 5px 0 14px;
 }
 #edInspector h4 {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
-  margin: 15px 0 9px;
+  margin: 5px 0 10px;
   border-top: 1px solid var(--line);
-  padding-top: 12px;
+  padding-top: 11px;
 }
 #edInspector label,
 #edExports label {
   display: block;
   font-size: 12px;
-  color: #b0b3bc;
+  color: #bebec6;
   margin: 0 0 10px;
 }
 #edInspector label > *:not(output),
@@ -365,35 +509,58 @@
 #edInspector textarea {
   resize: vertical;
 }
+#edInspector label.edRange {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) 45px;
+  align-items: center;
+  column-gap: 8px;
+  min-height: 24px;
+  margin-bottom: 6px;
+}
+#edInspector label.edRange input {
+  grid-row: 1;
+  grid-column: 2;
+  margin: 0;
+}
 #edInspector output {
-  float: right;
-  color: #e2e3eb;
+  grid-column: 3;
+  color: var(--blue);
+  text-align: right;
+  font-size: 11.5px;
 }
 .edPair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 9px;
 }
 #editor #edInspector button {
-  background: #2d3036;
+  background: #343437;
   font-size: 12px;
 }
 #editor #edInspector button:hover {
-  background: #39404c;
+  background: #424246;
+}
+#editor #edInspector .edPair button {
+  padding: 0 4px;
+  margin-bottom: 8px;
+}
+#editor #edInspector input[type='number'] {
+  font-variant-numeric: tabular-nums;
 }
 #editor .edPhone {
   display: none;
 }
 #editor .edTools {
-  gap: 4px;
-  padding: 0 12px;
+  gap: 3px;
+  padding: 0 5px;
   overflow: auto;
   scrollbar-width: none;
+  background: transparent;
 }
 .edTools > i {
   height: 15px;
   width: 1px;
-  background: #42444a;
+  background: #424246;
   margin: 0 5px;
 }
 #editor .edTools button {
@@ -408,13 +575,14 @@
   overflow: auto;
   overscroll-behavior: contain;
   position: relative;
-  background: #121316;
+  background: #17171a;
+  border-radius: 12px;
 }
 #edBoard {
   position: relative;
   min-width: 100%;
   height: 100%;
-  min-height: 260px;
+  min-height: 215px;
   display: grid;
   grid-template-rows: 28px 1fr;
   user-select: none;
@@ -424,42 +592,60 @@
   display: grid;
   grid-template-columns: var(--gutter) minmax(0, 1fr);
   min-height: 0;
-  border-bottom: 2px solid #121316;
+  border-bottom: 1px solid #ffffff09;
 }
 .edRule {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: #191b20;
+  background: #29292c;
 }
 #edTracks {
   display: grid;
   min-height: 0;
-  grid-template-rows: 0.7fr 1fr 1.2fr 0.95fr 0.95fr;
+  grid-template-rows: 0.68fr 1fr 1.32fr 0.9fr 0.9fr;
 }
 #editor .edLabel {
   position: sticky;
   left: 0;
-  background: #1b1c20;
+  background: #242427;
   z-index: 4;
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 0 11px;
-  color: #c1c3cb;
+  gap: 8px;
+  padding: 0 10px;
+  color: #c8c8cf;
   font-size: 11.5px;
-  border-right: 1px solid #303136;
+  border-right: 1px solid #ffffff0f;
   white-space: nowrap;
 }
+#editor .edRule .edLabel {
+  background: #29292c;
+  font-weight: 550;
+  color: white;
+}
+.edLane {
+  --track: var(--blue);
+}
+.edLane.sound {
+  --track: #7cdfbd;
+}
+.edLane.type {
+  --track: #c6aaff;
+}
+.edLane[data-track='V2'] {
+  --track: #aaaaff;
+}
 .edLabel b {
-  font: 600 12px var(--mono);
-  color: var(--blue);
+  font: 600 11px var(--mono);
+  color: var(--track);
+  padding: 3px 5px;
+  background: color-mix(in srgb, var(--track) 12%, transparent);
+  border-radius: 5px;
 }
-.sound .edLabel b {
-  color: #6bddbd;
-}
-.type .edLabel b {
-  color: #c6aeff;
+.edLane:has(.chosen) .edLabel b {
+  background: var(--track);
+  color: #141416;
 }
 #edRuler,
 .edSegments {
@@ -481,18 +667,34 @@
   font: 10px var(--mono);
   padding-left: 5px;
 }
+#edRuler span.major:not(:first-child) {
+  text-indent: -29px;
+  border-color: transparent;
+}
+#edRuler span.major:not(:first-child):after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -1px;
+  height: 5px;
+  width: 1px;
+  background: #85858b;
+}
 .edSegments {
-  background: #1b1d21;
+  background: #1c1c1f;
+}
+.edLane:has(.chosen) .edSegments {
+  background: #242427;
 }
 .edLane.drop .edSegments {
-  background: #313a47;
+  background: #233246;
 }
 #editor .edClip {
   position: absolute;
   top: 2px;
   bottom: 2px;
   min-height: 0;
-  background: #2c5181;
+  background: #295b8e;
   padding: 0;
   display: block;
   overflow: hidden;
@@ -501,40 +703,45 @@
   text-align: left;
   cursor: grab;
   transform: none;
-  color: #fff;
+  color: white;
+  transition:
+    filter 0.15s,
+    opacity 0.15s;
 }
-#editor .edClip:hover {
-  background: #315d96;
+#editor .edClip:hover:not(:disabled) {
+  background: #295b8e;
+  filter: brightness(1.15);
 }
 #editor .sound .edClip {
-  background: #16554d;
+  background: #145648;
 }
 #editor .type .edClip {
-  background: #614495;
+  background: #60458f;
 }
 #editor [data-track='V2'] .edClip {
-  background: #49469a;
+  background: #454482;
 }
 #editor .edClip.chosen {
-  outline: 2px solid #f3f6ff;
+  outline: 2px solid var(--cut-accent);
   outline-offset: -2px;
   z-index: 1;
 }
 #editor .edClip.insertHere {
-  outline: 2px solid #ffbf62;
+  outline: 2px solid var(--blue);
   outline-offset: -2px;
-  filter: brightness(1.35);
+  filter: brightness(1.3);
 }
 #editor .edClip.moving {
   cursor: grabbing;
   opacity: 0.86;
   z-index: 3;
   transition: none;
+  box-shadow: 0 6px 15px #0007;
 }
 #editor .edClipName {
   position: absolute;
-  left: 8px;
-  top: 1px;
+  left: 11px;
+  top: 2px;
   right: 5px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -579,7 +786,7 @@
 }
 .chosen .edGrip,
 .edClip:hover .edGrip {
-  background: #f9fbffde;
+  background: var(--cut-accent);
 }
 .chosen .edGrip:before,
 .edClip:hover .edGrip:before {
@@ -595,7 +802,7 @@
   bottom: 0;
   width: 2px;
   z-index: 6;
-  background: #ffbf62;
+  background: #fff;
   pointer-events: none;
   box-shadow: 0 0 4px #0007;
 }
@@ -608,8 +815,9 @@
   background: inherit;
   clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
 }
-.edStatus {
-  padding: 0 14px;
+.edApp .edStatus {
+  background: transparent;
+  padding: 0 10px;
   justify-content: space-between;
   font-size: 11px;
   color: var(--dim);
@@ -625,7 +833,8 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: #050607bd;
+  background: #05050796;
+  backdrop-filter: blur(8px);
   z-index: 20;
 }
 #edBusy > div {
@@ -643,8 +852,13 @@
   accent-color: var(--blue);
 }
 #edExports {
-  padding: 20px;
-  width: min(370px, 92vw);
+  background: #262629ec;
+  backdrop-filter: blur(26px);
+  border-radius: 20px;
+  border-color: var(--line);
+  padding: 18px 22px 24px;
+  width: min(390px, 94vw);
+  max-height: 95dvh;
 }
 #edExports .edHeader {
   padding: 0;
@@ -656,11 +870,10 @@
   width: 100%;
   min-height: 38px;
   justify-content: start;
-  background: #2e3036;
+  background: #ffffff0b;
   margin: 4px 0;
 }
 #edExports #edRender {
-  background: var(--ink);
   justify-content: center;
 }
 #edExports hr {
@@ -704,10 +917,10 @@
 }
 @media (max-width: 850px) {
   #editor {
-    --gutter: 70px;
+    --gutter: 75px;
   }
   #editor .edApp {
-    grid-template-rows: 46px minmax(0, 1fr) 36px 42px clamp(170px, 31dvh, 310px) 32px;
+    grid-template-rows: 46px minmax(0, 1fr) 41px 44px clamp(209px, 34dvh, 330px) 32px;
   }
   .edWorkspace {
     display: block;
@@ -728,6 +941,11 @@
   }
   #editor .edPhone {
     display: flex;
+    gap: 3px;
+    background: #232326;
+    padding: 4px;
+    border-radius: 11px;
+    margin-top: 3px;
     justify-content: space-around;
   }
   #editor .edPhone button {
@@ -736,22 +954,27 @@
   }
   #editor [data-drawer='bin'] #edShowBin,
   #editor [data-drawer='props'] #edShowProps {
-    color: var(--blue);
+    color: white;
+    background: #414145;
   }
   #edShelf {
     grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
   }
   #edBoard {
-    min-height: 235px;
+    min-height: 210px;
   }
   #editor .edLabel {
-    padding: 0 6px;
+    padding: 0 5px;
     gap: 4px;
     font-size: 10px;
   }
   #editor .edBar {
     gap: 3px;
-    padding: 0 7px;
+    padding: 0 2px;
+  }
+  #editor #edExit,
+  #editor #edSave {
+    margin: 0;
   }
   #editor .edBar button:not(#edExport) > span,
   .edStatus > span:last-child {
@@ -840,5 +1063,109 @@
   .edSourceTools,
   .edAux {
     padding-block: 1px;
+  }
+}
+@media (max-width: 850px) {
+  #editor .edApp {
+    padding-inline: 4px;
+  }
+  #editor .edBar button {
+    height: 33px;
+  }
+  #editor .edStatus {
+    padding-inline: 4px;
+  }
+  #editor .edTools {
+    padding-inline: 2px;
+    gap: 2px;
+  }
+  #editor .edTools button {
+    min-width: 34px;
+    min-height: 34px;
+  }
+  #editor .edPhone button {
+    min-height: 28px;
+  }
+  #editor .edClipName {
+    left: 12px;
+  }
+  .edLibrary .edSourceTools {
+    padding: 7px 10px;
+  }
+  #editor #edTitle {
+    min-width: 0;
+  }
+}
+@media (max-width: 510px) {
+  #editor .edTools button span {
+    display: none;
+  }
+  #editor .edTools {
+    gap: 0;
+    justify-content: space-between;
+  }
+  #editor .edTools button {
+    padding-inline: 3px;
+    min-width: 31px;
+    flex: 1;
+  }
+  #editor .edTools > i {
+    margin-inline: 2px;
+  }
+  #editor .edTools .edFlex {
+    display: none;
+  }
+  #editor #edZoom {
+    display: none;
+  }
+  #editor .edLabel b {
+    padding-inline: 3px;
+  }
+}
+@media (max-height: 610px) and (max-width: 850px) {
+  #editor .edPhone {
+    margin: 0;
+    padding: 1px;
+  }
+  #editor .edApp {
+    grid-template-rows: 38px minmax(0, 1fr) 30px 35px 28dvh 23px;
+  }
+  #editor .edStatus {
+    font-size: 10px;
+  }
+  #editor .edSourceTools {
+    padding-block: 1px;
+  }
+}
+@keyframes cutPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #edExports[open],
+  #edBusy:not([hidden]) > div {
+    animation: cutPanelIn 0.25s var(--motion);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 850px) {
+  #editor [data-drawer='bin'] .edLibrary,
+  #editor [data-drawer='props'] .edProperties {
+    animation: cutPanelIn 0.2s var(--motion);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #editor *,
+  #editor input[type='range']::-webkit-slider-thumb {
+    transition: none !important;
+  }
+  #editor .edThumb:hover img,
+  #editor button:active:not(:disabled) {
+    transform: none !important;
   }
 }

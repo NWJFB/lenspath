@@ -1,0 +1,780 @@
+/* A common surface for utility windows, separate from the stage and film players. */
+body
+  > dialog:is(
+    .lpPanel,
+    #lpSearch,
+    #modal,
+    #spStudio,
+    #reference,
+    #multicam,
+    #lab,
+    #takes,
+    #drawboard,
+    #animatic,
+    #vfPanel
+  ) {
+  --panel: #1b1c20;
+  --soft: #2b2d32;
+  --stroke: #ffffff17;
+  --mute: #b0b3bc;
+  --lime: #83bdff;
+  --blue: #1474de;
+  --edge: var(--stroke);
+  --lp-action: #0c6ed7;
+  --lp-focus: #81bdff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  border-color: #ffffff2e;
+  box-shadow:
+    0 1px 0 #ffffff0d inset,
+    0 32px 90px #0008,
+    0 6px 18px #0004;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff36 transparent;
+}
+body
+  > dialog:is(
+    .lpPanel,
+    #lpSearch,
+    #modal,
+    #spStudio,
+    #reference,
+    #multicam,
+    #lab,
+    #takes,
+    #drawboard,
+    #animatic,
+    #vfPanel
+  )::backdrop {
+  background: #06070a8f;
+  backdrop-filter: saturate(0.76) blur(12px);
+}
+body > dialog:is(.lpPanel, #lpSearch, #modal, #spStudio) :focus-visible {
+  outline: 2px solid var(--lp-focus);
+  outline-offset: 2px;
+}
+dialog:is(#lpSearch, #lpShelf, #modal) {
+  height: fit-content;
+  overscroll-behavior: contain;
+}
+dialog.lpPanel,
+dialog#modal {
+  color: #f6f7fb;
+  background: var(--panel);
+}
+dialog.lpPanel :is(.lpTop, .lpFoot),
+dialog#spStudio .spBar {
+  background: #222328;
+  border-color: var(--stroke);
+}
+dialog.lpPanel .lpTop > strong,
+dialog#modal h2 {
+  font-size: 18px;
+  font-weight: 620;
+  letter-spacing: -0.025em;
+}
+dialog.lpPanel > .lpTop .lpExit,
+dialog#modal #close {
+  width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  color: #d6d7dc;
+  background: #ffffff0e;
+}
+dialog.lpPanel > .lpTop .lpExit:hover:not(:disabled),
+dialog#modal #close:hover {
+  color: white;
+  background: #ffffff20;
+}
+dialog.lpPanel .lpBody {
+  overscroll-behavior: contain;
+}
+dialog.lpPanel :is(.lpBody, .lpSettings, textarea, .lpNotePreview) {
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff32 transparent;
+}
+dialog.lpPanel > .lpFoot button {
+  border-radius: 999px;
+  min-height: 34px;
+  padding-inline: 15px;
+}
+dialog.lpPanel > .lpFoot button:not(.primary) {
+  background: #ffffff0e;
+  color: #ebedf2;
+}
+dialog.lpPanel > .lpFoot button:not(.primary):hover:not(:disabled) {
+  background: #ffffff21;
+  color: white;
+}
+dialog.lpPanel button.primary,
+dialog#modal button.primary {
+  background: var(--lp-action);
+  color: #fff;
+}
+dialog.lpPanel button.primary:hover:not(:disabled),
+dialog#modal button.primary:hover:not(:disabled) {
+  background: #1179e9;
+}
+dialog.lpPanel :is(textarea, select),
+dialog#lpShelf #versionName {
+  background-color: #101115a8;
+  border-color: #ffffff19;
+  color: white;
+  border-radius: 10px;
+}
+dialog.lpPanel :is(textarea, select):focus-visible,
+dialog#lpShelf #versionName:focus-visible {
+  border-color: var(--lp-focus);
+  box-shadow: 0 0 0 3px #2485ef3b;
+  outline: none;
+}
+dialog.lpPanel select option {
+  background: #202125;
+}
+
+/* Keep the input at the same height while narrowing the search results. */
+dialog#lpSearch {
+  --search-top: clamp(12px, 15dvh, 175px);
+  width: 660px;
+  max-height: calc(100dvh - var(--search-top) - 14px);
+  margin-top: var(--search-top);
+  border-radius: 24px;
+  background: #222327ed;
+  backdrop-filter: saturate(1.45) blur(24px);
+}
+#lpSearch .lpTop {
+  gap: 14px;
+  padding: 15px 21px;
+  border-bottom: 1px solid #ffffff1a;
+  background: #ffffff04;
+}
+#lpSearch .lpTop::before {
+  content: '';
+  background: #d3d5dd;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7.75'/%3E%3Cpath d='m16.25 16.25 5.25 5.25'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+#lpSearch .lpTop input,
+body > dialog#lpSearch .lpTop input:focus-visible {
+  outline: none;
+  font-size: 22px;
+  color: #f9fafc;
+  caret-color: var(--lp-focus);
+  padding: 0;
+  line-height: 1.3;
+  font-weight: 450;
+}
+#lpSearch .lpTop input::placeholder {
+  color: #a3a5ad;
+}
+#lpSearch .lpTop:focus-within::before {
+  background: var(--lp-focus);
+}
+#lpSearch .lpTop button {
+  font-size: 12px;
+  color: #c7c9ce;
+  border: 1px solid #ffffff1c;
+  background: #ffffff08;
+  min-height: 25px;
+  border-radius: 7px;
+  padding: 1px 8px 2px;
+}
+#lpSearch .lpTop button:hover {
+  color: #fff;
+  background: #ffffff20;
+}
+#lpSearch > div + div {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: min(56dvh, 478px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 9px;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff36 transparent;
+  scroll-padding: 9px;
+}
+#lpSearch > div + div p {
+  text-align: center;
+  padding: 18px 12px;
+  color: #c0c3ca;
+  font-size: 14px;
+  line-height: 1.7;
+}
+#lpSearch > div + div button {
+  display: grid;
+  grid-template-columns: 31px max-content 1fr 18px;
+  column-gap: 13px;
+  min-height: 49px;
+  padding: 8px 13px;
+  margin: 1px 0;
+  border-radius: 12px;
+  text-align: left;
+}
+#lpSearch > div + div button:focus-visible {
+  outline-offset: -2px;
+}
+#lpSearch > div + div button i {
+  width: 31px;
+  height: 31px;
+  background: #ffffff0d;
+  color: #d5d9e3;
+  border-radius: 9px;
+}
+#lpSearch > div + div button svg {
+  width: 18px;
+  height: 18px;
+}
+#lpSearch > div + div button strong {
+  font-size: 15px;
+  font-weight: 540;
+}
+#lpSearch > div + div button span {
+  color: #aeafb8;
+  font-size: 13px;
+  text-align: right;
+  background: transparent;
+}
+#lpSearch > div + div button[aria-pressed='false']:hover:not(:disabled) {
+  background: #ffffff0f;
+}
+#lpSearch > div + div button[aria-pressed='true'] {
+  background: var(--lp-action);
+  color: white;
+}
+#lpSearch > div + div button[aria-pressed='true'] i {
+  color: white;
+  background: #ffffff20;
+}
+#lpSearch > div + div button[aria-pressed='true'] span {
+  color: #f5faff;
+}
+#lpSearch > div + div button[aria-pressed='true']::after {
+  content: '';
+  height: 18px;
+  width: 18px;
+  background: currentColor;
+  opacity: 0.9;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3v5a3 3 0 0 1-3 3H3m4-4-4 4 4 4'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* Version history and scene previews */
+dialog#lpShelf {
+  width: 1000px;
+  max-height: min(86dvh, 870px);
+}
+#lpShelf .lpLibrary {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: 24px 26px 28px;
+}
+#lpShelf .lpTop,
+#lpShelf .lpFoot {
+  padding-inline: 26px;
+}
+#lpShelf .lpFoot .lpSecondary {
+  font-size: 12px;
+}
+#lpShelf .lpLine {
+  gap: 14px;
+}
+#lpShelf #versionName {
+  line-height: 1.4;
+  min-height: 39px;
+  padding: 8px 12px;
+}
+#lpShelf #versionSave {
+  min-height: 38px;
+  padding-inline: 17px;
+  border-radius: 999px;
+  font-weight: 540;
+  white-space: nowrap;
+  flex: none;
+}
+#lpShelf .lpVersions {
+  padding: 14px 0 20px;
+  margin-bottom: 21px;
+}
+#lpShelf .lpVersions > p {
+  text-align: center;
+  margin: 12px auto 4px;
+}
+#lpShelf .lpVersion {
+  gap: 15px;
+  padding: 9px 0;
+}
+#lpShelf .lpVersion + .lpVersion {
+  border-top: 1px solid var(--stroke);
+}
+#lpShelf .lpVersion img {
+  width: 110px;
+  height: 62px;
+  border-radius: 9px;
+}
+#lpShelf .lpVersion small {
+  font-size: 12px;
+  margin-top: 4px;
+}
+#lpShelf .lpVersion button {
+  font-size: 13px;
+  min-height: 32px;
+  padding-inline: 13px;
+  background: transparent;
+  border-radius: 999px;
+  color: #bbc0ca;
+  white-space: nowrap;
+  flex: none;
+}
+#lpShelf .lpVersion button:first-of-type {
+  background: #ffffff11;
+  color: #f9fbff;
+}
+#lpShelf .lpVersion button:first-of-type:hover {
+  background: #ffffff25;
+}
+#lpShelf .lpVersion button:last-child:hover {
+  background: #ff65651a;
+  color: #ff9a98;
+}
+#lpShelf .lpLibrary > h3 {
+  margin: 0 0 14px;
+}
+#lpShelf .lpSetList button {
+  isolation: isolate;
+  position: relative;
+  padding: 12px 14px;
+  aspect-ratio: 1.24;
+  align-items: flex-start;
+  justify-content: flex-end;
+  border-radius: 14px;
+  background: #101115;
+  font-weight: 570;
+  color: white;
+  text-shadow: 0 1px 4px #0006;
+}
+#lpShelf .lpSetList img,
+#lpShelf .lpSetList button::before {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#lpShelf .lpSetList button::before {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(transparent 37%, #000c 100%);
+  box-shadow: inset 0 0 0 1px #ffffff17;
+  border-radius: inherit;
+}
+
+/* Color controls stay neutral outside each swatch. */
+#lpFinish .lpViewer,
+#lpNotes .lpNotePreview {
+  background: #111216;
+}
+#lpFinish .lpSettings,
+#lpNotes .lpSettings {
+  background: #1c1d21;
+}
+#lpFinish .lpTabs {
+  background: #0c0d1199;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 12px;
+}
+#lpFinish .lpTabs button {
+  background: transparent;
+  color: #bbbfc9;
+  border-radius: 9px;
+  font-size: 13px;
+}
+#lpFinish .lpTabs button:not([aria-pressed='true']):hover {
+  color: white;
+  background: #ffffff0b;
+}
+#lpFinish .lpTabs button[aria-pressed='true'] {
+  color: white;
+  background: #393b42;
+  box-shadow:
+    inset 0 1px 0 #ffffff13,
+    0 1px 5px #0002;
+}
+#lpFinish .lpPresets {
+  margin: 15px 0 16px;
+  gap: 7px;
+}
+#lpFinish .lpPresets:has([data-look]) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#lpFinish .lpPresets button {
+  min-height: 39px;
+  font-size: 12px;
+  color: #e0e2e8;
+  background: #ffffff08;
+  border-radius: 10px;
+  border: 1px solid #ffffff0e;
+}
+#lpFinish .lpPresets button[data-look] {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#lpFinish .lpPresets button[data-look]::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(110deg, var(--tones, #484f5e, #dbd9d2));
+  box-shadow: inset 0 0 0 1px #ffffff24;
+}
+#lpFinish [data-look='amber'] {
+  --tones: #92401d, #f7bf67;
+}
+#lpFinish [data-look='ocean'] {
+  --tones: #07637c, #41abb0 45%, #e89145 65%, #ffc06d;
+}
+#lpFinish [data-look='print'] {
+  --tones: #69414c, #c28f7b, #e5d7ad;
+}
+#lpFinish [data-look='silver'] {
+  --tones: #060606, #eee;
+}
+#lpFinish [data-look='frost'] {
+  --tones: #354769, #c0e8ff;
+}
+#lpFinish [data-look='dream'] {
+  --tones: #9586aa, #f1d2c9, #fff2e6;
+}
+#lpFinish [data-look='toy'] {
+  --tones: #194d4f, #9da861 42%, #ec904c 70%, #fff3c0;
+}
+#lpFinish .lpPresets button:not([aria-pressed='true']):hover:not(:disabled) {
+  background: #ffffff14;
+  color: white;
+}
+#lpFinish .lpPresets button[aria-pressed='true'] {
+  background: #1678e21a;
+  border-color: #68b5ffbb;
+  color: #d4eaff;
+}
+#lpFinish .lpSlider {
+  color: #d5d7df;
+  min-height: 36px;
+  gap: 9px;
+}
+#lpFinish .lpSlider output {
+  font: 12px var(--mono);
+  color: #e5e8f0;
+}
+#lpFinish .lpSlider:focus-within :is(output, span) {
+  color: var(--lp-focus);
+}
+#lpFinish .lpSlider input[type='range'] {
+  appearance: none;
+  height: 24px;
+}
+#lpFinish .lpSlider input[type='range']::-webkit-slider-runnable-track {
+  height: 3px;
+  background: #494b54;
+}
+#lpFinish .lpSlider input[type='range']::-webkit-slider-thumb {
+  margin-top: -5px;
+  border: none;
+  width: 13px;
+  height: 13px;
+  box-shadow: 0 1px 3px #0009;
+}
+#lpFinish .lpSlider input[type='range']:is(:hover, :focus-visible)::-webkit-slider-thumb {
+  background: var(--lp-focus);
+}
+#lpFinish .lpSettings h3 {
+  border-top: 1px solid var(--stroke);
+  padding-top: 17px;
+  font-size: 14px;
+}
+#lpNotes .lpNotePreview > textarea {
+  background: #191a1f;
+  line-height: 1.85;
+  padding: 16px;
+}
+#lpNotes .lpFrames canvas {
+  border-radius: 12px;
+}
+dialog#modal {
+  width: min(440px, 92vw);
+  border-radius: 21px;
+  max-height: 88dvh;
+  background: #202125f7;
+}
+#modal #content button:not(.primary) {
+  background: #ffffff0b;
+  border-radius: 10px;
+  gap: 14px;
+  font-weight: 500;
+  min-height: 42px;
+}
+#modal #content button:not(.primary):hover:not(:disabled) {
+  background: #ffffff16;
+}
+#modal #content button:not(.primary) svg {
+  color: #a5cfff;
+}
+#modal #content p {
+  color: #b6b9c2;
+  padding-inline: 3px;
+}
+#modal #content :is(input, textarea) {
+  border-radius: 10px;
+  background: #15161a;
+}
+dialog#spStudio #spHeading {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+dialog#spStudio #spRows .spBeat {
+  border-color: transparent;
+  border-radius: 13px;
+}
+dialog#spStudio #spRows .spBeat[data-focus='true'] {
+  border-color: #71b5ff88;
+  background: #216dbe2b;
+}
+dialog#spStudio #spRows .spBeat:not([data-focus='true']):hover {
+  background: #ffffff16;
+}
+dialog#spStudio #spText {
+  line-height: 1.95;
+  border-radius: 12px;
+}
+dialog#spStudio :is(.spTiny, .spAccent) {
+  border-radius: 9px;
+}
+dialog#spStudio #spFoot button {
+  border-radius: 999px;
+}
+dialog#reference #rfWelcome {
+  background: linear-gradient(#191a1f, #111216);
+}
+dialog#reference #rfPosters {
+  gap: 10px;
+}
+dialog#reference #rfPosters canvas {
+  border-radius: 11px;
+}
+dialog#reference .rfEyebrow {
+  color: #bac0cb;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 790px) {
+  dialog.lpPanel .lpFoot button {
+    min-height: 34px;
+    padding-inline: 10px;
+  }
+  dialog.lpPanel .lpTop > strong {
+    font-size: 16px;
+  }
+  #lpShelf .lpLibrary {
+    padding: 16px;
+  }
+  #lpShelf .lpTop,
+  #lpShelf .lpFoot {
+    padding-inline: 16px;
+  }
+  #lpShelf .lpLine,
+  #lpShelf .lpVersion {
+    gap: 8px;
+  }
+  #lpShelf .lpVersion button {
+    padding-inline: 10px;
+    min-height: 34px;
+  }
+  #lpShelf .lpSetList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+  #lpShelf .lpSetList button {
+    aspect-ratio: 1.32;
+  }
+}
+@media (min-width: 581px) and (max-width: 790px) {
+  #lpShelf .lpSetList {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  #lpShelf .lpSetList button {
+    grid-column: span 2;
+  }
+  #lpShelf .lpSetList button:nth-child(-n + 2) {
+    grid-column: span 3;
+    aspect-ratio: 2;
+  }
+}
+@media (max-width: 580px) {
+  dialog#lpSearch {
+    --search-top: clamp(8px, 5dvh, 42px);
+    border-radius: 19px;
+  }
+  #lpSearch .lpTop {
+    padding: 9px 13px;
+    gap: 10px;
+  }
+  #lpSearch .lpTop::before {
+    width: 21px;
+    height: 21px;
+  }
+  #lpSearch .lpTop button {
+    min-height: 31px;
+    padding-inline: 10px;
+  }
+  #lpSearch .lpTop input,
+  body > dialog#lpSearch .lpTop input:focus-visible {
+    font-size: 17px;
+  }
+  #lpSearch > div + div {
+    max-height: 66dvh;
+    padding: 7px;
+    scroll-padding: 7px;
+  }
+  #lpSearch > div + div button {
+    grid-template-columns: 34px minmax(0, 1fr) 18px;
+    grid-template-rows: auto auto;
+    gap: 1px 11px;
+    padding: 9px 10px;
+    min-height: 58px;
+  }
+  #lpSearch > div + div button i {
+    grid-row: 1 / 3;
+    height: 34px;
+    width: 34px;
+  }
+  #lpSearch > div + div button strong {
+    font-size: 14px;
+    grid-column: 2;
+  }
+  #lpSearch > div + div button span {
+    margin: 0;
+    grid-column: 2;
+    text-align: left;
+    font-size: 12px;
+  }
+  #lpSearch > div + div button[aria-pressed='true']::after {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+  dialog#lpShelf {
+    max-height: calc(100dvh - 20px);
+  }
+  #lpShelf .lpSetList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #lpShelf .lpSetList button {
+    padding: 11px 12px;
+    aspect-ratio: 1.45;
+  }
+  #lpShelf .lpSetList button:first-child {
+    grid-column: 1 / -1;
+    aspect-ratio: 2.4;
+  }
+  #lpShelf .lpLibrary {
+    padding: 14px 12px 18px;
+  }
+  #lpShelf .lpVersions {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+  #lpShelf .lpTop,
+  #lpShelf .lpFoot {
+    padding-inline: 12px;
+  }
+  #lpShelf #versionName {
+    font-size: 16px;
+  }
+  #lpShelf #versionSave {
+    padding-inline: 13px;
+  }
+  #lpFinish .lpPresets {
+    gap: 4px;
+  }
+  #lpFinish .lpSlider {
+    min-height: 41px;
+  }
+  dialog#modal {
+    padding: 14px 15px 18px;
+  }
+  dialog#reference #rfPosters {
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog:is(
+      .lpPanel,
+      #lpSearch,
+      #spStudio,
+      #modal,
+      #reference,
+      #multicam,
+      #lab,
+      #takes,
+      #drawboard,
+      #animatic,
+      #vfPanel
+    )[open] {
+    animation: lpUtilityFade 160ms ease-out;
+  }
+  dialog:is(#lpSearch, #lpShelf, #modal)[open] {
+    animation: lpUtilityOpen 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  #lpSearch[open] {
+    transform-origin: 50% 0;
+  }
+  #lpShelf .lpSetList img {
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.15, 1);
+  }
+  #lpFinish [data-look]::before,
+  #modal #content button svg {
+    transition: transform 0.22s ease-out;
+  }
+  #lpSearch > div + div button,
+  #lpFinish .lpPresets button {
+    transition:
+      background-color 0.13s,
+      border-color 0.13s,
+      color 0.13s;
+  }
+  @media (hover: hover) {
+    #lpShelf .lpSetList button:hover:not(:disabled) img {
+      transform: scale(1.065);
+    }
+    #lpFinish button[data-look]:hover:not(:disabled)::before {
+      transform: scale(1.12);
+    }
+    #modal #content button:hover:not(:disabled) svg {
+      transform: translateY(-1px);
+    }
+  }
+}
+@keyframes lpUtilityOpen {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lpUtilityFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

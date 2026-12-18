@@ -1,16 +1,22 @@
 # Lenspath · 3D 运镜分镜台
 
-**[在线试拍](https://lenspath-studio.rocky-boar-8571.chatgpt.site/) · [下载离线版](https://lenspath-studio.rocky-boar-8571.chatgpt.site/Lenspath-offline.zip) · [0.7 源码](https://lenspath-studio.rocky-boar-8571.chatgpt.site/Lenspath-source.zip) · [开发任务](TASKS.md) · [English](#english)**
+**[在线试拍](https://lenspath-studio.rocky-boar-8571.chatgpt.site/) · [下载离线版](https://lenspath-studio.rocky-boar-8571.chatgpt.site/Lenspath-offline.zip) · [0.8 源码](https://lenspath-studio.rocky-boar-8571.chatgpt.site/Lenspath-source.zip) · [开发任务](TASKS.md) · [English](#english)**
 
 林岚走到天台边上，周野从另一侧靠近。等他们开口，摄影机应该越过谁的肩膀？把两句对白粘进 Lenspath，在三维场景里排一遍，再把带切点的相机交给 Blender，或把无声预演和字幕交给剪辑。
 
 ![Lenspath 的三维取景器、分镜序列和镜头参数](src/cover-editor.webp)
 
-Lenspath 在浏览器里工作。离线版解压后直接打开 `Lenspath-v0.7.0.html`，无需登录、API 密钥或在线模型。剧本、图片、视频、音频和角色模型在本机处理，编辑器不会上传这些素材。编辑器为中文，运镜描述支持中文和英文。三维预览需要 WebGL 2，视频编码还需要浏览器提供相应的 WebCodecs 编码器。
+Lenspath 在浏览器里工作。离线版解压后直接打开 `Lenspath-v0.8.0.html`，无需登录、API 密钥或在线模型。剧本、图片、视频、音频和角色模型在本机处理，编辑器不会上传这些素材。编辑器为中文，运镜描述支持中文和英文。三维预览需要 WebGL 2，视频编码还需要浏览器提供相应的 WebCodecs 编码器。
+
+## 光圈开场
+
+[打开首页](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.8.0)，向下滑动让镜头展开，或直接点「向下取景」。在三幅概念分镜间切换，选好画面再用取景器试构图。镜头插图和场景概念图由 AI 生成，三维工作台和剪辑台展示的是实际操作画面。开启「减少动态效果」时，镜头与画面会依次静态排列。
+
+「全部工具」按制作阶段分组。在「创作工具」里选一个工具看预览，或按 Ctrl/⌘ + K 搜索。直接访问 [三维工作台](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.8.0#studio) 可以跳过开场。
 
 ## 多轨剪辑
 
-[打开 Lenspath Cut](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.7.0#edit) 先试剪《晨昏线》。点主画面中间，按 S 分割，拖一个镜头到另一个镜头上换序。把播放头移到 6–10 秒的叠画片段，选中它，直接在预览窗拖动画中画。点击「导出」即可生成带字幕和声音的成片。
+[打开 Lenspath Cut](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.8.0#edit) 先试剪《晨昏线》。点主画面中间，按 S 分割，拖一个镜头到另一个镜头上换序。把播放头移到 6–10 秒的叠画片段，选中它，直接在预览窗拖动画中画。点击「导出」即可生成带字幕和声音的成片。
 
 ![Lenspath Cut 五轨时间线和预览](src/cover-cut.jpg)
 
@@ -32,19 +38,19 @@ Lenspath 在浏览器里工作。离线版解压后直接打开 `Lenspath-v0.7.0
 
 ## 自动浏览片场
 
-滚到[挑个片场，开拍](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.7.0#venues)时，五张片场图每四秒向左轮换。点底部的暂停键停住，也能左右滑动、点圆点或箭头。滚出可见区域、切到后台或把鼠标移到「用这个片场」上，轮播会暂停。开启系统的「减少动态效果」后默认手动浏览。
+滚到[挑个片场，开拍](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.8.0#venues)时，五张片场图每四秒向左轮换。点底部的暂停键停住，也能左右滑动、点圆点或箭头。滚出可见区域、切到后台或把鼠标移到「用这个片场」上，轮播会暂停。开启系统的「减少动态效果」后默认手动浏览。
 
 ## 0.6 创作工具
 
-[打开创作工具](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.7.0#create)。在工作台也可以按 Ctrl+K 或 ⌘K 搜索下列名称。
+[打开创作工具](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.8.0#create)。在工作台也可以按 Ctrl+K 或 ⌘K 搜索下列名称。
 
 | 入口 | 试拍方法 | 可以带走什么 |
 | --- | --- | --- |
-| [照片运镜](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.7.0#photomove) | 选「雨夜来信」或工作台当前帧，定好起幅和落幅，选推进或平移。支持横屏、竖屏和方形。 | 1–15 秒的 24 fps 无声视频，或两张 PNG、运镜参数和提示词。基于二维裁切，画幅以外的内容不会补画。 |
-| [参考图配色](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.7.0#match) | 选参考图，比较分界两侧的效果，调匹配强度，应用到本镜或全片。 | 色卡与预览、调色参数、33³ sRGB `.cube`。按颜色分布拟合六个参数，不保证两幅画面逐像素一致。LUT 不含景深、暗角、颗粒。 |
-| [音乐卡点](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.7.0#musiccut) | 试听 96 BPM 示例，每四拍一镜。也可导入不超过 3 分钟、32 MB 的音频，检测重音或手动打点。 | 时码 CSV、音轨 WAV。标记对应镜头结束帧，超出 15 秒的单镜会显示偏差。套用只改变镜头时长。 |
-| [分镜墙](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.7.0#shotwall) | 拖拽镜头或按 Alt 和方向键换序，调帧数，检查跳位和越轴，再应用。 | 首帧、中帧或尾帧联系表、逐镜生成任务单、工程 ZIP。镜头时长改变也会影响运镜和走位速度。 |
-| [ComfyUI 任务包](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.7.0#workflow) | 导入 File → Export (API) 的 JSON，选择要写入的节点。没有模板也能导出图片与提示词。 | 每镜首尾 PNG、文本、时码清单，绑定模板后另附各镜 API JSON。Lenspath 不会向服务器提交任务。 |
+| [照片运镜](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.8.0#photomove) | 选「雨夜来信」或工作台当前帧，定好起幅和落幅，选推进或平移。支持横屏、竖屏和方形。 | 1–15 秒的 24 fps 无声视频，或两张 PNG、运镜参数和提示词。基于二维裁切，画幅以外的内容不会补画。 |
+| [参考图配色](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.8.0#match) | 选参考图，比较分界两侧的效果，调匹配强度，应用到本镜或全片。 | 色卡与预览、调色参数、33³ sRGB `.cube`。按颜色分布拟合六个参数，不保证两幅画面逐像素一致。LUT 不含景深、暗角、颗粒。 |
+| [音乐卡点](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.8.0#musiccut) | 试听 96 BPM 示例，每四拍一镜。也可导入不超过 3 分钟、32 MB 的音频，检测重音或手动打点。 | 时码 CSV、音轨 WAV。标记对应镜头结束帧，超出 15 秒的单镜会显示偏差。套用只改变镜头时长。 |
+| [分镜墙](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.8.0#shotwall) | 拖拽镜头或按 Alt 和方向键换序，调帧数，检查跳位和越轴，再应用。 | 首帧、中帧或尾帧联系表、逐镜生成任务单、工程 ZIP。镜头时长改变也会影响运镜和走位速度。 |
+| [ComfyUI 任务包](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.8.0#workflow) | 导入 File → Export (API) 的 JSON，选择要写入的节点。没有模板也能导出图片与提示词。 | 每镜首尾 PNG、文本、时码清单，绑定模板后另附各镜 API JSON。Lenspath 不会向服务器提交任务。 |
 
 ### 将分镜带进 ComfyUI
 
@@ -179,9 +185,9 @@ Lenspath 在浏览器里工作。离线版解压后直接打开 `Lenspath-v0.7.0
 
 ## English
 
-Open [Lenspath Cut](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.7.0#edit) for a 24 fps timeline with two picture tracks, two audio tracks and captions. Drop footage into the editor, split with S, drag to reorder and export an MP4 or WebM. Save the project ZIP before leaving the page. It includes all source files. Exchange source ranges with LosslessCut or export an HTML composition for HyperFrames.
+Open [Lenspath Cut](https://lenspath-studio.rocky-boar-8571.chatgpt.site/?v=0.8.0#edit) for a 24 fps timeline with two picture tracks, two audio tracks and captions. Drop footage into the editor, split with S, drag to reorder and export an MP4 or WebM. Save the project ZIP before leaving the page. It includes all source files. Exchange source ranges with LosslessCut or export an HTML composition for HyperFrames.
 
-Lenspath is an offline, browser-based 3D shot planner. Open the [live editor](https://lenspath-studio.rocky-boar-8571.chatgpt.site/) or unzip the [offline build](https://lenspath-studio.rocky-boar-8571.chatgpt.site/Lenspath-offline.zip). The interface is in Chinese. In v0.7.0, append `#studio` to open the workspace directly. Press Ctrl/Cmd+K to search for tools, Space to play, K for camera keys, G for thirds and S for safe areas. Drag to orbit and scroll to dolly. The three home page stills are original AI concept images. Try the #tour 3D clip and the #optics focal length experiment, or open #finder for digital framing. The viewfinder shows the rendered 3D scenes.
+Lenspath is an offline, browser-based 3D shot planner. Open the [live editor](https://lenspath-studio.rocky-boar-8571.chatgpt.site/) or unzip the [offline build](https://lenspath-studio.rocky-boar-8571.chatgpt.site/Lenspath-offline.zip). The interface is in Chinese. In v0.8.0, append `#studio` to open the workspace directly. Press Ctrl/Cmd+K to search for tools, Space to play, K for camera keys, G for thirds and S for safe areas. Drag to orbit and scroll to dolly. The three home page stills are original AI concept images. Try the #tour 3D clip and the #optics focal length experiment, or open #finder for digital framing. The viewfinder shows the rendered 3D scenes.
 
 Open **剧本工作室** to import TXT, Markdown or SRT, bind actors and plan up to 12 shots. **镜头实验室** provides 12 editable moves, 8 looks including the neutral image, and 11 grading and focus controls. **连续性手册** carries the visual style, character and prop notes and per-shot action into prompts. Use **项目资料库** to keep local IndexedDB versions with their referenced GLB files.
 
@@ -206,7 +212,7 @@ Use **导出分镜 → 完整分镜包** for a portable ZIP with the project, re
 Use Node.js 22.12+ and npm. The smoke test launches Google Chrome through Playwright.
 
 ```sh
-# Unzip the v0.7.0 source archive first.
+# Unzip the v0.8.0 source archive first.
 cd lenspath
 npm ci
 npm test
@@ -214,6 +220,7 @@ npm run build
 npm run smoke
 npm run studio
 npm run editor
+npm run design
 node test/editMedia.js
 npm run overview
 npm run creation

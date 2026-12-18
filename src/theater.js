@@ -245,17 +245,17 @@ export function setupTheater(pause) {
   }
   $('coverBack').onclick = () => choose(at - 1)
   $('coverNext').onclick = () => choose(at + 1)
-  hero.onkeydown = (e) => {
+  $('projection').onkeydown = (e) => {
     if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
       e.preventDefault()
       choose(at + (e.key === 'ArrowLeft' ? -1 : 1))
     }
   }
   let touch
-  hero.ontouchstart = (e) => {
+  $('projection').ontouchstart = (e) => {
     touch = e.touches.length === 1 ? e.touches[0] : null
   }
-  hero.ontouchend = (e) => {
+  $('projection').ontouchend = (e) => {
     if (!touch) return
     const { clientX: x, clientY: y } = e.changedTouches[0]
     if (Math.abs(touch.clientX - x) > 60 && Math.abs(touch.clientY - y) < 46)
@@ -269,7 +269,7 @@ export function setupTheater(pause) {
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting
     sync()
-  }).observe(hero)
+  }).observe($('projection'))
   document.addEventListener('visibilitychange', sync)
   const view = () => {
     pause()

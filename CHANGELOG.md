@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0
+
+- Scroll through the front element of a cinema lens into a full-screen viewfinder. The transition reverses on scroll and switches to separate stills when reduced motion is enabled.
+- Browse tools by production stage. Switch previews with the keyboard, compare grades with a wipe and explore the five sets without the page shifting vertically.
+- Reworked the 3D workspace, command search, dialogs and Cut timeline to make more room for footage. Kept existing project formats and direct links.
+- Added `npm run design` for offline and deployed browser checks.
+
 ## 0.7.0
 
 - 新增多轨剪辑。支持视频、图片、原声、配乐、字幕、画中画、波形、拖动换序和逐帧裁切。原样片剪辑台保留在工具菜单。

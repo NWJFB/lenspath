@@ -77,6 +77,8 @@ for (const name of names) {
   let svg = await read('node_modules/@tabler/icons/icons/outline/' + name + '.svg')
   icons[name] = svg.replace('<svg', '<svg aria-hidden="true" focusable="false"').replace(/\s+/g, ' ')
 }
+// Six blades cut around the same hexagonal gate in the site and both editors.
+icons.aperture = '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 40 40" fill="currentColor">'+Array.from({length:6},(_,i)=>'<path transform="rotate('+i*60+' 20 20)" d="M5.1 9.93A18 18 0 0 1 18.74 2.04L25.35 14.05L19.72 12Z"/>').join('')+'</svg>'
 async function media(file, type) {
   const data = await readFile('src/' + file)
   if (!web) return 'data:' + type + ';base64,' + data.toString('base64')
@@ -84,6 +86,7 @@ async function media(file, type) {
   return './' + file
 }
 const gallery = {}
+gallery.optic = await media('optic-array.webp', 'image/webp')
 gallery.cut = await media('cover-cut.jpg', 'image/jpeg')
 for (const id of [
   'city',
@@ -135,12 +138,13 @@ licenses.push(
 )
 const style = (await Promise.all([
   read('node_modules/cropperjs/dist/cropper.min.css'),
-  ...['style', 'studio', 'home', 'theater', 'finder', 'photomove', 'musiccut', 'shotwall', 'lab', 'editor'].map((s) => read('src/' + s + '.css')),
+  ...['style', 'studio', 'home', 'theater', 'finder', 'photomove', 'musiccut', 'shotwall', 'lab', 'editor', 'workspaceLook','panelsLook'].map((s) => read('src/' + s + '.css')),
 ])).join('\n')
 const hero = await media('cover-eclipse.webp', 'image/webp')
 const html = (await read('src/index.html'))
+  .replace('<!--brand-->', () => 'data:image/svg+xml,' + encodeURIComponent(icons.aperture.replace('currentColor', '#fff').replace('><path','><rect width="40" height="40" rx="10" fill="#121318"/><path')))
   .replace('<!--hero-->', () => hero)
-  .replace('<!--preload-->', () => (web ? hero : ''))
+  .replace('<!--preload-->', () => (web ? gallery.optic : ''))
   .replace('<link rel="preload" as="image" href="" fetchpriority="high">', '')
   .replace('<!--style-->', () => '<style>' + style + '</style>')
   .replace(
