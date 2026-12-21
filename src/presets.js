@@ -71,6 +71,7 @@ export function sampleProject(set) {
   if (typeof set !== 'string' || !Object.hasOwn(venues, set)) throw Error('未知场景')
   if (set === 'city') return nightDemo()
   if (set === 'desert') return upgrade(demo())
+  if (set === 'glacier') return crossing()
   const p = upgrade(demo())
   p.set = set
   p.title = { villa: '潮水退去以前', orbital: '越过晨昏线', studio: '动作排练' }[set]
@@ -97,6 +98,45 @@ export function sampleProject(set) {
     if (i === 0) Object.assign(b, { x: -1.32, yaw: -80, toYaw: 0 })
     if (i > 0) s.focus = p.actors[0].id
     return rigFor(s, ['advance', 'sweep', 'breathe'][i])
+  })
+  return p
+}
+
+function crossing() {
+  const p = upgrade(demo())
+  p.title = '晨昏线'
+  p.set = 'glacier'
+  p.actors[0].name = '探险者'
+  const key = (lens, distance, azimuth, elevation, targetY) => ({
+    lens,
+    distance,
+    azimuth,
+    elevation,
+    targetY,
+  })
+  const cut = (name, duration, a, b, yaw, toYaw) => {
+    const s = {
+      name,
+      duration,
+      motion: 'still',
+      light: 'day',
+      ...a,
+      keys: [
+        { t: 0, ...a },
+        { t: 1, ...b },
+      ],
+    }
+    Object.assign(mark(s, p.actors[0]), { yaw, toYaw })
+    return s
+  }
+  p.shots = [
+    cut('冰湖尽头', 4, key(32, 11, -22, -2, 1.4), key(36, 8.6, -17, -3, 1.45), 0, 0),
+    cut('风起', 3, key(42, 4.1, -16, -8, 1.18), key(52, 3.6, -12, -7, 1.3), 0, 8),
+    cut('回望', 3, key(74, 2.66, 129, -7, 1.62), key(78, 2.5, 95, -5, 1.62), 8, 0),
+    cut('晨昏线', 4, key(36, 6.4, 2, -4, 1.46), key(28, 14, 0, -1, 1.5), 0, 0),
+  ]
+  p.shots.forEach((s, i) => {
+    s.grade = { vignette: 42, grain: 10, contrast: 6, blur: [7, 23, 78, 6][i] }
   })
   return p
 }

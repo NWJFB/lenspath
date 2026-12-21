@@ -4,10 +4,11 @@ import { createStudio } from './studio.js'
 import * as THREE from 'three'
 import { createLandscape } from './landscape.js'
 import { createCity } from './city.js'
+import { createGlacier } from './glacier.js'
 import { makeActors } from './actors.js'
 import { pose } from './model.js'
 
-export function makeStage(canvas) {
+export function makeStage(canvas, onLoad) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
@@ -16,12 +17,12 @@ export function makeStage(canvas) {
   const sets = new Map()
   let scene, world, light, finish
   function setProject(project = {}) {
-    const factories={city:createCity,studio:createStudio,desert:createLandscape,villa:createVilla,orbital:createOrbital}
+    const factories={city:createCity,studio:createStudio,desert:createLandscape,villa:createVilla,orbital:createOrbital,glacier:createGlacier}
     const key = Object.hasOwn(factories,project.set)?project.set:'desert'
     if (!sets.has(key)) {
       const next = new THREE.Scene()
       const create = factories[key]
-      sets.set(key, { scene: next, world: create(next, THREE) })
+      sets.set(key, { scene: next, world: create(next, THREE, onLoad) })
     }
     const chosen = sets.get(key)
     if (scene !== chosen.scene) {

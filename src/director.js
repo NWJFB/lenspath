@@ -110,7 +110,7 @@ const moves = {
   still: ['定格', '机位锁定，保持构图'],
   push: ['推进', '沿视线平稳推进，结束时与主体的距离为起始的 68%'],
   pull: ['拉远', '沿视线后拉，结束时与主体的距离为起始的 145%'],
-  orbit: ['环绕', '围绕宇航员沿水平圆弧转过 65°，视线跟随主体'],
+  orbit: ['环绕', '围绕主体沿水平圆弧转过 65°，视线跟随主体'],
   track: ['横移', '摄影机从左向右横移约 22% 画宽，保持朝向'],
   rise: ['升高', '摄影机垂直升高约起始距离的 22%，持续对准主体'],
 }
@@ -118,7 +118,7 @@ const moves = {
 const lights = {
   dusk: '黄昏的暖橙斜阳，岩壁背光面泛冷色',
   day: '白昼的清透天光，青蓝天空衬出砂岩的层理',
-  night: '深蓝夜色，冷月光勾出头盔与岩脊的边缘',
+  night: '深蓝夜色，冷月光勾出兜帽与岩脊的边缘',
 }
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
@@ -275,11 +275,11 @@ export function shotPrompt(shot, aspect = '16:9', project) {
   const tilt = elevation > 0 ? '俯拍' : elevation < 0 ? '仰拍' : '平视'
   const ease = motion === 'still' ? '' : '，平缓起步，逐渐停稳'
   return [
-    '@图1 用本镜首帧锁定宇航员造型、峡谷环境、光向与起始构图。',
+    '@图1 用本镜首帧锁定探险者造型、峡谷环境、光向与起始构图。',
     '',
     `${aspect} 画幅，${duration} 秒，${lens}mm 定焦，单镜头。${lights[light]}。`,
     `起始机位在人物${view}（从背后计 ${azimuth}°），距离 ${distance} 米，${tilt}${elevation ? ' ' + Math.abs(elevation) + '°' : ''}，对准离地 ${targetY} 米处。`,
-    `${moves[motion][1]}${ease}。宇航员面朝环形遗迹站定，红色飘带随风摆动。服装细节、人物朝向和地貌保持一致，全程不切镜。`,
+    `${moves[motion][1]}${ease}。探险者面朝环形遗迹站定，朱红风衣随风摆动。服装细节、人物朝向和地貌保持一致，全程不切镜。`,
   ].join('\n')
 }
 
@@ -309,7 +309,7 @@ function studioPrompt(s, p) {
     ? localKeys(s)
         .map((k) => brief(s.duration * k.t) + ' 秒 · ' + view(k))
         .join('。平滑过渡至 ')
-    : view(s) + '。' + moves[s.motion][1].replace('宇航员', '主体')
+    : view(s) + '。' + moves[s.motion][1]
   const actors = cast.map((a) => {
     const b = s.blocking?.find((b) => b.id === a.id) ?? a
     const move = b.toX != null && (b.toX !== b.x || b.toZ !== b.z || b.toYaw !== b.yaw)

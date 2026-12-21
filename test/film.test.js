@@ -7,8 +7,8 @@ import { shotPrompt } from '../src/director.js'
 
 const read = (p) => parseProject(JSON.stringify(p))
 
-test('all five sample projects round-trip and describe the correct location in each shot', () => {
-  const scenes = { city: '天台', villa: '海面', orbital: '空间站', studio: '动作棚', desert: '峡谷' }
+test('all sample projects round-trip and describe the correct location in each shot', () => {
+  const scenes = { city: '天台', villa: '海面', orbital: '空间站', studio: '动作棚', desert: '峡谷', glacier: '冰川' }
   for (const [id, cue] of Object.entries(scenes)) {
     assert.ok(Object.hasOwn(venues, id))
     const source = sampleProject(id)

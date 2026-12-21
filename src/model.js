@@ -56,7 +56,7 @@ export function demo() {
         targetY: 1.0,
       },
       {
-        name: '头盔反光',
+        name: '雪镜反光',
         motion: 'orbit',
         lens: 85,
         duration: 4,

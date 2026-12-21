@@ -31,8 +31,8 @@ const tools = {
   help: 'help',
   tools: 'openSearch',
 }
-const gallery = ['villa', 'orbital', 'city', 'desert', 'studio']
-const titles = ['潮水退去以前', '越过晨昏线', '雨夜接头', '荒星来信', '动作排练']
+const gallery = ['glacier', 'orbital', 'city', 'villa', 'desert', 'studio']
+const titles = ['晨昏线', '越过晨昏线', '雨夜接头', '潮水退去以前', '荒星来信', '动作排练']
 const nav = [
   ['overview', '创作首页'],
   ['studio', '三维工作台'],
@@ -175,11 +175,11 @@ const template = () => `
  </section>
  ${tourMarkup()}<section id="optics" aria-label="三维焦距演示"></section>
  <footer class="lpFooter"><div>
-   <p>Lenspath 0.10 · 素材和草稿保存在当前设备。换设备时，请先保存工程包，在另一台设备上打开。三维预演需要 WebGL 2，视频导出取决于浏览器编码能力。单人动作由视频估算，快速运动和遮挡可能带来误差。首页取景图与常用工具插图为 AI 概念图，取景器模拟画面裁切。《天台回响》与片场展示来自 Lenspath 三维渲染。</p>
+   <p>Lenspath 0.11 · 素材和草稿保存在当前设备。换设备时，请先保存工程包，在另一台设备上打开。三维预演需要 WebGL 2，视频导出取决于浏览器编码能力。单人动作由视频估算，快速运动和遮挡可能带来误差。首页取景图与常用工具插图为 AI 概念图，取景器模拟画面裁切。《晨昏线》和《天台回响》由三维工程渲染，冰川远山为 AI 绘制的背景。</p>
 
    <div class="lpLast"><span>Lenspath  ·  MIT License</span>${RELEASE_LINKS ? '<a download href="./Lenspath-offline.zip">下载离线版</a><a download href="./Lenspath-source.zip">本版源码</a>' : ''}<a href="https://github.com/NWJFB/lenspath" target="_blank" rel="noopener noreferrer">GitHub</a><button id="toTop">回到顶部</button></div>
  </div></footer>
- <dialog id="lpReel" aria-label="Lenspath 样片 晨昏线"><button aria-label="关闭影片">${ICONS.x}</button><video controls playsinline preload="none"></video></dialog>`
+ <dialog id="lpReel" aria-label="Lenspath 样片 晨昏线"><button aria-label="关闭影片">${ICONS.x}</button><video controls playsinline preload="none"></video><div><span>晨昏线 · 4 镜</span><button data-scene="glacier">打开分镜工程 ${ICONS['arrow-up-right']}</button></div></dialog>`
 export function setupHome({ pause, apply, activate, get, close, notify }) {
   const home = $('home')
   home.innerHTML = template()
@@ -261,7 +261,10 @@ export function setupHome({ pause, apply, activate, get, close, notify }) {
   const reel = $('lpReel'),
     video = reel.querySelector('video')
   function play() {
-    if (!video.src) video.src = REEL
+    if (!video.src) {
+      video.poster = GALLERY.glacier
+      video.src = REEL
+    }
     reel.showModal()
     video.currentTime = 0
     video.play().catch(() => {})
@@ -305,6 +308,7 @@ export function setupHome({ pause, apply, activate, get, close, notify }) {
     if (!b) return
     if (b.dataset.go) route(b.dataset.go)
     if (b.dataset.scene) {
+      if (reel.open) reel.close()
       route('studio')
       apply(sampleProject(b.dataset.scene), 0)
     }

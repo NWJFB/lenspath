@@ -619,7 +619,7 @@ export function setupEdit(api) {
       // frame by frame. Offer an editable storyboard only for our own demo.
       let bin
       if (typeof VideoDecoder !== 'undefined') {
-        const files = await Promise.all([sample(REEL, '晨昏线.mp4'), sample(ARC_FILM, '星际回廊.mp4')])
+        const files = await Promise.all([sample(REEL, '晨昏线.mp4'), sample(ARC_FILM, '天台回响.mp4')])
         try {
           bin = await gather(files)
         } catch {
@@ -628,7 +628,7 @@ export function setupEdit(api) {
       }
       const stills = !bin
       if (stills) {
-        const pictures = ['villa', 'orbital', 'desert', 'city']
+        const pictures = ['glacier', 'arc', 'glacier', 'city']
         const files = await Promise.all(
           pictures.map((key) => sample(GALLERY[key], key + '.webp', 'image/webp')),
         )

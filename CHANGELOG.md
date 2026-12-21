@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0
+
+- Replaced the old astronaut montage with a 14-second, four-shot glacier film and an original stereo score. From the player, open the editable camera moves in the new glacial lake set. Audio and final fades belong to the film.
+- Redesigned both built-in explorers with layered outdoor outfits, wind-driven cloth and goggles. Projects using these built-in models now display the new designs. Imported GLB models are unchanged.
+- Relit the rooftop, re-rendered the eight-second camera study and refreshed the venue and editor previews. Media URLs now change when the underlying file changes.
+
 ## 0.10.0
 
 - Replaced the scroll-driven opening, decorative particles and two-step tool previews with a film workspace, stage filters and direct launch cards. The framing preview shares its crop with the finder. Existing section links and venue autoplay still work.

@@ -42,7 +42,7 @@ try {
   await p.waitForFunction(() => document.querySelector('#heroLens img')?.naturalWidth > 0)
   await noScroll()
   assert.equal(
-    urls.some((u) => u.includes('capture-') || u.endsWith('.mp4')),
+    urls.some((u) => u.includes('capture-') || u.split('?')[0].endsWith('.mp4')),
     false,
   )
   await click('watchReel')
@@ -51,7 +51,7 @@ try {
     .locator('#lpReel video')
     .evaluate((v) => [Math.round(v.duration), v.videoWidth, v.videoHeight])
   assert.deepEqual(media, [14, 1280, 720])
-  await p.locator('#lpReel button').click()
+  await p.locator('#lpReel > button').click()
   await click('lpNext')
   await p.locator('[data-dot=orbital][aria-pressed=true]').waitFor()
   await p.locator('#lpHero [data-go=studio]').click()
@@ -167,6 +167,23 @@ try {
     urls.some((u) => u.includes('capture-')),
     false,
   )
+  await click('homeBtn')
+  await click('watchReel')
+  await p.locator('#lpReel [data-scene=glacier]').click()
+  assert.equal(await get('lpReel').isVisible(), false)
+  const crossing = await draft()
+  assert.equal(crossing.set, 'glacier')
+  assert.deepEqual(
+    crossing.shots.map((s) => s.duration),
+    [4, 3, 3, 4],
+  )
+  await p.locator('.card img[src]').nth(3).waitFor()
+  await click('next')
+  await click('onion')
+  assert.ok(await get('onionLayer').isVisible())
+  await noScroll()
+  await click('undo')
+  assert.equal((await draft()).set, 'orbital')
   if (url.startsWith('file:')) assert.deepEqual(urls, [])
   assert.deepEqual(errors, [])
   console.log(

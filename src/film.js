@@ -3,6 +3,7 @@ export const venues = {
   villa: '海岸客厅',
   orbital: '星际回廊',
   desert: '荒漠星门',
+  glacier: '冰川之门',
   studio: '动作棚',
 }
 export const locationText = {
@@ -11,6 +12,7 @@ export const locationText = {
   orbital: '空间站观景长廊，弧形框架和灯带向远处延伸，舷窗外是行星与星空',
   studio: '中性灰动作棚，地面有米制网格',
   desert: '荒漠峡谷，风沙掠过环形遗迹',
+  glacier: '薄雾中的冰川峡湾，黑色礁石和湖水映出巨大的橙色光环',
 }
 export const looks = {
   natural: ['原色', {}],

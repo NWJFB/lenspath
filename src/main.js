@@ -1102,7 +1102,11 @@ const navigation=setupHome({...api,activate:()=>{fit();resumeStage()}})
 refresh()
 requestAnimationFrame(() => {
   try {
-    stage = makeStage(canvas)
+    stage = makeStage(canvas, () => {
+      if (project.set !== 'glacier') return
+      cache.clear()
+      refresh()
+    })
     stage.setProject(project)
     resetOnion()
     panel.update()

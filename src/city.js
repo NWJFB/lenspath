@@ -27,9 +27,10 @@ export function createCity(scene, THREE) {
     uniform sampler2D grit;
     vec3 haze(vec3 dir){
       float h = max(0.,dir.y);
-      float glow = exp(-3.6*length(vec2(dir.x-.1,h-.04)));
-      vec3 blue = mix(vec3(.12,.39,.52),vec3(.041,.071,.18),smoothstep(.0,.41,h));
-      blue += vec3(.23,.46,.44)*glow;
+      float glow = exp(-5.8*length(vec2(dir.x-.058,h-.018)));
+      vec3 blue = mix(vec3(.125,.24,.285),vec3(.027,.056,.093),smoothstep(.0,.38,h));
+      blue += vec3(.42,.5,.47)*glow;
+      blue += vec3(.23,.14,.08)*exp(-6.*length(vec2(dir.z+.06,h)));
       vec3 gold = mix(vec3(1.,.51,.35),vec3(.18,.14,.34),smoothstep(.0,.45,h)) + glow*vec3(.28,.27,.13);
       vec3 sky = mix(blue,gold,dusk);
       return mix(sky,mix(vec3(.9,.95,1.),vec3(.24,.49,.69),smoothstep(.0,.58,h)),day);
@@ -62,7 +63,7 @@ export function createCity(scene, THREE) {
         vec3 d=normalize(dir);
         vec2 p = d.xz/(abs(d.y)+.075)*.048;
         float cloud = texture2D(grit,p*.14+clock*.00006).r + .5*texture2D(grit,p*.33).r + .25*texture2D(grit,p*.7).r;
-        vec3 c=haze(d) * (1.+.22*(cloud-.875));
+        vec3 c=haze(d) * (1.+.34*(cloud-.875));
     ` +
         output,
     }),
@@ -192,7 +193,7 @@ export function createCity(scene, THREE) {
     }
     for (let i = 0; i < 5; i++) drum(14.2 + i * 0.49, 1.6 - i * 0.22, 0.12, i === 1 ? 2 : 0)
   }
-  tower(25, -57)
+  tower(17, -65)
   tower(-42, 39)
   const signs = []
   function blade(x, z, label, color, angle = 0) {
@@ -203,27 +204,23 @@ export function createCity(scene, THREE) {
     g.fillStyle = '#0a1522'
     g.fillRect(0, 0, 256, 1024)
     g.shadowColor = color
-    g.shadowBlur = 16
+    g.shadowBlur = 12
     g.fillStyle = color
     g.strokeStyle = color
-    g.lineWidth = 6
-    g.textAlign = 'center'
-    for (let i = 0; i < 2; i++) {
-      g.strokeRect(12, 12, 232, 1000)
-      g.font = 'bold 32px sans-serif'
-      g.fillText('P O R T    0 7', 128, 83)
-      g.font = 'bold 182px sans-serif'
-      Array.from(label).forEach((ch, j) => g.fillText(ch, 128, 289 + j * 208))
-    }
-    g.shadowBlur = 2
-    g.strokeStyle = '#fff7da'
     g.lineWidth = 3
-    Array.from(label).forEach((ch, j) => g.strokeText(ch, 128, 289 + j * 208))
-    for (let i = 0; i < 12; i++) g.fillRect(42 + i * 15, 958, 6, 17)
+    g.textAlign = 'center'
+    g.fillRect(26, 36, 4, 952)
+    g.fillRect(226, 36, 4, 952)
+    g.font = '500 23px sans-serif'
+    g.fillText('P O R T   0 7', 128, 102)
+    g.font = '500 138px serif'
+    Array.from(label).forEach((ch, j) => g.fillText(ch, 128, 272 + j * 202))
+    g.shadowBlur = 0
+    for (let i = 0; i < 9; i++) g.fillRect(77 + i * 12, 935, 6, 12)
     const map = new THREE.CanvasTexture(panel)
     map.colorSpace = THREE.SRGBColorSpace
     const mesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.55, 6.2),
+      new THREE.PlaneGeometry(1.2, 4.8),
       new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide }),
     )
     mesh.position.set(x, 3.4, z)
@@ -232,20 +229,20 @@ export function createCity(scene, THREE) {
     root.add(mesh)
     const dx = Math.sin(angle),
       dz = Math.cos(angle)
-    box(x - dx * 0.28, 3.4, z - dz * 0.28, Math.abs(dz) * 1.74 + 0.15, 6.58, Math.abs(dx) * 1.74 + 0.15)
+    box(x - dx * 0.28, 3.4, z - dz * 0.28, Math.abs(dz) * 1.2 + 0.08, 5.04, Math.abs(dx) * 1.2 + 0.08)
     box(x - dx * 0.35, -2.3, z - dz * 0.35, 0.4, 5, 0.4)
     for (let j = 0; j < 4; j++)
-      glow(x + dx * 0.07, 1.39 + j * 1.3, z + dz * 0.07, 3.7, color === '#ff3249' ? 2 : 3)
+      glow(x + dx * 0.07, 1.7 + j * 1.12, z + dz * 0.07, 2.55, color === '#ff945d' ? 2 : 3)
   }
-  blade(-5.25, -14.3, '星港旅社', '#ff3249')
-  blade(10.4, -11.2, '云海电台', '#2fbec7')
-  blade(15, 4.7, '云海电台', '#ff3249', -Math.PI / 2)
-  blade(-15, 1, '星港旅社', '#2fbec7', Math.PI / 2)
-  blade(4.7, 15, '夜航专线', '#ff3249', Math.PI)
+  blade(-9.64, -12.33, '星港旅社', '#ff945d')
+  blade(9.65, -13.6, '云海电台', '#9acec9')
+  blade(15, 4.7, '云海电台', '#ff945d', -Math.PI / 2)
+  blade(-15, 1, '星港旅社', '#9acec9', Math.PI / 2)
+  blade(4.7, 15, '夜航专线', '#ff945d', Math.PI)
   box(-10.2, -5, -16, 7.4, 26, 5.5, 1)
   for (let i = 0; i < 8; i++) {
     box(-10.2, 0.99 * i - 1, -16, 7.8, 0.095, 6.18)
-    box(-6.25, 0.99 * i - 1, -14.59, 2.1, 0.08, 0.15)
+    box(-9.64, 0.99 * i - 1, -12.94, 1.21, 0.08, 0.77)
   }
   // Concrete parapet, aviation lamps and recessed ventilation.
   for (let side = 0; side < 4; side++) {
@@ -338,23 +335,31 @@ export function createCity(scene, THREE) {
       void main(){
         vec3 v=p-cameraPosition;
         float d=length(v);
-        vec3 c=mix(mix(vec3(.05,.095,.137),vec3(.19,.16,.21),dusk),vec3(.37,.45,.51),day);
-        c*=info.y*(.78+.43*fract(info.z)+.12*(texture2D(grit,m*.11).r-.5));
+        vec3 c=mix(mix(vec3(.052,.083,.107),vec3(.19,.16,.21),dusk),vec3(.37,.45,.51),day);
+        vec2 streak = texture2D(grit,m*vec2(.08,.004)).rg;
+        c*=info.y*(.67+.44*fract(info.z)+.25*streak.r);
+        c+=vec3(.04,.07,.077)*streak.g*pow(max(0.,-v.z/d),4.);
         if(info.x>.5 && info.x<1.5){
-          vec2 grid=m*vec2(2.1+fract(info.z)*2.,1.45);
+          vec2 grid=m*vec2(2.+fract(info.z)*2.8,1.2);
           vec2 id=floor(grid)+info.z;
-          vec2 f=fract(grid);
-          vec2 edges=smoothstep(vec2(.0),max(fwidth(grid),vec2(.05)),vec2(.42,.285)-abs(f-.5));
+          vec2 f=abs(fract(grid)-.5);
+          vec2 blur=max(fwidth(grid),vec2(.045));
           float row=hash(vec2(floor(id.y),floor(info.z)));
+          vec2 edges=smoothstep(vec2(.0),blur,vec2(.42,.18+.13*row)-f);
           float lamp=hash(floor(id*8.));
-          vec3 tint=mix(vec3(.35,.85,1.),vec3(1.,.64,.28),step(.63,hash(vec2(floor(info.z),floor(id.y*.025)))));
-          float light=step(.71-.4*row,lamp)*pow(lamp,2.)*(.16+.8*row);
-          c*=.72+.28*step(.08,f.x);
-          c+=edges.x*edges.y*(tint*light*(1.-.86*day)+day*.085);
+          vec3 tint=mix(vec3(.52,.7,.72),vec3(1.,.77,.49),step(.55,hash(vec2(floor(info.z),floor(id.y*.056)))));
+          float light=step(.82-.36*row,lamp)*lamp*lamp*(.16+.73*row);
+          float pane=edges.x*edges.y;
+          float shade=.71+.29*smoothstep(.01,.07,f.x);
+          c*=.71+.29*smoothstep(.38,.5,f.y);
+          c+=tint*light*(1.-.86*day)*(.82*pane*shade+.1*(1.-f.y)) + day*.085*pane;
         }else if(info.x>1.5){
-          c=(info.x<2.5?vec3(1.48,.15,.2):info.x<3.5?vec3(.14,1.1,1.35):vec3(1.32,.74,.37))*(1.-.53*day);
+          c=(info.x<2.5?vec3(.96,.49,.235):info.x<3.5?vec3(.33,.69,.71):vec3(1.18,.84,.55))*(1.-.53*day);
         }
-        float fog=1.-exp(-max(0.,d-13.)*(.010+.002*day+.002*dusk));
+        // A ragged bank of vapour separates the roof, the middle towers and the skyline.
+        float mist=texture2D(grit,p.xz*.0012+vec2(.00031*clock,p.y*.0008)).r;
+        float depth=max(0.,d-9.);
+        float fog=1.-exp(-depth*(.011+.009*mist+.015*exp(-abs(p.y)*.28))*(1.-.4*day-.4*dusk));
         c=mix(c,haze(normalize(v)),fog);
     ` +
           output,
@@ -408,7 +413,7 @@ export function createCity(scene, THREE) {
         vec4 v=modelViewMatrix*vec4(p,1.);
         float phase=clock*3.+p.x*2.;
         amp=exp(-.012*length(v.xyz)) * (settings.y==2.&&travel<.5&&p.y>6.? .65+.35*sin(phase) : 1.);
-        tint=settings.y<2.5?vec3(1.,.015,.033):settings.y<3.5?vec3(.04,.66,1.):vec3(1.,.45,.12);
+        tint=settings.y<2.5?vec3(.81,.24,.083):settings.y<3.5?vec3(.075,.32,.4):vec3(1.,.58,.26);
         v.xy+=st*settings.x*vec2(1.,1.-.66*travel);
         gl_Position=projectionMatrix*v;
       }`,
@@ -419,10 +424,10 @@ export function createCity(scene, THREE) {
       varying float amp,travel;
       void main(){
         float r=length(st);
-        float bloom=exp(-5.*r)*.32*(1.-smoothstep(.45,1.,r));
+        float bloom=exp(-5.*r)*.22*(1.-smoothstep(.45,1.,r));
         float core=exp(-r*(70.-56.*travel));
         float line=exp(-abs(st.y)*90.-3.*abs(st.x))*.25*(1.-smoothstep(.6,1.,r));
-        gl_FragColor=vec4(amp*(tint*(bloom+line+core)+core*.62),.72-.55*day);
+        gl_FragColor=vec4(amp*(tint*(bloom+line+core)+core*.62),.55-.4*day);
         #include <colorspace_fragment>
       }`,
     }),
@@ -451,15 +456,15 @@ export function createCity(scene, THREE) {
       varying float opacity;
       void main(){
         vec3 p=position;
-        p.y=mod(p.y-clock*(6.+uv.y*4.),15.)+.17*uv.x;
+        p.y=mod(p.y-clock*(6.+uv.y*4.),15.)+(.1+.2*uv.y)*uv.x;
         p.x+=p.y*.18;
         float depth=length(cameraPosition-p);
-        opacity=(1.-uv.x)*(.07+uv.y*.17)*smoothstep(.8,3.,depth)*smoothstep(0.,.2,p.y);
+        opacity=(1.-uv.x)*(.032+uv.y*.093)*smoothstep(.8,3.,depth)*(1.-smoothstep(10.,22.,depth))*smoothstep(0.,.2,p.y);
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
       }`,
       fragmentShader: `
       varying float opacity;
-      void main(){gl_FragColor=vec4(.51,.77,.93,opacity);}
+      void main(){gl_FragColor=vec4(.62,.75,.79,opacity);}
     `,
     }),
   )
@@ -505,9 +510,9 @@ export function createCity(scene, THREE) {
           vec3 rough=texture2D(grit,p*.79).xyz-.5;
           vec3 mid=texture2D(grit,p*.092).xyz-.5;
           vec3 patchy=texture2D(grit,p*.011).xyz-.5;
-          float water=smoothstep(-.18,.24,patchy.r+.39*mid.r+.13*rough.r);
+          float water=smoothstep(-.22,.19,.07+patchy.r+.22*mid.r+.1*rough.r);
           float ring=rainRing(p*1.65)*water*(1.-day);
-          float grain=.29*rough.x+.18*mid.x+.18*patchy.x;
+          float grain=.42*rough.x+.16*mid.x+.19*patchy.x;
           vec2 slab=abs(fract((p+vec2(.7,.4))/vec2(2.45,1.57))-.5);
           float seam=smoothstep(.49,.499,max(slab.x,slab.y));
           float dist=length(p-vec2(.6,0.));
@@ -521,20 +526,20 @@ export function createCity(scene, THREE) {
           float slots=smoothstep(-footprint,footprint,abs(fract(along*14.)-.5)*.0714-.014);
           float grate=1.-smoothstep(.118,.148,abs(axial-4.34));
           paint+=step(abs(axial-4.56),.032)*step(.38,fract((along-axial)*2.45));
-          vec3 c=mix(vec3(.072,.128,.173),vec3(.34,.39,.42),day);
+          vec3 c=mix(vec3(.044,.067,.081),vec3(.34,.39,.42),day);
           c+=vec3(.13,.055,.042)*dusk;
-          c+=paint*vec3(.41,.245,.028)*smoothstep(-.1,.13,grain);
-          c*=1.+grain-.64*seam;
+          c+=paint*vec3(.22,.178,.095)*smoothstep(-.1,.13,grain);
+          c*=1.+grain-.36*seam;
           c=mix(c,c*(.15+.63*slots),grate);
-          vec2 delta=(rough.xy*.019+mid.xy*.012+patchy.xy*.003+ring*.05)*vec2(.58,1.75);
-          q+=delta*(1.-.87*water)*(.4+.6*fres);
-          float blur=.001+(.012-.01*water)*(.45+.55*fres);
+          vec2 delta=(rough.xy*.011+mid.xy*.009+patchy.xy*.002+ring*.03)*vec2(.58,1.75);
+          q+=delta*(1.-.76*water)*(.55+.45*fres);
+          float blur=.0014+(.015-.012*water)*(.45+.55*fres);
           vec2 shift=vec2(.28,1.)*blur;
           vec3 refl=texture2D(tDiffuse,q).rgb*.36;
           refl+=texture2D(tDiffuse,q+shift).rgb*.22+texture2D(tDiffuse,q-shift).rgb*.22;
           refl+=texture2D(tDiffuse,q-2.*shift).rgb*.1+texture2D(tDiffuse,q+2.*shift).rgb*.1;
-          float brightness=(.17+.58*water+.35*fres)*(1.-.3*seam)*(1.-grate*(.95-.47*slots));
-          c=c*(1.-.53*water)+pow(max(vec3(0.),refl),vec3(.4545))*brightness+ring*.16;
+          float brightness=(.19+.36*water+.45*fres)*(1.-.3*seam)*(1.-grate*(.95-.47*slots));
+          c=c*(1.-.45*water)+pow(max(vec3(0.),refl),vec3(.4545))*brightness*(1.+.12*rough.g)+ring*.18;
           for(int i=0;i<4;i++){
             vec2 anchor=(p-actors[i].xy)/actors[i].z;
             c*=1.-.75*exp(-dot(anchor,anchor)*5.);
@@ -561,24 +566,24 @@ export function createCity(scene, THREE) {
   root.add(floor)
   const fill = new THREE.HemisphereLight(0x9fc8f9, 0x342d3f, 1)
   const key = new THREE.DirectionalLight(0x69eaff, 4)
-  const edge = new THREE.DirectionalLight(0xff2745, 3)
+  const edge = new THREE.DirectionalLight(0xffac7d, 3)
   const back = new THREE.DirectionalLight(0xf4faff, 1)
   root.add(fill, key, edge, back)
-  key.position.set(4, 5, -6)
-  edge.position.set(-5, 1, -3)
+  key.position.set(3, 4, -7)
+  edge.position.set(-5, 1.5, -5)
   back.position.set(-1, 2, 5)
   function setLight(mode) {
     const day = mode === 'day',
       dusk = mode === 'dusk'
     shared.day.value = Number(day)
     shared.dusk.value = Number(dusk)
-    fill.color.setHex(day ? 0xecfdff : dusk ? 0xefcae9 : 0x86b6e5)
-    fill.intensity = day ? 1.65 : dusk ? 0.95 : 0.68
-    key.color.setHex(day ? 0xfff4d6 : dusk ? 0xffb272 : 0x58f5ff)
-    key.intensity = day ? 2.3 : dusk ? 3.3 : 4.5
-    edge.intensity = day ? 0.2 : dusk ? 1.15 : 3.7
-    back.intensity = day ? 0.75 : dusk ? 0.56 : 0.49
-    for (const sign of signs) sign.material.color.setScalar(day ? 0.45 : dusk ? 0.82 : 1)
+    fill.color.setHex(day ? 0xecfdff : dusk ? 0xefcae9 : 0x99b3c0)
+    fill.intensity = day ? 1.65 : dusk ? 0.95 : 0.77
+    key.color.setHex(day ? 0xfff4d6 : dusk ? 0xffb272 : 0xa5e2e7)
+    key.intensity = day ? 2.3 : dusk ? 3.3 : 4.06
+    edge.intensity = day ? 0.2 : dusk ? 1.15 : 1.66
+    back.intensity = day ? 0.75 : dusk ? 0.56 : 0.75
+    for (const sign of signs) sign.material.color.setScalar(day ? 0.45 : dusk ? 0.69 : 0.66)
     rain.visible = !day
   }
   setLight('night')

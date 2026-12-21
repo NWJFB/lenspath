@@ -83,11 +83,13 @@ async function media(file, type) {
   const data = await readFile('src/' + file)
   if (!web) return 'data:' + type + ';base64,' + data.toString('base64')
   await writeFile(join(out, file), data)
-  return './' + file
+  return './' + file + '?v=' + createHash('sha256').update(data).digest('hex').slice(0, 10)
 }
 const gallery = {}
+gallery.alpine = await media('alpine.webp', 'image/webp')
 gallery.kits = await media('cover-tools.webp', 'image/webp')
 for (const id of [
+  'glacier',
   'city',
   'villa',
   'orbital',

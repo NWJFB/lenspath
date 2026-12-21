@@ -5,22 +5,16 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 export function createExplorer(T, partner = false) {
   const body = new T.Group()
   const root = new T.Group()
-  root.name = partner ? 'Surveyor 01' : 'Surveyor 07'
+  root.name = partner ? 'Ridge' : 'Ember'
   const { sin, cos, PI } = Math
-  const bone = partner ? 0xf2bb50 : 0xf6efe0,
-    canvas = partner ? 0x39656b : 0xd6cebb,
-    smoke = partner ? 0x1a3b44 : 0x807970
-  const black = 0x1a2027,
-    rubber = 0x32363a,
-    alloy = 0x9d9d96
-  const rust = partner ? 0xe6a44b : 0xe35719,
-    red = partner ? 0x14e3ee : 0xf42b0a,
-    ice = 0x93f8fe
-  const fabric = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.98 })
-  const shell = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.12, roughness: 0.41 })
-  const metal = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.46, roughness: 0.32 })
-  const led = new T.MeshBasicMaterial({ vertexColors: true })
-
+  const coat = partner ? 0x428089 : 0xd53b14
+  const trim = partner ? 0x1e434c : 0x812016
+  const black = 0x101416,
+    rubber = 0x262a2b,
+    slate = 0x353d40
+  const fabric = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.84 })
+  const shell = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.62 })
+  const metal = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.38 })
   function pivot(parent, xyz, rotation = [0, 0, 0]) {
     const group = new T.Group()
     parent.add(group)
@@ -73,10 +67,11 @@ export function createExplorer(T, partner = false) {
       for (let j = 0; j < sides; j++) {
         const a = (j * PI * 2) / sides
         const crease =
-          0.68 * sin(y * 109 + 2.4 * cos(2 * a + y * 9) + 1.2 * sin(y * 33)) +
-          0.32 * cos(167 * y - 3 * a + sin(7 * a))
-        const bump = fold * crease
-        const shade = 1 + 47 * Math.min(0, bump)
+          0.55 * sin(y * 62 + 2.8 * cos(2 * a + y * 8) + 1.4 * sin(y * 28)) +
+          0.21 * cos(108 * y - 3 * a + sin(7 * a)) +
+          0.51 * sin(6 * a + sin(3 * a - y * 13) + y * 8)
+        const bump = fold * crease * Math.min(rx * 23, 1)
+        const shade = 1 + 29 * Math.min(0, bump)
         vertices.push((rx + bump) * cos(a), y, offset + (rz + bump) * sin(a))
         colors.push(color.r * shade, color.g * shade, color.b * shade)
         if (start) {
@@ -104,42 +99,9 @@ export function createExplorer(T, partner = false) {
     add(parent, geometry, tint, material)
   }
 
-  // The left foot leads, the right leg carries most of the weight.
-  const torso = pivot(body, [0.022, 0, 0], [0, -0.11, 0])
-  tailored(
-    torso,
-    [
-      [0.845, 0.09, 0.07],
-      [0.894, 0.173, 0.123],
-      [0.958, 0.198, 0.147],
-      [1.062, 0.186, 0.126],
-      [1.205, 0.211, 0.146],
-      [1.355, 0.226, 0.155],
-      [1.42, 0.206, 0.125],
-      [1.486, 0.124, 0.104],
-    ],
-    canvas,
-    0.008,
-  )
-  band(torso, 1.02, 0.207, 0.153, 0.074, rubber, fabric)
-  band(torso, 1.02, 0.211, 0.155, 0.039, black)
-  panel(torso, [0, 1.02, -0.155], [0.094, 0.06, 0.022], alloy, 0.008, metal)
-  panel(torso, [0, 1.02, -0.168], [0.056, 0.031, 0.01], rubber)
-  panel(torso, [0, 1.315, -0.131], [0.265, 0.145, 0.092], bone, 0.028)
-  panel(torso, [0, 1.316, -0.176], [0.208, 0.089, 0.017], black, 0.006)
-  panel(torso, [-0.031, 1.319, -0.186], [0.108, 0.052, 0.006], 0x335767)
-  panel(torso, [-0.04, 1.324, -0.19], [0.06, 0.008, 0.003], ice, 0, led)
-  for (let n = 0; n < 3; n++) {
-    panel(torso, [0.04 + 0.021 * n, 1.33, -0.187], [0.012, 0.012, 0.005], n ? smoke : rust)
-  }
-  if (partner) {
-    panel(torso, [0, 1.205, -0.151], [0.227, 0.052, 0.027], smoke, 0.008)
-    for (let i = 0; i < 5; i++)
-      panel(torso, [0.031 * i - 0.062, 1.205, -0.166], [0.017, 0.025, 0.004], ice, 0, led)
-  }
   const bones = [],
     sides = []
-  // Rigid skin weights keep the suit plates solid and batch all parts by material.
+  // Garment sections follow the skeleton. Group by material to limit draw calls.
   function joint(position, ...parts) {
     const node = new T.Bone()
     node.position.copy(position)
@@ -152,129 +114,211 @@ export function createExplorer(T, partner = false) {
     return node
   }
   const spine = joint(new T.Vector3())
+
+  const torso = pivot(body, [0.012, 0, 0], [0, -0.065, 0])
+  // Weatherproof parka. The belt pinches the waist above the flared hem.
+  tailored(
+    torso,
+    [
+      [0.87, 0.05, 0.04],
+      [0.919, 0.179, 0.115],
+      [0.97, 0.182, 0.118],
+      [1, 0.16, 0.107],
+    ],
+    0x303639,
+    0.004,
+  )
+  tailored(
+    torso,
+    [
+      [0.953, 0.002, 0.002],
+      [0.958, 0.236, 0.187],
+      [0.979, 0.234, 0.17],
+      [1.024, 0.217, 0.151],
+      [1.1, 0.181, 0.125],
+      [1.18, 0.171, 0.116],
+      [1.26, 0.191, 0.122, -0.011],
+      [1.42, 0.216, 0.145, -0.02],
+      [1.495, 0.221, 0.135, -0.025],
+      [1.539, 0.193, 0.115, -0.028],
+      [1.583, 0.112, 0.1, -0.025],
+      [1.601, 0.035, 0.048, -0.022],
+    ],
+    coat,
+    0.005,
+    fabric,
+    36,
+  )
+  band(torso, 1.145, 0.186, 0.136, 0.045, black, fabric)
+  band(torso, 1.145, 0.187, 0.137, 0.031, slate, fabric)
+  panel(torso, [0, 1.145, -0.14], [0.064, 0.047, 0.01], black, 0.005)
+  panel(torso, [0, 1.145, -0.146], [0.041, 0.031, 0.007], 0x736c5d, 0.003, metal)
+  for (const path of [
+    [
+      [0, 1.16, -0.122],
+      [0, 1.27, -0.14],
+      [0, 1.43, -0.17],
+      [0, 1.505, -0.165],
+      [0, 1.602, -0.193],
+    ],
+    [
+      [0, 0.96, -0.18],
+      [0, 1.025, -0.154],
+      [0, 1.11, -0.128],
+    ],
+  ])
+    tube(torso, path, 0.007, trim)
   for (const s of [-1, 1]) {
     const leading = s < 0
-    const x = leading ? -0.18 : 0.145,
-      z = leading ? -0.04 : 0.025
-    const boot = pivot(body, [x, 0, z], [0, -s * 0.19, 0])
-    panel(boot, [0, 0.026, 0], [0.162, 0.05, 0.302], black, 0.018)
-    panel(boot, [0, 0.058, -0.004], [0.166, 0.031, 0.31], smoke, 0.012)
-    panel(boot, [0, 0.099, 0], [0.151, 0.116, 0.29], canvas, 0.046)
-    panel(boot, [0, 0.087, -0.11], [0.15, 0.062, 0.107], rubber, 0.021)
-    panel(boot, [0, 0.117, 0.103], [0.159, 0.112, 0.093], rubber, 0.023)
-    for (let i = 0; i < 6; i++) panel(boot, [0, 0.013, -0.117 + i * 0.046], [0.166, 0.026, 0.025], rubber)
-
-    const ankle = [x, 0.109, z + 0.041]
-    const knee = [leading ? -0.122 : 0.143, 0.528, leading ? -0.075 : -0.009]
+    const x = leading ? -0.157 : 0.144,
+      z = leading ? -0.054 : 0.022
+    const boot = pivot(body, [x, 0, z], [0, -s * 0.18, 0])
+    panel(boot, [0, 0.027, -0.027], [0.127, 0.041, 0.297], black, 0.019)
+    panel(boot, [0, 0.071, -0.027], [0.125, 0.075, 0.291], rubber, 0.033)
+    panel(boot, [0, 0.086, -0.123], [0.128, 0.057, 0.113], black, 0.026)
+    panel(boot, [0, 0.138, 0.012], [0.12, 0.173, 0.166], 0x34302c, 0.047)
+    panel(boot, [0, 0.124, -0.058], [0.104, 0.083, 0.163], 0x39332d, 0.035, shell, [-0.56, 0, 0])
+    for (let k = 0; k < 7; k++) panel(boot, [0, 0.008, k * 0.042 - 0.151], [0.125, 0.016, 0.026], black)
+    for (let k = 0; k < 4; k++)
+      panel(boot, [0, 0.131 + k * 0.012, -0.122 + k * 0.014], [0.097, 0.008, 0.009], black)
+    const ankle = [x, 0.133, z + 0.022]
+    const knee = [leading ? -0.123 : 0.136, 0.54, leading ? -0.078 : -0.027]
     const calf = limb(ankle, knee)
     tailored(
       calf,
       [
-        [0, 0.068, 0.075],
-        [0.083, 0.079, 0.084],
-        [0.136, 0.087, 0.094],
-        [0.164, 0.081, 0.091],
-        [0.23, 0.092, 0.104],
-        [0.345, 0.089, 0.094],
-        [0.42, 0.071, 0.08],
+        [-0.017, 0.064, 0.071],
+        [0.04, 0.072, 0.079],
+        [0.13, 0.068, 0.069],
+        [0.243, 0.078, 0.09],
+        [0.328, 0.073, 0.081],
+        [0.409, 0.071, 0.075],
+        [0.434, 0.001, 0.001],
       ],
-      canvas,
-      0.007,
+      slate,
+      0.006,
     )
-    band(calf, 0.077, 0.087, 0.096, 0.034, black)
-    band(calf, 0.115, 0.093, 0.1, 0.042, bone)
-    band(calf, 0.136, 0.094, 0.101, 0.009, rust)
-    band(calf, 0.342, 0.099, 0.107, 0.035, rubber)
-    panel(calf, [s * 0.08, 0.23, 0.019], [0.04, 0.124, 0.088], smoke, 0.015)
-    panel(calf, [s * 0.084, 0.109, 0.012], [0.033, 0.048, 0.052], alloy, 0.01, metal)
-    const hip = [s * 0.093 + 0.02, 0.965, 0]
+    band(calf, 0.053, 0.076, 0.084, 0.024, black)
+    panel(calf, [s * 0.072, 0.052, 0], [0.017, 0.028, 0.043], rubber, 0.004)
+    const hip = [s * 0.094 + 0.012, 0.993, 0]
     const thigh = limb(knee, hip)
     tailored(
       thigh,
       [
-        [-0.055, 0.076, 0.079],
-        [0, 0.085, 0.084],
-        [0.099, 0.096, 0.11],
-        [0.212, 0.107, 0.116],
-        [0.308, 0.112, 0.122],
-        [0.405, 0.099, 0.116],
-        [0.455, 0.082, 0.104],
+        [-0.081, 0.001, 0.001],
+        [-0.056, 0.072, 0.083],
+        [0.018, 0.078, 0.081],
+        [0.09, 0.086, 0.091],
+        [0.224, 0.094, 0.098],
+        [0.325, 0.097, 0.109],
+        [0.418, 0.079, 0.084],
+        [0.45, 0.001, 0.001],
       ],
-      bone,
-      0.007,
+      0x303639,
+      0.005,
     )
-    band(thigh, 0.021, 0.099, 0.11, 0.055, rubber, fabric)
-    panel(thigh, [0, 0.009, -0.074], [0.162, 0.154, 0.093], rubber, 0.037)
-    panel(thigh, [0, 0.012, -0.094], [0.15, 0.127, 0.093], bone, 0.035)
-    band(thigh, 0.117, 0.109, 0.122, 0.029, rubber, fabric)
-    panel(thigh, [s * 0.1, 0.218, 0.004], [0.075, 0.171, 0.157], canvas, 0.017, fabric)
-    panel(thigh, [s * 0.118, 0.263, 0.004], [0.056, 0.064, 0.158], bone, 0.01, fabric)
-    panel(thigh, [s * 0.139, 0.223, 0.004], [0.011, 0.053, 0.03], rubber, 0.003)
-    panel(torso, [s * 0.175, 1.014, -0.075], [0.089, 0.11, 0.107], smoke, 0.012, fabric)
-    panel(torso, [s * 0.175, 1.032, -0.122], [0.09, 0.043, 0.02], canvas, 0.007)
-
-    // Shoulder straps, pressurised sleeves and articulated gloves.
-    panel(torso, [s * 0.142, 1.296, -0.107], [0.05, 0.294, 0.052], rubber, 0.012, fabric, [0, 0, -s * 0.15])
-    panel(torso, [s * 0.136, 1.215, -0.135], [0.062, 0.047, 0.019], alloy, 0.006, metal)
-    const elbow = [0.019 + s * 0.311, leading ? 1.102 : 1.127, leading ? 0.075 : 0.018]
-    const shoulder = [0.019 + s * 0.24, 1.383, s * 0.03]
+    tube(
+      thigh,
+      [
+        [s * 0.075, 0, -0.007],
+        [s * 0.09, 0.119, 0],
+        [s * 0.103, 0.28, 0],
+      ],
+      0.005,
+      rubber,
+    )
+    // The outer seam of each pocket doubles as a storm flap.
+    for (const path of [
+      [
+        [s * 0.116, 1.437, -0.147],
+        [s * 0.094, 1.369, -0.15],
+        [s * 0.073, 1.276, -0.128],
+      ],
+      [
+        [s * 0.15, 1.093, -0.078],
+        [s * 0.138, 1.029, -0.119],
+        [s * 0.122, 0.981, -0.151],
+      ],
+    ]) {
+      tube(torso, path, 0.007, trim)
+      panel(torso, path[0], [0.012, 0.029, 0.012], black, 0.003)
+    }
+    const wrist = [0.01 + s * 0.264, leading ? 0.925 : 0.912, leading ? -0.007 : -0.121]
+    const elbow = [0.012 + s * 0.266, 1.195, leading ? 0.045 : -0.008]
+    const shoulder = [0.012 + s * 0.198, 1.495, -0.018]
     const arm = limb(elbow, shoulder)
     tailored(
       arm,
       [
-        [-0.048, 0.07, 0.075],
-        [0.046, 0.079, 0.085],
-        [0.13, 0.089, 0.094],
-        [0.245, 0.095, 0.107],
-        [0.291, 0.074, 0.086],
-        [0.334, 0.027, 0.038],
-        [0.343, 0.001, 0.001],
+        [-0.052, 0.068, 0.066],
+        [0.037, 0.075, 0.086],
+        [0.118, 0.077, 0.087],
+        [0.245, 0.082, 0.101],
+        [0.299, 0.078, 0.096],
+        [0.335, 0.059, 0.075],
+        [0.36, 0.032, 0.045],
+        [0.369, 0.001, 0.001],
       ],
-      bone,
+      coat,
       0.006,
+      fabric,
+      24,
     )
-    band(arm, 0.016, 0.087, 0.095, 0.045, rubber, fabric)
-    band(arm, 0.164, 0.099, 0.11, 0.052, rust, fabric)
-    band(arm, 0.198, 0.101, 0.113, 0.009, black)
-    panel(arm, [s * 0.067, 0.238, 0], [0.079, 0.129, 0.17], bone, 0.032)
-    panel(arm, [s * 0.102, 0.238, 0], [0.018, 0.07, 0.082], black, 0.009)
-    panel(arm, [s * 0.113, 0.237, 0], [0.005, 0.031, 0.043], rust)
-    const wrist = [0.014 + s * 0.336, leading ? 0.858 : 0.895, leading ? 0.015 : -0.111]
+    tube(
+      arm,
+      [
+        [s * 0.078, 0.115, 0.013],
+        [s * 0.086, 0.185, 0.01],
+        [s * 0.078, 0.264, 0.013],
+      ],
+      0.004,
+      trim,
+    )
+    panel(arm, [s * 0.082, 0.235, 0.011], [0.007, 0.028, 0.014], black, 0.003)
+    if (leading) {
+      panel(arm, [s * 0.082, 0.205, 0.002], [0.014, 0.069, 0.073], trim, 0.007, fabric)
+      for (const dir of [-1, 1])
+        panel(arm, [s * 0.09, 0.206, dir * 0.011], [0.003, 0.024, 0.006], 0xebe0c9, 0.001, fabric, [
+          dir * 0.57,
+          0,
+          0,
+        ])
+    }
     const forearm = limb(wrist, elbow)
     tailored(
       forearm,
       [
-        [-0.01, 0.052, 0.05],
-        [0.046, 0.063, 0.069],
-        [0.147, 0.079, 0.084],
-        [0.214, 0.075, 0.079],
-        [0.268, 0.066, 0.072],
+        [-0.001, 0.053, 0.053],
+        [0.064, 0.066, 0.07],
+        [0.16, 0.073, 0.077],
+        [0.235, 0.072, 0.084],
+        [0.3, 0.068, 0.077],
       ],
-      canvas,
+      coat,
       0.006,
+      fabric,
+      24,
     )
-    band(forearm, 0.018, 0.071, 0.074, 0.046, black)
-    band(forearm, 0.042, 0.074, 0.076, 0.018, alloy, metal)
-    band(forearm, 0.065, 0.079, 0.082, 0.031, rust)
-    panel(forearm, [s * 0.062, 0.143, 0], [0.047, 0.118, 0.105], bone, 0.017)
-    const hand = pivot(body, wrist, [leading ? 0.06 : 0.21, -s * 0.23, -s * 0.12])
-    panel(hand, [0, -0.044, 0], [0.083, 0.122, 0.113], rubber, 0.034)
-    panel(hand, [s * 0.029, -0.053, 0], [0.042, 0.081, 0.107], canvas, 0.019)
-    panel(hand, [-s * 0.019, -0.083, -0.052], [0.04, 0.083, 0.042], black, 0.017, fabric, [
-      0.32,
+    band(forearm, 0.029, 0.066, 0.067, 0.045, trim, fabric)
+    band(forearm, 0.025, 0.067, 0.068, 0.014, black)
+    const hand = pivot(body, wrist, [leading ? 0.04 : 0.24, -s * 0.21, -s * 0.04])
+    panel(hand, [0, -0.044, 0], [0.076, 0.121, 0.107], black, 0.032)
+    panel(hand, [s * 0.019, -0.049, 0], [0.051, 0.083, 0.094], rubber, 0.024)
+    panel(hand, [-s * 0.024, -0.071, -0.049], [0.039, 0.081, 0.04], black, 0.018, fabric, [
+      0.34,
       0,
-      -s * 0.46,
+      -s * 0.38,
     ])
     for (let i = 0; i < 4; i++) {
-      const length = [0.081, 0.092, 0.087, 0.069][i]
+      const length = [0.077, 0.085, 0.082, 0.065][i]
       panel(
         hand,
-        [-s * 0.004, -0.082 - length / 2, -0.038 + i * 0.026],
-        [0.045, length, 0.025],
+        [-s * 0.007, -0.083 - length / 2, -0.036 + i * 0.024],
+        [0.037, length, 0.023],
         black,
         0.011,
         fabric,
-        [0, 0, -s * 0.42],
+        [0, 0, -s * 0.54],
       )
     }
     const [h, k, a, r] = [hip, knee, ankle, shoulder].map((p) => new T.Vector3(...p))
@@ -292,161 +336,181 @@ export function createExplorer(T, partner = false) {
     })
   }
 
-  // Life-support chassis, shock guards, spare tanks and two umbilical hoses.
-  const pack = pivot(torso, [0, 1.235, 0.203], [-0.027, 0, 0])
-  panel(pack, [0, 0, -0.035], [0.378, 0.478, 0.134], black, 0.029)
-  panel(pack, [0, 0, 0.011], [0.345, 0.466, 0.178], smoke, 0.022)
-  panel(pack, [0, 0.003, 0.02], [0.313, 0.465, 0.19], bone, 0.019)
-  panel(pack, [0, -0.153, 0.095], [0.325, 0.122, 0.081], rubber, 0.012)
-  panel(pack, [0, -0.025, 0.105], [0.27, 0.153, 0.03], smoke, 0.009)
-  panel(pack, [0, -0.025, 0.105], [0.262, 0.145, 0.042], canvas, 0.011)
-  panel(pack, [0, 0.169, 0.105], [0.26, 0.082, 0.04], black, 0.009)
-  for (let i = 0; i < 4; i++) panel(pack, [0, 0.143 + i * 0.017, 0.126], [0.238, 0.006, 0.009], smoke)
-  panel(pack, [0, 0.088, 0.113], [0.31, 0.047, 0.009], rust)
-  panel(pack, [0.096, 0.089, 0.119], [0.073, 0.024, 0.011], black, 0.003)
-  panel(pack, [0.096, 0.089, 0.126], [0.047, 0.01, 0.004], ice, 0, led)
-  // Unit number in stencil strip geometry. No fonts or texture downloads.
-  for (const [x, y, w, h, a] of [
-    [-0.036, 0.016, 0.046, 0.012],
-    [-0.036, -0.06, 0.046, 0.012],
-    [-0.058, -0.022, 0.012, 0.067],
-    [-0.014, -0.022, 0.012, 0.067],
-    partner ? [0.029, 0.007, 0.029, 0.012, 0.58] : [0.038, 0.016, 0.053, 0.012],
-    [0.04, -0.025, 0.013, 0.083, partner ? 0 : -0.42],
-  ])
-    panel(pack, [x, y, 0.127], [w, h, 0.003], partner ? bone : rubber, 0, shell, [0, 0, a ?? 0])
-  if (partner) {
-    for (const x of [-0.116, 0.116]) {
-      panel(pack, [x, -0.025, 0.133], [0.018, 0.112, 0.014], black, 0.004)
-      for (const y of [-0.06, -0.025, 0.01]) panel(pack, [x, y, 0.14], [0.01, 0.026, 0.004], ice, 0, led)
-    }
-  }
-  for (let i = 0; i < 7; i++)
-    panel(pack, [-0.042 + i * 0.014, -0.152, 0.136], [0.006, 0.051, 0.006], alloy, 0, metal)
+  // The chest fastening hugs the shell beneath the raised collar.
   for (const s of [-1, 1]) {
-    for (const level of [-0.074, 0.024]) {
-      panel(pack, [s * 0.112, level, 0.126], [0.009, 0.009, 0.004], smoke)
-    }
-    const bottle = pivot(pack, [s * 0.19, -0.02, 0.014])
-    band(bottle, 0, 0.046, 0.054, 0.322, alloy, metal)
-    band(bottle, 0, 0.047, 0.055, 0.252, canvas)
-    for (const end of [-1, 1]) {
-      band(bottle, end * 0.126, 0.049, 0.057, 0.041, black)
-      band(bottle, end * 0.164, 0.037, 0.042, 0.031, rubber)
-      panel(pack, [s * 0.147, end * 0.189, 0.11], [0.032, 0.083, 0.049], rubber, 0.009)
-      panel(pack, [s * 0.147, end * 0.195, 0.134], [0.022, 0.024, 0.01], alloy, 0.004, metal)
-    }
-    band(bottle, 0.067, 0.048, 0.057, 0.052, rust)
-    panel(pack, [s * 0.099, -0.154, 0.142], [0.042, 0.058, 0.025], smoke, 0.007, metal)
-    tube(
-      pack,
-      [
-        [s * 0.1, -0.15, 0.143],
-        [s * 0.108, -0.219, 0.166],
-        [s * 0.162, -0.299, 0.092],
-        [s * 0.223, -0.315, -0.07],
-        [s * 0.221, -0.213, -0.176],
-      ],
-      0.014,
-      black,
-    )
-    panel(pack, [s * 0.169, 0.234, 0.006], [0.05, 0.065, 0.05], black, 0.006)
-    const aerial = pivot(pack, [s * 0.169, 0.257, 0.007], [0, 0, -s * 0.2])
-    const length = s > 0 ? 0.346 : 0.125
-    band(aerial, length / 2, 0.0045, 0.0045, length, rubber)
-    band(aerial, length, 0.007, 0.007, 0.032, s > 0 ? rust : black)
+    const strap = [
+      [s * 0.123, 1.557, -0.003],
+      [s * 0.134, 1.531, -0.127],
+      [s * 0.145, 1.432, -0.14],
+      [s * 0.14, 1.284, -0.1],
+      [s * 0.145, 1.15, -0.076],
+    ]
+    for (let i = -2; i <= 2; i++)
+      tube(
+        torso,
+        strap.map(([x, y, z]) => [x + s * i * 0.006, y, z + i * 0.004]),
+        0.0047,
+        i === 2 || i === -2 ? black : rubber,
+      )
+    panel(torso, [s * 0.143, 1.348, -0.126], [0.05, 0.038, 0.014], black, 0.004, shell, [-0.24, -s * 0.44, 0])
+    panel(torso, [s * 0.143, 1.348, -0.134], [0.034, 0.017, 0.009], 0x59534b, 0.002, metal, [
+      -0.24,
+      -s * 0.44,
+      0,
+    ])
   }
-
-  band(torso, 1.487, 0.164, 0.156, 0.081, black)
-  band(torso, 1.529, 0.163, 0.16, 0.024, alloy, metal)
-  const head = pivot(torso, [0, 1.696, -0.008], [0.085, -0.34, 0.018])
-  add(head, new T.SphereGeometry(1, 32, 24).scale(0.188, 0.2, 0.198), bone, shell)
+  // The hood is cut in transverse sections. A raised brim and recessed face
+  // leave a deep shadow between the goggles and the outer storm shell.
+  const base = new T.Vector3(0.012, 1.598, -0.054)
+  const head = pivot(body, base.toArray())
+  const liner = new T.SphereGeometry(1, 32, 24).scale(0.094, 0.119, 0.093)
+  add(head, liner, black, fabric, [0, 0.136, -0.052])
+  const sections = [
+    [0.135, 0.001, 0.001, 0.132],
+    [0.127, 0.051, 0.08, 0.127],
+    [0.105, 0.083, 0.114, 0.129],
+    [0.055, 0.113, 0.149, 0.137],
+    [0.005, 0.12, 0.158, 0.14],
+    [-0.064, 0.118, 0.155, 0.147],
+    [-0.103, 0.112, 0.14, 0.15],
+    [-0.133, 0.098, 0.105, 0.146],
+    [-0.154, 0.09, 0.088, 0.147],
+    [-0.147, 0.083, 0.082, 0.144],
+    [-0.042, 0.067, 0.074, 0.154],
+  ]
+  const hood = new T.PlaneGeometry(1, 1, 56, sections.length - 1)
+  const attr = hood.attributes.position
+  const shade = new T.Float32BufferAttribute(new Float32Array(attr.count * 3), 3)
+  const row = []
+  for (let i = 0; i < attr.count; i++) {
+    const j = Math.floor(i / 57),
+      a = ((i % 57) * PI) / 28
+    const [z, w, h, mid] = sections[j]
+    const ripple = Math.min(1, w * 25) * (0.003 * sin(6 * a + z * 32) + 0.0016 * cos(11 * a - z * 19))
+    const x = (w + ripple) * cos(a),
+      y = mid + (h + ripple) * sin(a)
+    const brim = Math.max(0, sin(a)) ** 2 * Math.max(0, -z - 0.07) * 0.75
+    attr.setXYZ(i, x, y, z - brim)
+    const c = new T.Color(j === 10 ? black : j === 9 ? trim : coat).multiplyScalar(1 + ripple * 57)
+    shade.setXYZ(i, c.r, c.g, c.b)
+    if (j === 8) row.push([x, y, z - brim])
+  }
+  hood.setAttribute('color', shade)
+  hood.computeVertexNormals()
+  add(head, hood, coat, fabric)
+  tube(head, row, 0.005, trim)
   for (const s of [-1, 1]) {
-    const mount = pivot(head, [s * 0.174, -0.014, 0.013], [0, 0, (-s * PI) / 2])
-    band(mount, 0, 0.078, 0.078, 0.033, black)
-    band(mount, 0.021, 0.064, 0.064, 0.028, alloy, metal)
-    band(mount, 0.037, 0.055, 0.055, 0.018, bone)
-    band(mount, 0.047, 0.033, 0.033, 0.007, rust)
-    band(mount, 0.053, 0.021, 0.021, 0.008, rubber)
-    tube(
-      head,
-      [
-        [s * 0.121, -0.069, 0.098],
-        [s * 0.094, -0.142, 0.115],
-        [s * 0.073, -0.153, 0.154],
-        [s * 0.071, -0.209, 0.17],
-      ],
-      0.012,
-      black,
-    )
-    const side = []
-    for (let i = 0; i <= 10; i++) {
-      const a = -0.38 + i * 0.21
-      side.push([s * 0.084, sin(a) * 0.179, cos(a) * 0.178])
-    }
-    tube(head, side, 0.006, canvas, shell)
+    const points = sections
+      .slice(1, 9)
+      .map(([z, w, h, y]) => [s * w * 0.58, y + h * 0.808, z + 0.005 - Math.max(0, -z - 0.07) * 0.51])
+    tube(head, points, 0.002, trim)
   }
-  panel(head, [0, -0.04, 0.184], [0.137, 0.059, 0.033], rubber, 0.011)
-  panel(head, [0, -0.04, 0.203], [0.091, 0.012, 0.004], ice, 0, led)
-  panel(head, [0, 0.147, -0.13], [0.098, 0.04, 0.078], rubber, 0.009)
-  panel(head, [0, 0.151, -0.168], [0.077, 0.017, 0.006], bone, 0, led)
-
+  tailored(
+    head,
+    [
+      [0.036, 0.044, 0.063, -0.042],
+      [0.055, 0.073, 0.083, -0.045],
+      [0.074, 0.079, 0.089, -0.065],
+      [0.105, 0.077, 0.098, -0.058],
+      [0.134, 0.055, 0.082, -0.085],
+      [0.147, 0.003, 0.01, -0.089],
+    ],
+    0x393b39,
+    0.003,
+    fabric,
+    26,
+  )
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++)
+      panel(
+        head,
+        [s * (0.021 + i * 0.009), 0.091, -0.158 + i * 0.004],
+        [0.004, 0.012, 0.006],
+        black,
+        0.001,
+        metal,
+        [0, -s * 0.45, s * 0.18],
+      )
+  }
   const visor = visorMaterial(T)
-  if (partner) visor.color.setHex(0x095060)
-  // Increasing radii form a gasket, a gilt rim and the domed face shield.
   for (const [extent, radius, tint, material] of [
-    [1.14, 0.204, black, shell],
-    [1.05, 0.21, 0xb08542, metal],
-    [1, 0.214, 0xffffff, visor],
+    [1.24, 0.115, rubber, shell],
+    [1.076, 0.119, 0x51493e, metal],
+    [1, 0.122, 0xffffff, visor],
   ]) {
-    const lens = new T.PlaneGeometry(1, 1, 40, 26)
+    const lens = new T.PlaneGeometry(1, 1, 36, 14)
     const v = lens.attributes.position
     for (let i = 0; i < v.count; i++) {
       const x = v.getX(i) * 2,
         y = v.getY(i) * 2
-      const a = x * extent * 1.115 * (1 - 0.13 * y ** 6)
-      const b = y * extent * 0.622 * (1 - 0.22 * x ** 6) - 0.044
-      const bevel = material !== visor && Math.max(Math.abs(x), Math.abs(y)) === 1
-      const r = bevel ? radius - (material === shell ? 0.027 : 0.008) : radius
-      v.setXYZ(i, -r * sin(a) * cos(b), r * sin(b), -r * 1.093 * cos(a) * cos(b))
+      const a = x * extent * 1.008 * (1 - 0.084 * y ** 6)
+      const b = y * extent * 0.313 * (1 - 0.315 * x ** 6) + 0.18 * Math.exp(-x * x * 29) * Math.max(-y, 0)
+      const r = material !== visor && Math.max(Math.abs(x), Math.abs(y)) === 1 ? radius - 0.014 : radius
+      v.setXYZ(i, -r * sin(a) * cos(b), 0.148 + r * sin(b) + 0.006 * x * x, -0.054 - r * cos(a) * cos(b))
     }
     lens.computeVertexNormals()
     add(head, lens, tint, material)
   }
-
-  const collar = pivot(torso, [0, 1.487, 0], [0.046, 0, -0.093])
+  // A rigid head pivot follows the spine without changing the nine-bone walking rig.
+  const neck = pivot(spine, base.toArray())
+  const collar = pivot(torso, [0, 1.592, -0.021], [-0.248, 0, -0.082])
   tailored(
     collar,
     [
-      [-0.085, 0.148, 0.148],
-      [-0.043, 0.193, 0.178],
-      [-0.021, 0.204, 0.188],
-      [0.015, 0.188, 0.182],
-      [0.043, 0.196, 0.18],
-      [0.062, 0.145, 0.141],
+      [-0.112, 0.075, 0.075],
+      [-0.081, 0.149, 0.161],
+      [-0.061, 0.17, 0.177],
+      [-0.04, 0.155, 0.15],
+      [-0.018, 0.179, 0.18],
+      [0.011, 0.157, 0.155],
+      [0.027, 0.165, 0.166],
+      [0.049, 0.151, 0.151],
+      [0.067, 0.135, 0.131],
+      [0.069, 0.085, 0.085],
+      [0.071, 0.002, 0.002],
     ],
-    red,
+    coat,
     0.008,
+    fabric,
+    36,
   )
+  for (const side of [-1, 1]) {
+    tube(
+      torso,
+      [
+        [side * 0.056, 1.634, -0.158],
+        [side * 0.061, 1.6, -0.197],
+        [side * 0.067, 1.55, -0.19],
+        [side * 0.074, 1.484, -0.178],
+      ],
+      0.003,
+      black,
+    )
+    panel(torso, [side * 0.074, 1.484, -0.178], [0.009, 0.026, 0.009], 0x6a645a, 0.003, metal)
+  }
 
   root.updateMatrixWorld(true)
   const skeleton = new T.Skeleton(bones)
   body.updateMatrixWorld(true)
-  const batches = new Map()
+  const bodyParts = new Map(),
+    hoodParts = new Map()
   body.traverse((node) => {
     if (!node.isMesh) return
     const geometry = node.geometry.index ? node.geometry.toNonIndexed() : node.geometry
     geometry.applyMatrix4(node.matrixWorld)
     geometry.deleteAttribute('uv')
-    const size = geometry.attributes.position.count * 4
-    const indices = new Uint16Array(size),
-      weights = new Float32Array(size)
-    for (let i = 0; i < size; i += 4) {
-      indices[i] = node.userData.joint ?? 0
-      weights[i] = 1
+    const batches = node.parent === head ? hoodParts : bodyParts
+    if (batches === bodyParts) {
+      const size = geometry.attributes.position.count * 4
+      const indices = new Uint16Array(size),
+        weights = new Float32Array(size)
+      for (let i = 0; i < size; i += 4) {
+        indices[i] = node.userData.joint ?? 0
+        weights[i] = 1
+      }
+      geometry.setAttribute('skinIndex', new T.BufferAttribute(indices, 4))
+      geometry.setAttribute('skinWeight', new T.BufferAttribute(weights, 4))
     }
-    geometry.setAttribute('skinIndex', new T.BufferAttribute(indices, 4))
-    geometry.setAttribute('skinWeight', new T.BufferAttribute(weights, 4))
     if (!geometry.hasAttribute('color')) {
       const color = new T.Color(node.userData.tint)
       const data = new Float32Array(geometry.attributes.position.count * 3)
@@ -457,20 +521,27 @@ export function createExplorer(T, partner = false) {
     batches.get(node.material).push(geometry)
   })
   const dust = fabricTexture(T)
-  for (const [material, parts] of batches) {
-    const merged = mergeGeometries(parts)
-    if (material === shell || material === fabric) {
-      material.map = dust
-      weatherSuit(T, merged)
+  for (const batches of [bodyParts, hoodParts])
+    for (const [material, parts] of batches) {
+      const merged = mergeGeometries(parts)
+      if (material === shell || material === fabric) {
+        material.map = dust
+        weatherSuit(T, merged)
+      }
+      const rigid = batches === hoodParts
+      const mesh = rigid ? new T.Mesh(merged, material) : new T.SkinnedMesh(merged, material)
+      if (rigid) {
+        merged.translate(-base.x, -base.y, -base.z)
+        neck.add(mesh)
+      } else {
+        mesh.bind(skeleton, new T.Matrix4())
+        root.add(mesh)
+      }
+      mesh.frustumCulled = false
+      mesh.castShadow = true
+      mesh.receiveShadow = true
     }
-    const mesh = new T.SkinnedMesh(merged, material)
-    mesh.bind(skeleton, new T.Matrix4())
-    mesh.frustumCulled = false
-    mesh.castShadow = material !== led
-    mesh.receiveShadow = true
-    root.add(mesh)
-  }
-  const tails = [ribbon(T, spine, 0.986, 0.146, 0, partner), ribbon(T, spine, 0.669, 0.081, 1, partner)]
+  const wind = mantle(T, spine, coat, dust)
   root.userData.update = (seconds, phase = 0, dx = 0, dz = 0) => {
     const distance = Math.hypot(dx, dz)
     const traveled = distance * phase ** 2 * (3 - 2 * phase)
@@ -479,6 +550,12 @@ export function createExplorer(T, partner = false) {
     const weight = Math.max(0, Math.min(1, traveled * 6, (distance - traveled) * 6))
     const sway = spine.position.set(-0.022 * sin(cycle * PI * 2), -0.041 - 0.018 * cos(cycle * PI * 4), 0)
     sway.multiplyScalar(weight)
+    neck.position.y = base.y + 0.003 * sin(seconds * 1.91)
+    neck.rotation.set(
+      -0.026 + 0.026 * sin(seconds * 1.13),
+      -0.16 + 0.098 * sin(seconds * 0.85) + 0.025 * cos(seconds * 1.5),
+      0.018,
+    )
     const direction = new T.Vector3(dx, 0, dz).normalize()
     for (const [i, leg] of sides.entries()) {
       // Linear planted phase cancels forward motion. Swing phase lifts the toe.
@@ -513,7 +590,7 @@ export function createExplorer(T, partner = false) {
         ankle.clone().sub(knee).normalize(),
       )
     }
-    for (const wave of tails) wave(seconds)
+    wind(seconds)
   }
   root.userData.update(0)
   return root
@@ -551,7 +628,9 @@ function weatherSuit(T, geometry) {
     const joint = Math.max(0, 1 - Math.abs(y - 0.53) * 6) * 0.25
     const seam = Math.max(0, 1 - inset * 13) * Math.max(0, 1 - Math.abs(y - 0.8) * 2.4)
     const dust = Math.max(0, 1 - y * 1.7)
-    const shade = 1 - 0.42 * legs - 0.52 * seam - joint
+    const underHood = Math.max(0, 1 - Math.abs(y - 1.6) * 9) * Math.max(0, 1 - inset * 4)
+    const underArm = Math.max(0, 1 - Math.abs(y - 1.28) * 4) * Math.max(0, 1 - Math.abs(inset - 0.191) * 22)
+    const shade = 1 - 0.42 * legs - 0.52 * seam - joint - 0.44 * underHood - 0.47 * underArm
     color.setXYZ(
       i,
       color.getX(i) * shade,
@@ -561,38 +640,19 @@ function weatherSuit(T, geometry) {
   }
 }
 
-// An analytic reflection of the ridge and the crossing avoids six extra passes
-// for a live cube map. Match the sky to the warm, neutral or cool key light.
+// A small sky gradient on the goggle lens, without a live cube capture.
 function visorMaterial(T) {
-  const visor = new T.MeshPhongMaterial({ color: 0x673208, shininess: 82, specular: 0x513213 })
+  const visor = new T.MeshPhongMaterial({ color: 0x061217, specular: 0x60554a, shininess: 110 })
   visor.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <opaque_fragment>',
       `
-      vec3 ray = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
-      float coolness = 0.;
-      #if NUM_DIR_LIGHTS > 0
-        coolness = directionalLights[0].color.b / max(.001, directionalLights[0].color.r);
-      #endif
-      float moonlit = smoothstep(1., 1.5, coolness);
-      float daylight = smoothstep(.36,.68,coolness) * (1.-moonlit);
-      float ridge = .105 + .054*sin(ray.x*13.) + .032*sin(ray.x*25. + ray.z*18.) + .013*cos(ray.x*67.);
-      float sky = smoothstep(ridge-.016, ridge+.016, ray.y);
-      vec3 reflection = mix(vec3(.035,.009,.004), vec3(.89,.44,.12), sky);
-      reflection += vec3(.31,.105,.03) * exp(-abs(ray.y)*7.);
-      reflection *= exp(-max(ray.y,0.)*2.5);
-      reflection = mix(reflection, reflection.bgr * .7, moonlit);
-      vec3 sun = normalize(vec3(.052,.061 + daylight*.48,-.99));
-      float d = length(ray-sun);
-      reflection += (1.-moonlit) * vec3(1.,.62,.2) * (exp(-d*7.) + 4.*exp(-d*36.));
-      vec3 portal = ray - normalize(vec3(10.,1.2,-23.));
-      float arc = abs(length(portal)-.205);
-      if (ray.y > -.065 && (portal.x < 0. || portal.y < .145 || portal.y > .181)) {
-        reflection *= .14 + .86 * smoothstep(.012,.026,arc);
-        reflection += vec3(1.,.58,.25) * exp(-abs(length(portal)-.188)*170.);
-      }
-      float rim = pow(1. - clamp(dot(normal, normalize(vViewPosition)),0.,1.), 4.);
-      outgoingLight = outgoingLight * .42 + reflection * (.35 + reflectedLight.indirectDiffuse * 2.) + rim*.28;
+      vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+      float ridge=.093+.052*sin(11.*ray.x)+.029*cos(ray.x*24.+ray.z*17.)+.012*sin(ray.x*52.);
+      float sky=smoothstep(ridge-.098,ridge+.041,ray.y)*exp(-4.*abs(ray.y));
+      float rim=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
+      outgoingLight+=vec3(.061,.111,.128)*sky+vec3(.035,.09,.11)*rim;
+      outgoingLight+=vec3(.13,.062,.023)*exp(-abs(ray.y)*17.)*max(0.,-ray.z);
       #include <opaque_fragment>
     `,
     )
@@ -600,50 +660,53 @@ function visorMaterial(T) {
   return visor
 }
 
-// World time is supplied by the timeline, so a scrub or export reproduces a pose.
-function ribbon(T, root, length, width, layer, partner) {
-  const geometry = new T.PlaneGeometry(1, 1, 42, 6)
-  const pos = geometry.attributes.position,
-    uv = geometry.attributes.uv
-  const colors = []
-  for (let i = 0; i < pos.count; i++) {
-    const hem = Math.abs(uv.getY(i) - 0.5) > 0.47
-    const color = new T.Color(partner ? (layer ? 0x09a5c2 : 0x22f1fa) : layer ? 0xdf1e07 : 0xff320b)
-    color.multiplyScalar((hem ? 0.64 : 1) * Math.min(1, 0.49 + 1.8 * uv.getX(i)))
-    colors.push(color.r, color.g, color.b)
-  }
-  geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  const mat = new T.MeshStandardMaterial({
-    side: T.DoubleSide,
+// A weather cape hangs from the yoke. Folds propagate downwind, with the
+// windward seam anchored while the leeward hem can swing away from the body.
+function mantle(T, spine, color, swatch) {
+  const geometry = new T.PlaneGeometry(1, 1, 38, 44)
+  const { position, uv } = geometry.attributes
+  const fabric = new T.MeshLambertMaterial({
+    color,
     vertexColors: true,
-    roughness: 0.96,
-    emissive: partner ? 0x002b35 : 0x540400,
+    side: T.DoubleSide,
+    map: swatch,
   })
-  const mesh = new T.Mesh(geometry, mat)
+  const shades = []
+  for (let i = 0; i < uv.count; i++) {
+    const u = uv.getX(i),
+      v = uv.getY(i)
+    const hem = Math.min(u, 1 - u, v) < 0.017
+    const c =
+      (hem ? 0.49 : 0.94) *
+      (0.33 + 0.67 * Math.min(1, 4 * (1 - v))) *
+      (0.86 + 0.14 * Math.sin(20 * u - 3 * v))
+    shades.push(c, c, c)
+    uv.setXY(i, u * 2, v * 3)
+  }
+  geometry.setAttribute('color', new T.Float32BufferAttribute(shades, 3))
+  const mesh = new T.Mesh(geometry, fabric)
   mesh.castShadow = mesh.receiveShadow = true
   mesh.frustumCulled = false
-  root.add(mesh)
-  return (t) => {
-    for (let i = 0; i < pos.count; i++) {
-      const u = uv.getX(i),
-        v = uv.getY(i) - 0.5
-      const phase = u * 9.8 - t * 3.5 + 0.36 * layer
-      const wave = u * Math.sin(phase)
-      const twist = 0.2 + 0.77 * Math.sin(phase * 0.82) + layer * 0.12
-      const edge = v * width * (0.56 + Math.sin(u * 2.8) * 0.47)
-      const tip = u ** 9 * (v * 0.09 - 0.024 * Math.cos(17 * v))
-      pos.setXYZ(
-        i,
-        -0.105 - u * length + tip + edge * 0.15,
-        1.506 - u * (0.131 + layer * 0.184) + wave * 0.086 + edge * Math.cos(twist),
-        0.123 +
-          u * (0.23 + layer * 0.12) +
-          u * 0.079 * Math.cos(phase) +
-          edge * Math.sin(twist) +
-          0.012 * Math.sin(phase + 11 * v),
-      )
+  spine.add(mesh)
+  return (seconds) => {
+    for (let i = 0; i < position.count; i++) {
+      const u = uv.getX(i) / 2,
+        v = 1 - uv.getY(i) / 3
+      const t = seconds * 2.4,
+        wave = v * 7.7 + u * 4.9 - t
+      const fold = Math.sin(21 * u + v * 7 + 1.34 * Math.sin(wave)) + 0.41 * Math.sin(u * 36 + wave)
+      const loose = v ** 1.7 * (0.52 + u * 0.48)
+      const x = (u - 0.5) * (0.286 + v * 0.32) + loose * (0.382 + 0.068 * Math.sin(wave))
+      const y =
+        1.571 - 0.9 * v + loose * (0.14 + 0.065 * Math.cos(wave) + 0.033 * fold) - 0.1 * (u - 0.5) ** 2
+      const z =
+        0.088 +
+        0.086 * Math.min(1, v * 8) +
+        (0.016 + 0.046 * v) * fold +
+        loose * (0.28 + 0.077 * Math.cos(wave))
+      position.setXYZ(i, x, y, z)
     }
-    pos.needsUpdate = true
+    position.needsUpdate = true
     geometry.computeVertexNormals()
   }
 }

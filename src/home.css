@@ -673,9 +673,9 @@ body.atHome {
 #lpReel video {
   width: 100%;
   display: block;
-  max-height: 88svh;
+  max-height: calc(92svh - 58px);
 }
-#home #lpReel button {
+#home #lpReel > button {
   position: absolute;
   z-index: 2;
   top: 14px;
@@ -687,6 +687,20 @@ body.atHome {
   color: white;
 }
 
+#lpReel > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  color: var(--mute);
+  background: var(--panel);
+  font-size: 14px;
+}
+#home #lpReel [data-scene] {
+  color: var(--signal);
+  min-height: 38px;
+}
 #lpReel[open] {
   display: block;
 }
