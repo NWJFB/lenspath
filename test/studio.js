@@ -39,6 +39,13 @@ try {
   const noScroll = async () =>
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
   await p.goto(url)
+  if (url.startsWith('file:')) {
+    // The player and timeline share the same two embedded MP4s.
+    const movies = await p.evaluate(() =>
+      document.querySelector('script:not([type])').text.match(/data:video\/mp4;base64,/g),
+    )
+    assert.equal(movies.length, 2)
+  }
   await p.waitForFunction(() => document.querySelector('#heroLens img')?.naturalWidth > 0)
   await noScroll()
   assert.equal(

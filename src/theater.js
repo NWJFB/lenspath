@@ -273,9 +273,9 @@ export function tour(onEdit) {
   function ensure() {
     if (!loading)
       loading = (async () => {
-        let src = ARC_FILM
+        let src = GALLERY.arcFilm
         if (WEB_BUILD) {
-          const r = await fetch(ARC_FILM, { mode: 'same-origin' })
+          const r = await fetch(GALLERY.arcFilm, { mode: 'same-origin' })
           if (!r.ok) throw Error('Clip is unavailable')
           src = URL.createObjectURL(await r.blob())
         }

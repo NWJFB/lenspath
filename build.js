@@ -103,7 +103,9 @@ for (const id of [
 ]) {
   gallery[id] = await media('cover-' + id + '.webp', 'image/webp')
 }
-const showreel = await media('showreel.mp4', 'video/mp4')
+// esbuild inlines string defines at every use. Share each film through the gallery object.
+gallery.reel = await media('showreel.mp4', 'video/mp4')
+gallery.arcFilm = await media('arc.mp4', 'video/mp4')
 const { outputFiles } = await build({
   entryPoints: ['src/main.js'],
   bundle: true,
@@ -115,8 +117,6 @@ const { outputFiles } = await build({
     RELEASE_LINKS: JSON.stringify(web && process.argv.includes('--downloads')),
     ICONS: JSON.stringify(icons),
     GALLERY: JSON.stringify(gallery),
-    REEL: JSON.stringify(showreel),
-    ARC_FILM: JSON.stringify(await media('arc.mp4', 'video/mp4')),
   },
   legalComments: 'inline',
 })

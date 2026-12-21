@@ -263,7 +263,7 @@ export function setupHome({ pause, apply, activate, get, close, notify }) {
   function play() {
     if (!video.src) {
       video.poster = GALLERY.glacier
-      video.src = REEL
+      video.src = GALLERY.reel
     }
     reel.showModal()
     video.currentTime = 0
