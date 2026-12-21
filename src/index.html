@@ -18,20 +18,22 @@
   <span class="sep"></span>
   <button id="file" title="项目菜单"><i data-i="folder"></i><strong id="title">雨夜接头</strong><i data-i="chevron-down"></i></button>
   <span class="grow"></span>
-  <div id="toolbar">
+  <nav id="toolbar" aria-label="创作工具">
   <button id="openScript"><i data-i="script"></i>剧本</button>
   <button id="openRef" title="拆镜、参考帧和提示词"><i data-i="movie"></i>自动拉片</button>
-  <button id="openLab" title="参考视频转三维动作白模"><i data-i="video"></i><span>视频转白模</span></button>
+  <button id="openShotWall"><i data-i="layout-cards"></i>分镜墙</button>
+  <button id="openTakes" title="并排对比三种拍法"><i data-i="columns-3"></i>一镜三拍</button>
+  <button id="openMulti" title="四路机位同步试剪"><i data-i="video"></i>多机位</button>
+  <button id="openLab" title="参考视频转三维动作白模"><i data-i="cube"></i>视频转白模</button>
   <button id="openFinish"><i data-i="color-filter"></i>调色</button>
   <button id="openDraw"><i data-i="brush"></i>画板</button>
   <button id="openEdit"><i data-i="scissors"></i>多轨剪辑</button>
   <button id="openAnimatic" hidden>样片剪辑</button>
   <button id="openMatch" hidden>参考图配色</button><button id="openWorkflow" hidden>ComfyUI 任务包</button>
   <button id="openMusicCut" hidden>音乐卡点</button><button id="openPhotoMove" hidden>照片运镜</button>
-  <button id="openShotWall" hidden>分镜墙</button>
-  </div>
+  </nav>
   <button id="openFinder" hidden>导演取景器</button><button id="openNotes" hidden>连续性手册</button><button id="openShelf" hidden>资料库</button>
-  <button id="openSearch" aria-label="全部工具" title="全部工具 (Ctrl+K)"><i data-i="layout-grid"></i><span>工具</span></button>
+  <button id="openSearch" aria-label="全部工具" title="全部工具 (Ctrl+K)"><i data-i="layout-grid"></i><span>工具</span><kbd>Ctrl K</kbd></button>
   <span class="sep tools"></span>
   <button id="undo" title="撤销 (Ctrl+Z)" data-i="arrow-back-up" disabled></button>
   <button id="redo" title="重做 (Ctrl+Shift+Z)" data-i="arrow-forward-up" disabled></button>
@@ -41,15 +43,15 @@
 <main>
   <section class="stage" id="stage" aria-label="三维预览和播放">
     <div class="stagebar">
-      <span class="live"></span><strong>3D 取景器</strong><span class="sep"></span><span id="shotLabel"></span>
+      <span class="live"></span><strong>监看</strong><span class="sep"></span><span id="shotLabel"></span>
       <span class="grow"></span>
-      <button id="openTakes" title="并排对比三种拍法"><i data-i="columns-3"></i>一镜三拍</button>
-      <button id="openMulti" title="四路机位同步试剪"><i data-i="video"></i>多机位</button>
+      <label id="onionTools" hidden><span id="onionSource"></span><input type="range" id="onionMix" aria-label="前镜不透明度" min="0" max="100" value="40"><output for="onionMix" id="onionAmount"></output></label>
       <label class="aspect scene"><i data-i="cube"></i><span id="venue"></span><i data-i="chevron-down"></i>
 <select id="set" aria-label="切换场景"><option value="city">霓虹天台</option><option value="villa">海岸客厅</option><option value="orbital">星际回廊</option><option value="desert">荒漠星门</option><option value="studio">动作棚</option></select></label>
       <label class="aspect"><i data-i="aspect-ratio"></i><span id="ratio">16:9</span><i data-i="chevron-down"></i>
         <select id="aspect" aria-label="项目画幅"><option>16:9</option><option>2.39:1</option><option>9:16</option><option>1:1</option></select>
       </label>
+      <button id="onion" title="叠加上一镜最后一帧 (O)" aria-label="前镜叠影" aria-pressed="false" aria-controls="onionTools" disabled><i data-i="stack-2"></i><span>叠影</span></button>
       <button id="safe" title="安全框 (S)" aria-pressed="false" data-i="focus-centered"></button>
       <button id="grid" title="三分线 (G)" aria-pressed="false" data-i="grid-3x3"></button>
       <button id="capture" title="导出当前画面 (PNG)" data-i="camera"></button>
@@ -88,10 +90,10 @@
   </section>
   <aside>
     <section class="director">
-      <div class="line"><i class="accent" data-i="sparkles"></i><h2>AI 分镜</h2><button id="switchMode" title="切换运镜描述和双人对白">写对白</button><span class="grow"></span><button id="example">换个示例<i data-i="refresh"></i></button></div>
+      <div class="line"><i class="accent" data-i="sparkles"></i><h2>文字分镜</h2><button id="switchMode" title="切换运镜描述和双人对白">写对白</button><span class="grow"></span><button id="example">换个示例<i data-i="refresh"></i></button></div>
       <div class="compose">
         <textarea id="brief" aria-label="用中文或英文描述运镜" rows="3" maxlength="1200" placeholder="描述一组镜头，用分号或换行分隔…">夜景，远景缓慢推进 5 秒；从侧面环绕主角 4 秒；最后用 85mm 正面特写定格 3 秒。</textarea>
-        <div class="line"><small id="modeHint">本地推理</small><span class="grow"></span><button id="generate" class="primary"><i data-i="wand"></i>生成分镜</button></div>
+        <div class="line"><small id="modeHint">替换当前序列 · 可撤销</small><span class="grow"></span><button id="generate" class="primary"><i data-i="wand"></i>生成分镜</button></div>
       </div>
       <div id="feedback" hidden></div>
     </section>
@@ -163,6 +165,6 @@
 <input type="file" id="input" accept=".json,.zip" hidden>
 <input type="file" id="glb" accept=".glb" hidden><div id="toast" hidden role="status"></div>
 <noscript>使用 Lenspath 需要 JavaScript 和 WebGL 2。</noscript>
-<template id="heroArt"><img class="current" src="<!--hero-->" alt="红披风的旅人在沙丘上眺望日食" width="1672" height="941" fetchpriority="high"></template>
+<template id="heroArt"><img id="lpGlass" class="current" src="<!--hero-->" alt="探险者在冰川间遥望橙红色的光环" width="1942" height="809" fetchpriority="high"></template>
 <!--bundle-->
 </body></html>

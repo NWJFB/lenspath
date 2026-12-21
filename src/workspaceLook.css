@@ -1,12 +1,17 @@
 /* The viewer is deliberately neutral. No filtering or transitions on rendered frames. */
 body > header,
 body > main {
-  --muted: #aaaab1;
-  --mute: #b6b6bc;
+  --muted: #a7afb0;
+  --mute: #adb6b7;
   --stroke: #ffffff17;
-  --lime: #78baff;
+  --lime: var(--signal, #ff7445);
+  --warm: #ffac86;
+  --glow: #ff74451c;
+  --fg: #f6f5f1;
+  --rail: 76px;
   --soft: #ffffff0e;
-  --panel: #1b1b1d;
+  --panel: #15191a;
+  color: var(--fg);
   --mono: 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
   font-family:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI',
@@ -32,8 +37,8 @@ body > :is(main, header) button:active:not(:disabled) {
   transform: scale(0.966);
 }
 body > header {
-  background: #1b1b1d;
-  border-bottom-color: #000;
+  background: #0c0e0f;
+  border-bottom-color: var(--stroke);
 }
 body > header #homeBtn {
   font:
@@ -46,6 +51,7 @@ body > header #homeBtn {
   gap: 7px;
 }
 body > header #homeBtn svg {
+  color: var(--lime);
   width: 22px;
   height: 22px;
 }
@@ -57,14 +63,22 @@ body > header #file strong {
   font-weight: 500;
 }
 body > header #toolbar {
-  background: none;
+  position: fixed;
+  inset: 54px auto 0 0;
+  width: var(--rail);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: #101314;
+  border-right: 1px solid var(--stroke);
   border-radius: 0;
-  padding: 0;
+  padding: 10px 6px;
+  flex-direction: column;
+  gap: 3px;
 }
 body > header #toolbar button,
 body > header #openSearch {
   background: transparent;
-  color: #d6d6da;
+  color: #cbd1cf;
   font-weight: 500;
   border: 0;
   margin: 0;
@@ -73,18 +87,42 @@ body > header #openSearch {
 }
 body > header #toolbar button:hover,
 body > header #openSearch:hover {
-  color: white;
-  background: #ffffff15;
+  color: var(--warm);
+  background: var(--glow);
+}
+body > header #toolbar button {
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  gap: 6px;
+  height: clamp(52px, 9.5vh, 72px);
+  color: #c6cecd;
+  font-size: 11px;
+}
+body > header #toolbar button i {
+  display: flex;
+}
+body > header #toolbar svg {
+  width: 21px;
+  height: 21px;
+}
+body > header #openSearch kbd {
+  color: var(--mute);
+  padding: 3px 5px;
+  font: 11px/1.1 var(--mono);
+  border: 1px solid var(--stroke);
+  border-radius: 5px;
 }
 body > header #export {
-  color: #161617;
-  background: #f5f5f7;
+  color: #180e08;
+  background: var(--lime);
+  border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
   min-height: 33px;
 }
 body > header #export:hover:not(:disabled) {
-  background: #fff;
+  background: #ff9269;
   color: #090909;
   box-shadow: 0 0 0 3px #ffffff17;
 }
@@ -92,31 +130,27 @@ body > header #export:hover:not(:disabled) {
   body > header {
     height: 54px;
   }
-  body > header .grow {
-    flex: none;
+  body > header #homeBtn span,
+  body > header #openSearch span {
+    display: inline;
   }
-  body > header #openSearch {
-    margin-right: auto;
-  }
-  body > header #toolbar {
-    margin: 0 3px 0 auto;
-  }
-  body > header #toolbar button,
-  body > header #openSearch {
-    padding-inline: clamp(6px, calc(2.5vw - 18px), 12px);
+  body > header #file {
+    max-width: 35%;
   }
   body > main {
+    padding-left: var(--rail);
     height: calc(100% - 54px);
     grid-template-columns: minmax(0, 1fr) clamp(320px, 24vw, 386px);
     grid-template-rows: minmax(0, 1fr) clamp(162px, 20.8vh, 224px);
   }
   body > main .stage:not(.expand),
   body > main .board {
-    padding-inline: clamp(13px, 1.45vw, 26px);
+    padding-inline: clamp(10px, 1.1vw, 22px);
   }
 }
 body > main .stage {
-  background: #0e0e10;
+  background: #0c0e0f;
+  container-type: inline-size;
 }
 body > main .stage.expand {
   background: #050505;
@@ -135,7 +169,8 @@ body > main .stagebar strong {
   font-weight: 560;
   color: #ebebed;
 }
-body > main .stagebar :is(.aspect, #openMulti, #openTakes) {
+body > main .stagebar .aspect,
+body > main .stagebar button:where(#onion) {
   font-size: 12px;
   white-space: nowrap;
   color: #c9c9cf;
@@ -145,22 +180,70 @@ body > main .stagebar .aspect {
   background: #ffffff0c;
   border-radius: 8px;
 }
-body > main .stagebar :is(.aspect, #openMulti, #openTakes):hover {
+body > main .stagebar :is(.aspect, #onion:enabled[aria-pressed='false']):hover {
   color: white;
   background: #ffffff1c;
 }
-body > main .stagebar button[aria-pressed='true'],
+body > main #stage .stagebar button[aria-pressed='true'],
 body > main #loop[aria-pressed='true'] {
-  color: #95ccff;
-  background: #087dff30;
+  color: var(--warm);
+  background: var(--glow);
 }
 body > main #matte {
-  background: #060608;
-  border-radius: 10px;
+  background: #050607;
+  border-radius: 5px;
   box-shadow: 0 0 0 1px #ffffff0b;
+}
+#onionLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#onionTools {
+  display: flex;
+  align-items: center;
+  flex: 0 1 225px;
+  gap: 10px;
+  margin-right: 12px;
+  font: 12px var(--mono);
+  white-space: nowrap;
+}
+#onionMix {
+  height: 39px;
+}
+#onionAmount {
+  color: var(--warm);
+  text-align: right;
+  min-width: 4ch;
+}
+@container (max-width: 770px) {
+  #stage .stagebar:has(#onionTools:not([hidden])) .aspect {
+    display: none;
+  }
+}
+@container (max-width: 415px) {
+  #onionTools {
+    gap: 6px;
+    margin-right: 6px;
+    font-size: 11px;
+  }
+}
+@container (max-width: 345px) {
+  #onionAmount {
+    display: none;
+  }
+}
+@container (max-width: 290px) {
+  #onionSource {
+    display: none;
+  }
 }
 body > main #readout {
   font-size: 11px;
+  top: 6.3%;
+  bottom: auto;
   padding: 4px 9px;
   border-radius: 7px;
   background: #08080980;
@@ -170,15 +253,20 @@ body > main .transport {
   height: 49px;
 }
 body > main #play {
-  background: transparent;
-  color: white;
+  background: var(--fg);
+  color: #111414;
+  border-radius: 50%;
 }
 body > main #play svg {
   width: 19px;
   height: 19px;
 }
 body > main #play:hover {
-  background: #ffffff1c;
+  background: var(--lime);
+  color: #111414;
+}
+body > main #current {
+  color: var(--warm);
 }
 body > main #cuts b {
   background: #bdbdc5;
@@ -199,22 +287,22 @@ body > main input[type='range']:active::-webkit-slider-thumb {
   transform: scale(1.34);
 }
 body > main .board {
-  background: #19191b;
-  border-top-color: #030304;
+  background: #15191a;
+  border-top-color: var(--stroke);
 }
 body > main .boardbar {
   height: 42px;
 }
 body > main .boardbar > i {
-  color: #b6b6bc;
+  color: var(--lime);
 }
 body > main #check {
   color: #d0d0d4;
 }
 body > main #strip {
-  --shot-width: clamp(120px, min(14.6vw, 19.4vh, calc((clamp(162px, 20.8vh, 224px) - 84px) * 16 / 9)), 212px);
+  --shot-width: clamp(120px, min(13.1vw, 19.4vh, calc((clamp(162px, 20.8vh, 224px) - 84px) * 16 / 9)), 212px);
   padding: 4px 3px 8px;
-  gap: clamp(10px, 1vw, 18px);
+  gap: 10px;
   scrollbar-color: #ffffff26 transparent;
   overscroll-behavior-x: contain;
 }
@@ -228,13 +316,16 @@ body > main #strip .card:active {
 }
 body > main #strip .still {
   border: 0;
-  border-radius: 8px;
+  border-radius: 5px;
   outline: 2px solid transparent;
   outline-offset: 1px;
   transition:
     outline-color 170ms,
     transform 220ms,
     box-shadow 200ms;
+}
+body > main #strip img:not([src]) {
+  visibility: hidden;
 }
 body > main #strip .card.selected .still {
   outline-color: var(--lime);
@@ -254,8 +345,9 @@ body > main #strip .still :is(span, small) {
   padding: 2px 5px;
 }
 body > main #strip .selected .still span {
-  background: #f5f5f7;
+  background: var(--lime);
   color: #141415;
+  font-weight: 700;
 }
 body > main #strip .card .line {
   margin-top: 7px;
@@ -265,7 +357,7 @@ body > main #strip .card strong {
   color: #dddddf;
 }
 body > main #strip .card.selected strong {
-  color: white;
+  color: var(--warm);
   font-weight: 600;
 }
 body > main #strip .card em {
@@ -273,8 +365,8 @@ body > main #strip .card em {
   font-size: 11px;
 }
 body > main #add {
-  border: 1px solid #ffffff14;
-  border-radius: 8px;
+  border: 1px dashed #ffffff42;
+  border-radius: 5px;
   background: #ffffff07;
   height: calc(var(--shot-width) * 9 / 16);
   max-height: none;
@@ -284,7 +376,7 @@ body > main #add:hover {
 }
 /* Inspector and segmented controls. */
 body > main aside {
-  border-left-color: #020203;
+  border-left-color: var(--stroke);
   scrollbar-color: #ffffff30 transparent;
 }
 body > main aside h2 {
@@ -309,25 +401,30 @@ body > main .director .line #switchMode:hover {
   background: #ffffff1a;
 }
 body > main .compose {
-  background: #111113;
+  background: #0c0e0f;
   border-color: #ffffff1c;
-  border-radius: 13px;
+  border-radius: 9px;
   padding: 11px 12px;
   margin-top: 10px;
 }
 body > main #brief {
+  height: auto;
+  font-family: inherit;
   font-size: 13px;
   line-height: 1.62;
-  color: #f0f0f2;
+  color: #f6f5f1;
 }
 body > main #generate {
-  background: #0071e3;
-  border-radius: 18px;
+  background: var(--lime);
+  color: #180e08;
+  border-radius: 7px;
+  white-space: nowrap;
   padding-inline: 13px;
   min-height: 30px;
 }
 body > main #generate:hover:not(:disabled) {
-  background: #097cef;
+  background: #ff9269;
+  color: #180e08;
 }
 body > main aside > .tabs {
   display: grid;
@@ -335,8 +432,11 @@ body > main aside > .tabs {
   gap: 0;
   padding: 3px;
   margin: 14px 17px 0;
-  position: relative;
-  background: #101012;
+  position: sticky;
+  top: 9px;
+  z-index: 1;
+  box-shadow: 0 0 0 9px var(--panel);
+  background: #0c0e0f;
   border-radius: 11px;
 }
 body > main aside > .tabs::before {
@@ -345,7 +445,7 @@ body > main aside > .tabs::before {
   inset: 3px auto 3px 3px;
   width: calc((100% - 6px) / 3.2);
   border-radius: 8px;
-  background: #39393d;
+  background: #352720;
   box-shadow:
     inset 0 1px #ffffff18,
     0 1px 3px #0003;
@@ -362,7 +462,8 @@ body > main aside > .tabs button {
   background: none;
 }
 body > main aside > .tabs button:is([aria-pressed='true'], :hover) {
-  color: #fff;
+  color: var(--warm);
+  background: none;
 }
 body > main .tabs svg {
   height: 15px;
@@ -373,7 +474,7 @@ body > main .number,
 body > main .field,
 body > main #actor {
   border-radius: 8px;
-  background: #ffffff0c;
+  background: #202427;
   border: 1px solid #ffffff09;
 }
 body > main :is(.compose, .name, .number, .field, #actor) {
@@ -382,14 +483,14 @@ body > main :is(.compose, .name, .number, .field, #actor) {
     border-color 180ms;
 }
 body > main :is(.compose, .name, .number, .field, #actor):focus-within {
-  border-color: #69b0ff;
-  box-shadow: 0 0 0 3px #208bff26;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px var(--glow);
 }
 body > main .name input {
   height: 31px;
 }
 body > main :is(#lensLaunch, #notesLaunch) {
-  color: #8dc4ff;
+  color: var(--warm);
   background: transparent;
 }
 body > main :is(#lensLaunch, #notesLaunch):hover {
@@ -411,9 +512,9 @@ body > main :is(#motions, #lights) button:hover {
   background: #ffffff1a;
 }
 body > main :is(#motions, #lights) button[aria-pressed='true'] {
-  color: #abd5ff;
-  background: #0a84ff29;
-  border-color: #67afff44;
+  color: var(--warm);
+  background: var(--glow);
+  border-color: #ff744544;
 }
 body > main :is(#motions, #lights) svg {
   height: 16px;
@@ -424,8 +525,8 @@ body > main #keys button {
   background: #ffffff0e;
 }
 body > main #keys button[aria-pressed='true'] {
-  color: #acd8ff;
-  background: #0a84ff29;
+  color: var(--warm);
+  background: var(--glow);
 }
 body > main .parameter .number {
   height: 27px;
@@ -485,9 +586,9 @@ body > main :is(#cameraPanel, #actorPanel):not([hidden]) {
     gap: 2px;
     flex-wrap: nowrap;
   }
-  body > header :is(.sep, .wide, #help, #file i:first-child),
+  body > header :is(.sep, .wide, #help, #file i:first-child, kbd),
   body > header #toolbar,
-  body > main .stagebar :is(#shotLabel, .live, .sep, strong, #openMulti, #openTakes) {
+  body > main .stagebar :is(#shotLabel, .live, .sep, strong, #onion span) {
     display: none;
   }
   body > header :is(#homeBtn, #undo, #redo, #openSearch, #file) {
@@ -512,7 +613,7 @@ body > main :is(#cameraPanel, #actorPanel):not([hidden]) {
     flex: 1;
   }
   body > header #openSearch {
-    color: #b4d9ff;
+    color: var(--warm);
     margin: 0;
   }
   body > header #openSearch span {
@@ -522,7 +623,7 @@ body > main :is(#cameraPanel, #actorPanel):not([hidden]) {
     min-height: 36px;
     padding-inline: 12px;
     margin-left: 4px;
-    border-radius: 18px;
+    border-radius: 9px;
     white-space: nowrap;
   }
   body > main {
@@ -533,7 +634,7 @@ body > main :is(#cameraPanel, #actorPanel):not([hidden]) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     padding: 0 var(--ws-right) 0 var(--ws-left);
-    background: #171719;
+    background: #15191a;
     --ws-edge: clamp(10px, 3vw, 18px);
   }
   body > main .stage:not(.expand) {
@@ -584,6 +685,10 @@ body > main :is(#cameraPanel, #actorPanel):not([hidden]) {
     gap: 5px;
     font-size: 13px;
   }
+  body > main #play {
+    color: var(--fg);
+    background: transparent;
+  }
   body > main .aspect select {
     height: 100%;
     font-size: 16px;
@@ -595,6 +700,7 @@ body > main :is(#cameraPanel, #actorPanel):not([hidden]) {
   body > main #scrub {
     height: 44px;
   }
+  body > main #onionMix::-webkit-slider-thumb,
   body > main #scrub::-webkit-slider-thumb,
   body > main aside input[type='range']::-webkit-slider-thumb {
     height: 17px;
@@ -617,25 +723,26 @@ body > main :is(#cameraPanel, #actorPanel):not([hidden]) {
     border-top: 1px solid #ffffff0a;
     container-type: inline-size;
   }
-  body > main .stage {
-    container-type: inline-size;
-  }
   @container (max-width: 390px) {
     body > main .transport #total {
       display: none;
     }
   }
-  @container (max-width: 365px) {
+  @container (max-width: 415px) {
     body > main #stage .stagebar .aspect i:first-child {
       display: none;
     }
   }
-  @container (max-width: 280px) {
+  @container (max-width: 350px) {
     body > main #stage .stagebar .aspect i:last-of-type {
       display: none;
     }
     body > main #stage .stagebar .aspect {
-      padding-inline: 6px;
+      padding-inline: 4px;
+      font-size: 12px;
+    }
+    body > main #stage .stagebar button {
+      min-width: 35px;
     }
   }
   body > main[data-pane='board'] #studioTray :is(#cameraPanel, #actorPanel, .tabs),
@@ -646,7 +753,7 @@ body > main :is(#cameraPanel, #actorPanel):not([hidden]) {
     display: none;
   }
   body > main .board {
-    background: #141416;
+    background: #111515;
     height: auto;
     padding-inline: var(--ws-edge);
   }
@@ -746,12 +853,13 @@ body > main :is(#cameraPanel, #actorPanel):not([hidden]) {
     margin: 0;
     width: fit-content;
     padding: 0;
+    box-shadow: none;
     background: transparent;
   }
   body > main aside > .tabs #loadModel {
     padding-inline: 10px;
-    color: #a1d0ff;
-    background: #087dff1f;
+    color: var(--warm);
+    background: var(--glow);
     border-radius: 24px;
   }
   body > main #studioDock {
@@ -759,7 +867,7 @@ body > main :is(#cameraPanel, #actorPanel):not([hidden]) {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 4px 5px calc(4px + var(--ws-bottom));
-    background: #121214;
+    background: #0c0e0f;
     border-top: 1px solid var(--stroke);
   }
   html[data-soft-keys] body:not(.atHome):has(#studioTray :focus) {
@@ -790,8 +898,8 @@ body > main :is(#cameraPanel, #actorPanel):not([hidden]) {
     height: 21px;
   }
   #studioDock button[aria-pressed='true'] {
-    color: #91caff;
-    background: #0a84ff22;
+    color: var(--warm);
+    background: var(--glow);
     font-weight: 600;
   }
   @container (max-width: 390px) {

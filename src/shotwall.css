@@ -1,9 +1,8 @@
 #shotWall {
   width: min(1410px, 96vw);
   height: min(880px, 94dvh);
-  background: #171719;
+  background: var(--bg);
   font-size: 14px;
-  --swBlue: #79baff;
 }
 #shotWall .lpBody,
 #shotWall #swInspector {
@@ -29,7 +28,7 @@
   flex: none;
   padding: 14px 22px;
   border-bottom: 1px solid var(--stroke);
-  background: #1d1d20;
+  background: var(--panel);
 }
 #shotWall #swStats {
   font-size: 13px;
@@ -41,7 +40,7 @@
   gap: 2px;
   padding: 3px;
   border-radius: 10px;
-  background: #101012;
+  background: var(--bg);
 }
 #shotWall #swPosition button {
   border-radius: 8px;
@@ -51,7 +50,7 @@
   background: none;
 }
 #shotWall #swPosition button[aria-pressed='true'] {
-  background: #444448;
+  background: var(--soft);
   color: white;
 }
 #shotWall .swDesk {
@@ -81,11 +80,11 @@
   gap: 0;
   padding: 0;
   overflow: hidden;
-  background: #28282c;
+  background: var(--soft);
   box-shadow: inset 0 0 0 1px #ffffff09;
   text-align: left;
-  border-radius: 13px;
-  color: #f5f5f7;
+  border-radius: 9px;
+  color: var(--fg);
   transition:
     background 150ms,
     box-shadow 150ms;
@@ -95,11 +94,11 @@
   -webkit-touch-callout: none;
 }
 #shotWall .swCard:hover {
-  background: #343439;
+  background: #2b3032;
 }
 #shotWall .swCard[aria-pressed='true'] {
-  background: #23364a;
-  box-shadow: 0 0 0 2px var(--swBlue);
+  background: var(--lp-wash);
+  box-shadow: 0 0 0 2px var(--lp-focus);
 }
 #shotWall .swPic {
   display: block;
@@ -179,7 +178,7 @@
 #shotWall #swInspector {
   padding: 22px 18px;
   gap: 14px;
-  background: #202023;
+  background: var(--panel);
   border-left: 1px solid var(--stroke);
   overflow: auto;
 }
@@ -192,7 +191,7 @@
   font-size: 12px;
 }
 #shotWall input {
-  background: #141417;
+  background: var(--bg);
   border: 1px solid #ffffff24;
   border-radius: 8px;
   padding: 8px 9px;
@@ -246,7 +245,7 @@
   font-size: 13px;
 }
 #shotWall #swCheck {
-  color: #94c4ff;
+  color: var(--lp-focus);
   flex: 1;
   min-width: 0;
 }
@@ -255,7 +254,7 @@
 }
 #shotWall #swCopy {
   font-size: 12px;
-  color: var(--swBlue);
+  color: var(--lp-focus);
   flex: none;
 }
 #shotWall #swPrompt {
@@ -265,7 +264,7 @@
   font-size: 13px;
   line-height: 1.75;
   color: #d9dae0;
-  background: #18181b;
+  background: var(--bg);
   resize: none;
   padding: 12px;
 }
@@ -287,11 +286,11 @@
 }
 #shotWall #swApply {
   padding-inline: 20px;
-  background: #0877e7;
-  color: white;
+  background: var(--lp-action);
+  color: var(--bg);
 }
 #shotWall #swApply:hover {
-  background: #1687fc;
+  background: var(--lp-hover);
 }
 @media (max-width: 1090px) {
   #shotWall #swGrid {

@@ -43,20 +43,13 @@ try {
       )
   }
   await page.goto(url + '#create')
-  await page.waitForFunction(() => document.querySelector('#labPic')?.naturalWidth > 0)
-  assert.equal(await page.locator('#lab').count(), 1)
-  assert.ok(
-    await page.locator('#create').evaluate((el) => el.clientWidth === document.documentElement.clientWidth),
-  )
+  await page.waitForSelector('#toolGrid [data-go=edit]')
   await snap('lab6')
   await screen(390)
   await snap('labMobile6')
   await screen(1440)
-  for (const name of ['musiccut', 'workflow', 'shotwall', 'photomove', 'match']) {
-    await page.click('#labPick [data-tool=' + name + ']')
-    assert.equal(await page.getAttribute('#labOpen', 'data-go'), name)
-  }
-  await page.click('#labOpen')
+  await page.locator('#steps button').last().click()
+  await page.click('#toolGrid [data-go=match]')
   await page.waitForSelector('#cmColors button')
   const before = await draft()
   await page.click('#cmChoices [data-key=rain]')
@@ -81,8 +74,8 @@ try {
   await page.click('#undo')
   assert.deepEqual(await draft(), before)
   await page.click('#homeBtn')
-  await page.click('#labPick [data-tool=workflow]')
-  await page.click('#labOpen')
+  await page.locator('#steps button').last().click()
+  await page.click('#toolGrid [data-go=workflow]')
   const upload = (template) =>
     page
       .locator('#wfFile')

@@ -76,13 +76,15 @@ export function waveform(canvas, buffer, offset = 0, end = buffer.duration * 24)
     ctx = canvas.getContext('2d')
   const data = buffer.getChannelData(0),
     step = (((end - offset) / w) * buffer.sampleRate) / 24
-  ctx.fillStyle = '#81ddc7'
-  for (let x = 0; x < w; x++) {
+  ctx.fillStyle = '#90d2b8'
+  const stepX = w > 160 ? 3 : 1
+  for (let x = 0; x < w; x += stepX) {
     const a = Math.floor((offset * buffer.sampleRate) / 24 + x * step),
-      b = Math.min(data.length, Math.ceil(a + step))
+      b = Math.min(data.length, Math.ceil(a + step * stepX))
     let peak = 0
-    for (let j = a; j < b; j += Math.max(1, Math.floor(step / 110))) peak = Math.max(peak, Math.abs(data[j]))
+    for (let j = a; j < b; j += Math.max(1, Math.floor((step * stepX) / 110)))
+      peak = Math.max(peak, Math.abs(data[j]))
     const v = Math.max(1, Math.round(Math.sqrt(peak) * h * 0.95))
-    ctx.fillRect(x, (h - v) / 2, 1, v)
+    ctx.fillRect(x, (h - v) / 2, Math.max(1, stepX - 1), v)
   }
 }

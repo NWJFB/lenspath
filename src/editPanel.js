@@ -34,12 +34,19 @@ export function panel() {
     '<div class="edSourceTools">' +
     button('Import', '导入素材', 'upload', true, 'edLight') +
     button('Shots', '当前分镜', 'stack-2') +
+    button('Sub', '导入字幕', 'text-caption') +
     '</div>' +
     '<div id="edShelf"></div><div class="edAux">' +
-    button('Sub', '导入字幕', 'text-caption') +
     button('Legacy', '样片剪辑', 'movie') +
     '</div></div>' +
-    '<div class="edMonitor"><div class="edHeader"><strong>预览</strong><span id="edCodec">24 FPS</span><span class="edFlex"></span>' +
+    '<div class="edMonitor"><div class="edHeader"><div class="edReview" role="group" aria-label="区间预览，不影响导出">' +
+    '<button id="edMarkIn" title="标记入点 (I)" aria-keyshortcuts="i"><kbd>I</kbd>入点</button>' +
+    '<button id="edMarkOut" title="标记出点 (O)" aria-keyshortcuts="o"><kbd>O</kbd>出点</button>' +
+    '<button id="edLoop" title="循环预览标记区间，未标记时循环选中片段">' +
+    ICONS.repeat +
+    '<span>循环预览</span></button>' +
+    button('ClearLoop', '清除预览标记', 'x', false) +
+    '</div><span class="edFlex" id="edCodec"></span>' +
     '<select id="edAspect" aria-label="成片画幅"><option>16:9</option><option>9:16</option><option>1:1</option></select>' +
     button('Still', '保存当前帧', 'camera', false) +
     '</div>' +
@@ -77,7 +84,7 @@ export function panel() {
     button('ShowProps', '属性', 'adjustments-horizontal', true, 'edCompact') +
     '</div></div>' +
     '<div id="edScroll"><div id="edBoard"><div class="edRule"><div class="edLabel">时间线</div><div id="edRuler"></div></div><div id="edTracks"></div><div id="edNeedle"></div></div></div>' +
-    '<div class="edStatus"><span id="edInfo" role="status"></span><span>空格 播放　S 分割　← → 逐帧　Shift + Delete 波纹删除</span></div>' +
+    '<div class="edStatus"><span id="edInfo" role="status"></span><span>I / O 入出点　空格 播放　S 分割　← → 逐帧　Shift + Delete 波纹删除</span></div>' +
     '</div><div id="edBusy" hidden role="status"><div><strong></strong><progress max="1"></progress>' +
     button('Cancel', '取消导出', 'x') +
     '</div></div>' +
@@ -164,7 +171,9 @@ export function inspector(c, a) {
         '</div>'
       : '') +
     (visual
-      ? '<h4>画面</h4><div class="edPair">' +
+      ? '<h4>' +
+        ICONS.video +
+        '画面</h4><div class="edPair">' +
         menu('适配', 'fit', c.fit, [
           ['cover', '填满'],
           ['contain', '完整'],
@@ -184,19 +193,23 @@ export function inspector(c, a) {
         range('opacity', '不透明度', c.opacity, 0, 1, 0.01, '%', 100)
       : '') +
     (a?.audio
-      ? '<h4>声音</h4>' +
+      ? '<h4>' +
+        ICONS['wave-sine'] +
+        '声音</h4>' +
         range('volume', '音量', c.volume, 0, 2, 0.01, '%', 100) +
         '<div class="edPair">' +
         (visual ? button('Separate', '分离音频', 'wave-sine') : '') +
         button('Silence', '剪除静音', 'scissors') +
         '</div>'
       : '') +
-    '<h4>过渡</h4><div class="edPair">' +
+    '<h4>' +
+    ICONS['arrows-horizontal'] +
+    '过渡</h4><div class="edPair">' +
     number('FadeIn', '淡入 · 帧', c.fadeIn, 0, c.frames, 1) +
     number('FadeOut', '淡出 · 帧', c.fadeOut, 0, c.frames, 1) +
     '</div>' +
     (a && a.type !== 'image'
-      ? '<h4>源片段</h4>' + button('ImportLLC', '导入 LosslessCut 选段', 'file-import')
+      ? '<h4>' + ICONS.movie + '源片段</h4>' + button('ImportLLC', '导入 LosslessCut 选段', 'file-import')
       : '')
   )
 }

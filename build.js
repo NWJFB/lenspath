@@ -86,8 +86,7 @@ async function media(file, type) {
   return './' + file
 }
 const gallery = {}
-gallery.optic = await media('optic-array.webp', 'image/webp')
-gallery.cut = await media('cover-cut.jpg', 'image/jpeg')
+gallery.kits = await media('cover-tools.webp', 'image/webp')
 for (const id of [
   'city',
   'villa',
@@ -95,8 +94,6 @@ for (const id of [
   'desert',
   'studio',
   'silver',
-  'motion',
-  'editor',
   'multi',
   'arc',
   'rain',
@@ -140,11 +137,11 @@ const style = (await Promise.all([
   read('node_modules/cropperjs/dist/cropper.min.css'),
   ...['style', 'studio', 'home', 'theater', 'finder', 'photomove', 'musiccut', 'shotwall', 'lab', 'editor', 'workspaceLook','panelsLook'].map((s) => read('src/' + s + '.css')),
 ])).join('\n')
-const hero = await media('cover-eclipse.webp', 'image/webp')
+const hero = await media('cover-crossing.webp', 'image/webp')
 const html = (await read('src/index.html'))
   .replace('<!--brand-->', () => 'data:image/svg+xml,' + encodeURIComponent(icons.aperture.replace('currentColor', '#fff').replace('><path','><rect width="40" height="40" rx="10" fill="#121318"/><path')))
   .replace('<!--hero-->', () => hero)
-  .replace('<!--preload-->', () => (web ? gallery.optic : ''))
+  .replace('<!--preload-->', () => (web ? hero : ''))
   .replace('<link rel="preload" as="image" href="" fetchpriority="high">', '')
   .replace('<!--style-->', () => '<style>' + style + '</style>')
   .replace(

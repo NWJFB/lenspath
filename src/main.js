@@ -169,6 +169,7 @@ function draw() {
 function pause() {
   if (!playing) return
   playing = false
+  resetOnion()
   cancelAnimationFrame(clock)
   icon('play', 'player-play')
   $('play').title = '播放 (空格)'
@@ -199,6 +200,7 @@ function play() {
   const end = total(project)
   const start = performance.now() - (time() >= end ? 0 : time() * 1000)
   playing = true
+  resetOnion()
   icon('play', 'player-pause')
   $('play').title = '暂停 (空格)'
   $('play').setAttribute('aria-label', $('play').title)
@@ -226,6 +228,38 @@ $('scrub').oninput = () => {
   pause()
   seek(Number($('scrub').value))
 }
+function resetOnion() {
+  $('onionLayer')?.remove()
+  $('onionTools').hidden = true
+  $('onion').setAttribute('aria-pressed', 'false')
+  $('onion').disabled = !index || playing || !stage
+}
+const mix = $('onionMix')
+mix.oninput = () => {
+  $('onionLayer').style.opacity = mix.value / 100
+  text('onionAmount', mix.value + '%')
+  position(mix)
+}
+bind('onion', () => {
+  if ($('onionLayer')) return resetOnion()
+  // Match the exported 24 fps cut, but keep the reference outside the WebGL canvas.
+  const t = total({ shots: project.shots.slice(0, index) }) - 1 / 24
+  const previous = locate(project.shots, t)
+  try {
+    const layer = stage.snapshot(project.shots[previous.index], previous.phase, project.aspect, t, 1280)
+    layer.id = 'onionLayer'
+    canvas.after(layer)
+    text('onionSource', '前镜 ' + two(index))
+    $('onionTools').hidden = false
+    $('onion').setAttribute('aria-pressed', 'true')
+    mix.oninput()
+  } catch {
+    resetOnion()
+    notify('暂时无法渲染上一镜')
+  } finally {
+    draw()
+  }
+})
 bind('safe', () => {
   $('safety').hidden = !$('safety').hidden
   $('safe').setAttribute('aria-pressed', String(!$('safety').hidden))
@@ -423,6 +457,7 @@ function inspector() {
   for (const b of lightButtons) b.setAttribute('aria-pressed', String(b.dataset.value === s.light))
 }
 function sync() {
+  resetOnion()
   inspector()
   text('index', two(index + 1))
   text('shotLabel', two(index + 1) + '  ' + current().name)
@@ -599,7 +634,7 @@ const drafts = [examples[0], lines[0]]
 bind('switchMode', () => {
   drafts[+dialogue] = $('brief').value
   dialogue = !dialogue
-  text('modeHint', dialogue ? '两人 · 每行一句' : '本地推理')
+  text('modeHint', dialogue ? '两人 · 每行一句' : '替换当前序列 · 可撤销')
   text('switchMode', dialogue ? '写运镜' : '写对白')
   $('generate').lastChild.textContent = dialogue ? '生成正反打' : '生成分镜'
   $('brief').value = drafts[+dialogue]
@@ -668,7 +703,7 @@ function help() {
   node(
     content,
     'p',
-    '拖动画面绕人物旋转，滚轮改变距离。点击镜头名称可修改标题。按空格播放，左右方向键切镜，G 切换三分线，F 放大。',
+    '拖动画面绕人物旋转，滚轮改变距离。按空格播放，左右方向键切镜，G 切换三分线，F 放大。暂停时按 O 叠加上一镜末帧，拖动滑块对齐构图。叠影不参与导出。',
   )
   node(
     content,
@@ -941,6 +976,7 @@ window.addEventListener('keydown', (e) => {
     delete: 'remove',
     f: 'expand',
     g: 'grid',
+    o: 'onion',
     s: 'safe',
     k: 'keyframe',
     '?': 'help',
@@ -960,6 +996,7 @@ canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault()
   pause()
   stage = null
+  resetOnion()
   text('loading', '图形上下文丢失，请先保存 JSON 再刷新页面。')
   $('loading').hidden = false
 })
@@ -1067,6 +1104,7 @@ requestAnimationFrame(() => {
   try {
     stage = makeStage(canvas)
     stage.setProject(project)
+    resetOnion()
     panel.update()
     draw()
     queuePreviews()

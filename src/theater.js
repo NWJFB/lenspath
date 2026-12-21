@@ -1,16 +1,16 @@
-import { openFinder } from './finder.js'
+import { openFinder, cropFor } from './finder.js'
 import { clamp, cameraAt, frameTime } from './model.js'
 import demo from './arc.json'
 const $ = (id) => document.getElementById(id)
 export const plates = [
-  { key: 'eclipse', name: '日蚀之境', desc: '红披风的旅人在漠北沙丘上眺望日食' },
+  { key: 'crossing', name: '极昼之门', desc: '探险者在冰川间遥望橙红色的光环' },
   { key: 'rain', name: '雨夜来信', desc: '霓虹灯下，一位撑伞的行人站在雨夜的街口' },
   { key: 'tide', name: '鲸与星海', desc: '巨鲸从星空中掠过，白裙旅人站在如镜的湖面' },
 ]
 export const heroBar = () => `
  <div class="lpSceneBar">
   <div class="lpSceneId"><button id="coverBack" aria-label="上一幕">${ICONS['chevron-left']}</button>
-   <span aria-live="polite"><small id="chapterCount">01 / 03</small><strong id="chapterTitle">日蚀之境</strong></span>
+   <span aria-live="polite"><small id="chapterCount">01 / 03</small><strong id="chapterTitle">极昼之门</strong></span>
    <button id="coverNext" aria-label="下一幕">${ICONS['chevron-right']}</button>
   </div>
   <div id="coverTabs" role="group" aria-label="选择概念分镜">
@@ -19,111 +19,9 @@ export const heroBar = () => `
   <div class="lpSceneOptions">
     <button id="findFrame" aria-label="打开取景器">${ICONS['focus-centered']} <span>取景试拍</span></button>
     <button id="lpAmbience" title="环境音" aria-label="环境音" aria-pressed="false">${ICONS['volume-off']}</button>
-    <button id="pauseSky" aria-label="暂停氛围动画">${ICONS['player-pause']}</button>
+    <button id="enterGate" aria-expanded="false" aria-controls="framings">${ICONS['aspect-ratio']}画幅</button>
   </div>
  </div>`
-// A separate perspective particle volume. The concept plates stay still.
-function atmosphere(el) {
-  const ctx = el.getContext('2d'),
-    reduce = matchMedia('(prefers-reduced-motion: reduce)')
-  let seed = 9773
-  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  const motes = Array.from({ length: 1000 }, () => ({
-    x: rand(),
-    y: rand(),
-    z: 0.24 + rand() * 1.85,
-    phase: rand() * 6.28,
-  }))
-  let active = false,
-    playing = !reduce.matches,
-    scene = 0,
-    frame = 0,
-    last = 0,
-    t = 0
-  const pause = $('pauseSky')
-  function paint() {
-    const w = el.width,
-      h = el.height,
-      rain = scene === 1,
-      tide = scene === 2
-    ctx.clearRect(0, 0, w, h)
-    ctx.globalCompositeOperation = 'lighter'
-    ctx.fillStyle = tide ? '#d3dfff' : '#ffb74f'
-    ctx.strokeStyle = '#adf1ff'
-    for (let i = 0; i < (rain ? 1000 : 480); i++) {
-      const m = motes[i],
-        size = 1 / m.z
-      const u = ((m.x + size * t * (rain ? 0.012 : tide ? 0.002 : 0.019)) % 1.06) - 0.03
-      const v = rain
-        ? ((m.y + t * 0.51 * size) % 1.16) - 0.09
-        : ((m.y + 999 - t * size * (tide ? 0.007 : 0.014)) % 1) + 0.013 * Math.sin(1.3 * t + m.phase)
-      const x = u * w,
-        y = v * h
-      if (rain) {
-        ctx.globalAlpha = 0.08 + 0.13 * Math.sin(m.phase) ** 2
-        ctx.lineWidth = Math.min(2, size * 0.53)
-        ctx.beginPath()
-        ctx.moveTo(x, y)
-        ctx.lineTo(x + 0.7 * size, y + size * h * 0.023)
-        ctx.stroke()
-      } else {
-        const weight = Math.max(0, 1 - Math.abs(v - (tide ? 0.54 : 0.75)) * (tide ? 1.9 : 3.8))
-        if (weight < 0.05) continue
-        const opacity = weight * (0.37 + 0.26 * Math.sin(m.phase + t * 1.6))
-        const r = size * (tide ? 0.7 : 0.55)
-        ctx.globalAlpha = opacity
-        ctx.beginPath()
-        ctx.arc(x, y, r, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.globalAlpha = opacity * 0.13
-        ctx.beginPath()
-        ctx.arc(x, y, r * 2.3, 0, Math.PI * 2)
-        ctx.fill()
-      }
-    }
-    ctx.globalAlpha = 1
-  }
-  function tick(now) {
-    if (now - last > 32) {
-      t += Math.min(68, now - last) * 0.001
-      last = now
-      paint()
-    }
-    frame = requestAnimationFrame(tick)
-  }
-  function update() {
-    cancelAnimationFrame(frame)
-    if (playing && active && !document.hidden && !document.querySelector('dialog[open]'))
-      frame = requestAnimationFrame(tick)
-    pause.innerHTML = ICONS[playing ? 'player-pause' : 'player-play']
-    pause.setAttribute('aria-label', playing ? '暂停氛围动画' : '播放氛围动画')
-  }
-  pause.onclick = () => {
-    playing = !playing
-    update()
-  }
-  reduce.onchange = () => {
-    playing = !reduce.matches
-    update()
-  }
-  new ResizeObserver(() => {
-    if (!el.offsetWidth) return
-    el.width = Math.min(2048, Math.round(el.offsetWidth * devicePixelRatio))
-    el.height = Math.round((el.width * el.offsetHeight) / el.offsetWidth)
-    paint()
-  }).observe(el)
-  return {
-    set(i) {
-      scene = i
-      paint()
-    },
-    visibility(v) {
-      active = v
-      update()
-    },
-    update,
-  }
-}
 // Ambient sound is synthesized on demand. No audio is started on page load.
 function sound() {
   let ctx,
@@ -201,7 +99,6 @@ function sound() {
 }
 export function setupTheater(pause) {
   const hero = $('lpHero'),
-    sky = atmosphere($('lpWeather')),
     ambience = sound(),
     back = $('heroLens')
   const photos = [back.querySelector('img')]
@@ -240,7 +137,7 @@ export function setupTheater(pause) {
     })
     $('chapterTitle').textContent = plates[i].name
     $('chapterCount').textContent = '0' + (i + 1) + ' / 03'
-    sky.set(i)
+    frame()
     ambience.scene(i)
   }
   $('coverBack').onclick = () => choose(at - 1)
@@ -263,7 +160,6 @@ export function setupTheater(pause) {
     touch = null
   }
   const sync = () => {
-    sky.visibility(visible)
     ambience.visibility(visible)
   }
   new IntersectionObserver(([e]) => {
@@ -271,11 +167,69 @@ export function setupTheater(pause) {
     sync()
   }).observe($('projection'))
   document.addEventListener('visibilitychange', sync)
+  const options = $('framings'),
+    trigger = $('enterGate'),
+    mask = $('heroMatte')
+  let aspect = '16:9'
+  // The preview and the finder share one source-space crop, even across rotation.
+  const framing = () => ({ aspect, lens: 24, x: at === 0 ? 0.725 : 0.5, y: 0.5 })
+  function frame() {
+    const { naturalWidth: w, naturalHeight: h } = photos[at]
+    if (options.hidden || !w || !back.clientWidth) return
+    const { left, top, width, height } = cropFor(w, h, framing())
+    const scale = Math.min((back.clientWidth - 24) / width, back.clientHeight / height)
+    const x = (back.clientWidth - width * scale) / 2
+    const y = (back.clientHeight - height * scale) / 2
+    // On tall screens fit the selected shot, letting the dimmed sides overflow.
+    back.style.setProperty('--plate-width', w * scale + 'px')
+    back.style.setProperty('--plate-height', h * scale + 'px')
+    back.style.setProperty('--plate-x', x - left * scale + 'px')
+    back.style.setProperty('--plate-y', y - top * scale + 'px')
+    Object.assign(mask.style, {
+      left: x + 'px',
+      top: y + 'px',
+      width: width * scale + 'px',
+      height: height * scale + 'px',
+    })
+  }
+  for (const b of options.querySelectorAll('[data-ratio]'))
+    b.onclick = () => {
+      aspect = b.dataset.ratio
+      for (const item of options.querySelectorAll('[data-ratio]'))
+        item.setAttribute('aria-pressed', item === b)
+      frame()
+    }
+  function show(open) {
+    hero.classList.toggle('framing', open)
+    options.hidden = !open
+    trigger.setAttribute('aria-expanded', open)
+    if (open) {
+      const button = options.querySelector('[data-ratio="' + aspect + '"]')
+      button.click()
+      button.focus({ preventScroll: true })
+      hero.scrollIntoView({ block: 'start' })
+    } else trigger.focus({ preventScroll: true })
+  }
+  trigger.onclick = () => show(options.hidden)
+  $('exitGate').onclick = () => show(false)
+  document.addEventListener('keydown', (e) => {
+    if (
+      e.key === 'Escape' &&
+      !options.hidden &&
+      !$('home').hidden &&
+      !document.querySelector('dialog[open]') &&
+      $('lpLinks').hidden
+    )
+      show(false)
+  })
+  new ResizeObserver(frame).observe(back)
+  for (const im of photos) im.addEventListener('load', frame)
   const view = () => {
     pause()
     openFinder(
       plates.map((p, i) => ({ ...p, src: photos[i].src })),
       at,
+      options.hidden ? undefined : framing(),
     )
   }
   $('findFrame').onclick = view

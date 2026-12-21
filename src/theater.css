@@ -1,6 +1,6 @@
 #tour {
-  padding: clamp(54px, 7.2vw, 115px) 0 clamp(65px, 8vw, 138px);
-  background: #08080a;
+  padding: 40px 0 0;
+  background: var(--bg);
   color: white;
 }
 .tourTitle,
@@ -13,19 +13,19 @@
   gap: 25px;
   align-items: flex-end;
   justify-content: space-between;
-  margin-bottom: 38px;
+  margin-bottom: 20px;
 }
 #home .tourTitle h2 {
-  font-size: clamp(38px, 4.1vw, 64px);
+  font-size: clamp(24px,2vw,36px);
 }
 #home .tourTitle p {
-  font-size: clamp(18px, 1.53vw, 26px);
+  font-size: 16px;
   color: #a1a1a6;
   margin: 15px 0 0;
 }
 #home #tryTakes {
-  color: #5bb0ff;
-  font-size: 18px;
+  color: var(--signal);
+  font-size: 15px;
   gap: 3px;
 }
 #home #tryTakes:hover {
@@ -34,7 +34,7 @@
 .tourFrame {
   position: relative;
   aspect-ratio: 16/9;
-  border-radius: 32px;
+  border-radius: 18px;
   overflow: hidden;
   background: #121214;
   max-width: min(1320px, 133svh);
@@ -149,7 +149,7 @@
     flex-direction: column;
   }
   #home .tourTitle h2 {
-    font-size: clamp(30px, 7vw, 42px);
+    font-size: 22px;
   }
   #home .tourTitle p,
   #home #tryTakes {

@@ -71,6 +71,17 @@ export function mountTimeline(root, { get, select, seek, run, put, stop, notice 
     for (const el of area.querySelectorAll('.edClip'))
       el.classList.toggle('chosen', el.dataset.id === selection)
   }
+  function reviewBand() {
+    const { review } = get()
+    ruler.querySelector('.edReviewBand')?.remove()
+    if (review.start != null || review.end != null) {
+      const band = make(ruler, 'div', 'edReviewBand')
+      const start = review.start ?? 0
+      band.style.left = start * px + 'px'
+      band.style.width = ((review.end ?? length) - start) * px + 'px'
+      band.classList.toggle('active', !!review.active)
+    }
+  }
   function draw() {
     const { clips, assets } = get()
     length = editLength(clips)
@@ -85,6 +96,7 @@ export function mountTimeline(root, { get, select, seek, run, put, stop, notice 
       const el = make(ruler, 'span', major ? 'major' : '', major ? frameTime(f / 24) : '')
       el.style.left = f * px + 'px'
     }
+    reviewBand()
     for (const container of Object.values(lanes)) container.replaceChildren()
     for (const c of clips) {
       const a = assets[c.asset],
@@ -314,5 +326,5 @@ export function mountTimeline(root, { get, select, seek, run, put, stop, notice 
     }
   })
   observer.observe(scroll)
-  return { draw, cursor, reset: () => zoomTo(0), destroy: () => observer.disconnect() }
+  return { draw, cursor, reviewBand, reset: () => zoomTo(0), destroy: () => observer.disconnect() }
 }

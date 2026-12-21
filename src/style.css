@@ -2,13 +2,14 @@
   box-sizing: border-box;
 }
 :root {
-  --bg: #101113;
-  --panel: #191a1e;
-  --stroke: #303137;
-  --mute: #a1a3ab;
-  --fg: #f1f2f5;
-  --lime: #58a6ff;
-  --soft: #222328;
+  --bg: #0c0e0f;
+  --panel: #15191a;
+  --stroke: #333839;
+  --mute: #a7afb0;
+  --fg: #f6f5f1;
+  --signal: #ff7445;
+  --lime: var(--signal);
+  --soft: #202427;
   --mono: 'SFMono-Regular', Consolas, monospace;
   color-scheme: dark;
 }

@@ -38,83 +38,138 @@ export function workspace(title, small, close) {
   return { dialog, body, foot, note }
 }
 export const toolsList = [
-  ['openEdit', '多轨剪辑', '视频 · 分割 · 混音 · 字幕 · MP4', 'scissors'],
-  ['openScript', '剧本工作室', '剧本 · 场次 · SRT', 'script'],
-  ['openRef', '自动拉片', '视频 · 首中尾 · EDL', 'movie'],
-  ['openLab', '视频转白模', '姿态 · 动作捕捉 · GLB', 'video'],
-  ['openTakes','一镜三拍','运镜对照 · 同步预览 · 九宫格','columns-3'],
-  ['openFinder','导演取景器','图片 · 焦距 · 裁切 · 分镜表','focus-centered'],
-  ['openMulti', '多机位', '四路导播 · 试剪', 'layout-grid'],
-  ['openFinish', '镜头实验室', '运镜预设 · 景深 · 调色', 'color-filter'],
-  ['openDraw', '分镜画板', '构图标注 · 箭头 · 绘图', 'brush'],
-  ['openNotes', '连续性手册', '造型 · 动作 · 提示词', 'book'],
-  ['openAnimatic', '样片剪辑台', '配乐 · 踩点 · 剪辑', 'wave-sine'],
-  ['openPhotoMove', '照片运镜', '起落幅 · 图片转视频 · 推拉', 'photo-edit'],
-  ['openMatch', '参考图配色', '取色 · 调色 · LUT · 色卡', 'palette'],
-  ['openMusicCut', '音乐卡点', '音频 · 波形 · 节拍 · BPM', 'volume'],
-  ['openShotWall', '分镜墙', '排序 · 拖拽 · 任务单', 'layout-cards'],
-  ['openWorkflow', 'ComfyUI 任务包', 'AI · 工作流 · 首尾帧 · 提示词', 'file-code'],
-  ['openShelf', '项目资料库', '本机备份 · 场景模板', 'folders'],
-  ['check', '连续性检查', '穿帮 · 轴线 · 走位', 'focus-centered'],
-  ['export', '导出分镜', '视频 · 工程包 · Blender', 'download'],
-  ['help', '操作指南', '快捷键 · 使用帮助', 'help-circle'],
+  ['openScript', '剧本工作室', '剧本 · 场次 · SRT', 'script', '筹备'],
+  ['openRef', '自动拉片', '视频 · 首中尾 · EDL', 'movie', '筹备'],
+  ['openShotWall', '分镜墙', '排序 · 拖拽 · 任务单', 'layout-cards', '筹备'],
+  ['openDraw', '分镜画板', '构图标注 · 箭头 · 绘图', 'brush', '筹备'],
+  ['openNotes', '连续性手册', '造型 · 动作 · 提示词', 'book', '筹备'],
+  ['openFinder', '导演取景器', '图片 · 焦距 · 裁切 · 分镜表', 'focus-centered', '拍摄'],
+  ['openLab', '视频转白模', '姿态 · 动作捕捉 · GLB', 'video', '拍摄'],
+  ['openTakes', '一镜三拍', '运镜对照 · 同步预览 · 九宫格', 'columns-3', '拍摄'],
+  ['openMulti', '多机位', '四路导播 · 试剪', 'layout-grid', '拍摄'],
+  ['openPhotoMove', '照片运镜', '起落幅 · 图片转视频 · 推拉', 'photo-edit', '拍摄'],
+  ['openEdit', '多轨剪辑', '视频 · 分割 · 混音 · 字幕 · MP4', 'scissors', '后期'],
+  ['openAnimatic', '样片剪辑台', '配乐 · 踩点 · 剪辑', 'wave-sine', '后期'],
+  ['openMusicCut', '音乐卡点', '音频 · 波形 · 节拍 · BPM', 'volume', '后期'],
+  ['openMatch', '参考图配色', '取色 · 调色 · LUT · 色卡', 'palette', '后期'],
+  ['openFinish', '镜头实验室', '运镜预设 · 景深 · 调色', 'color-filter', '后期'],
+  ['check', '连续性检查', '穿帮 · 轴线 · 走位', 'focus-centered', '交付'],
+  ['openWorkflow', 'ComfyUI 任务包', 'AI · 工作流 · 首尾帧 · 提示词', 'file-code', '交付'],
+  ['export', '导出分镜', '视频 · 工程包 · Blender', 'download', '交付'],
+  ['openShelf', '项目资料库', '本机备份 · 场景模板', 'folders', '交付'],
+  ['help', '操作指南', '快捷键 · 使用帮助', 'help-circle', '交付'],
 ]
 function palette(pause) {
   pause()
-  const d = document.createElement('dialog')
+  const d = node('dialog', document.body)
   d.id = 'lpSearch'
   d.setAttribute('aria-label', '全部工具')
-  document.body.append(d)
   const top = node('div', d, undefined, 'lpTop')
+  node('i', top).innerHTML = ICONS.search
   const input = node('input', top)
-  input.placeholder = '查找工具、快捷操作…'
+  input.type = 'search'
+  input.placeholder = '搜索工具、操作或文件格式'
   input.setAttribute('aria-label', '查找工具')
-  button(top, 'Esc', () => d.close())
-  const list = node('div', d)
-  let focus = 0
-  function mark() {
-    for (const [i, b] of [...list.querySelectorAll('button')].entries())
-      b.setAttribute('aria-pressed', String(i === focus))
-    list.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' })
+  input.setAttribute('aria-controls', 'lpResults')
+  const touch = matchMedia('(pointer: coarse)').matches
+  const close = button(top, touch ? '关闭' : 'Esc', () => d.close())
+  close.setAttribute('aria-label', '关闭工具搜索')
+  // Let touch users browse before bringing up the software keyboard.
+  close.autofocus = touch
+  const catalog = node('section', d, undefined, 'lpCatalog')
+  const filters = node('div', catalog, undefined, 'lpStages')
+  filters.setAttribute('role', 'group')
+  filters.setAttribute('aria-label', '按制作阶段筛选')
+  const list = node('div', catalog)
+  list.id = 'lpResults'
+  const foot = node('footer', d)
+  const count = node('output', foot)
+  node('span', foot, '↑ ↓  选择　↵  打开')
+  let stage = '全部'
+  for (const name of ['全部', ...new Set(toolsList.map((item) => item[4]))]) {
+    const tab = button(filters, name, () => {
+      stage = name
+      render()
+      if (!touch) input.focus()
+    })
+    tab.dataset.stage = name
+    node('small', tab)
+  }
+
+  let active
+  function mark(b, scroll = false) {
+    active?.removeAttribute('aria-current')
+    active = b
+    active?.setAttribute('aria-current', 'true')
+    if (scroll) active?.scrollIntoView({ block: 'nearest' })
   }
   function render() {
-    const items = toolsList.filter((a) =>
-      a.join(' ').toLowerCase().includes(input.value.toLowerCase().trim()),
-    )
+    const terms = input.value.trim().toLowerCase().split(/\s+/)
+    const matches = toolsList.filter(([id, title, sub, , group]) => {
+      const text = [title, sub, group, id].join(' ').toLowerCase()
+      return terms.every((term) => text.includes(term))
+    })
+    for (const tab of filters.children) {
+      const group = tab.dataset.stage
+      tab.setAttribute('aria-pressed', String(group === stage))
+      tab.lastChild.textContent = matches.filter((t) => group === '全部' || t[4] === group).length
+    }
+    const items = matches.filter((item) => stage === '全部' || item[4] === stage)
+    count.textContent = items.length + ' 项工具'
     list.replaceChildren()
-    for (const [id, title, sub, icon] of items) {
+    let prev
+    for (const [id, title, sub, icon, group] of items) {
+      if (prev !== group) node('h3', list, group)
+      prev = group
       const b = button(list, '', () => {
         d.close()
         $(id).click()
       })
       node('i', b).innerHTML = ICONS[icon]
       node('strong', b, title)
-      node('span', b, sub)
+      node('small', b, sub)
       b.disabled = $(id).disabled
+      b.onfocus = () => mark(b)
+      b.onpointermove = (e) => {
+        if (!b.disabled && e.pointerType === 'mouse' && active !== b) mark(b)
+      }
     }
-    if (!items.length) node('p', list, '没有找到这个工具，试试“配乐”或“动作”。')
-    focus = 0
-    mark()
+    if (!items.length) {
+      node('p', list, matches.length ? '其他阶段有匹配的工具。' : '没有找到工具，试试“配乐”或“动作”。')
+      button(
+        list,
+        '查看全部工具',
+        () => {
+          stage = '全部'
+          input.value = ''
+          render()
+          if (!touch) input.focus()
+        },
+        'lpReset',
+      )
+    }
+    list.scrollTop = 0
+    mark(list.querySelector('button:enabled'))
   }
   input.oninput = render
-  input.onkeydown = (e) => {
+  d.onkeydown = (e) => {
     if (e.isComposing) return
-    const count = list.querySelectorAll('button').length
-    if (!count) return
     if (['ArrowUp', 'ArrowDown'].includes(e.key)) {
       e.preventDefault()
-      focus = (focus + (e.key === 'ArrowUp' ? -1 : 1) + count) % count
-      mark()
-    }
-    if (e.key === 'Enter') {
+      const rows = [...list.querySelectorAll('button:enabled')]
+      if (!rows.length) return
+      const next = rows[(rows.indexOf(active) + (e.key === 'ArrowUp' ? -1 : 1) + rows.length) % rows.length]
+      if (e.target !== input) next?.focus()
+      mark(next, true)
+    } else if (e.target === input && e.key === 'Enter') {
       e.preventDefault()
-      list.querySelector('[aria-pressed=true]')?.click()
+      active?.click()
     }
   }
   d.onclose = () => d.remove()
   d.showModal()
   render()
-  input.focus()
+  if (!touch) input.focus()
 }
 function histogram(c, pic) {
   const pixels = document.createElement('canvas')
@@ -145,7 +200,6 @@ function finish({ get, pause, close, apply, notify }) {
     at = phase,
     mode = 'look',
     split = false,
-    cut = 0.5,
     playing = false,
     raf,
     rig = ''
@@ -170,16 +224,40 @@ function finish({ get, pause, close, apply, notify }) {
   const ab = button(row, '对比原片', () => {
     split = !split
     ab.setAttribute('aria-pressed', split)
+    frame.toggleAttribute('data-compare', split)
     divider.hidden = !split
     draw()
   })
+  ab.setAttribute('aria-pressed', 'false')
   ab.id = 'lookCompare'
   const divider = node('input', row)
   Object.assign(divider, { type: 'range', min: 0, max: 100, value: 50, hidden: true })
   divider.setAttribute('aria-label', '对比分界')
-  divider.oninput = () => {
-    cut = +divider.value / 100
-    draw()
+  // Moving the wipe only recomposites the two renders, even on touch screens.
+  let graded, original
+  function wipe() {
+    const ctx = preview.getContext('2d')
+    ctx.drawImage(graded, 0, 0)
+    if (!original) return
+    const w = Math.round((graded.width * divider.value) / 100)
+    if (w) ctx.drawImage(original, 0, 0, w, graded.height, 0, 0, w, graded.height)
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(w, 0, 2, graded.height)
+  }
+  divider.oninput = wipe
+  preview.onpointerdown = (e) => {
+    if (!split || !e.isPrimary || e.button !== 0) return
+    preview.setPointerCapture(e.pointerId)
+    drag(e)
+  }
+  preview.onpointermove = (e) => {
+    if (split && preview.hasPointerCapture(e.pointerId)) drag(e)
+  }
+  function drag(e) {
+    const rect = preview.getBoundingClientRect()
+    const width = Math.min(rect.width, (rect.height * preview.width) / preview.height)
+    divider.value = 50 + ((e.clientX - rect.left - rect.width / 2) / width) * 100
+    wipe()
   }
   const metrics = node('span', row, '', 'lpSecondary')
   node('span', row, undefined, 'grow')
@@ -202,24 +280,18 @@ function finish({ get, pause, close, apply, notify }) {
     if (!dialog.open) return
     shot.grade = readGrade(g)
     const t = start + at * shot.duration
-    const img = stage.snapshot(shot, at, p.aspect, t, playing ? 760 : 1180)
-    if (preview.width !== img.width || preview.height !== img.height) {
-      preview.width = img.width
-      preview.height = img.height
+    const size = playing ? 760 : 1180
+    graded = stage.snapshot(shot, at, p.aspect, t, size)
+    original = split ? stage.snapshot({ ...shot, grade: undefined }, at, p.aspect, t, size) : null
+    if (preview.width !== graded.width || preview.height !== graded.height) {
+      preview.width = graded.width
+      preview.height = graded.height
     }
-    const ctx = preview.getContext('2d')
-    ctx.drawImage(img, 0, 0)
-    if (split) {
-      const original = stage.snapshot({ ...shot, grade: undefined }, at, p.aspect, t, playing ? 760 : 1180)
-      const w = Math.round(img.width * cut)
-      if (w > 0) ctx.drawImage(original, 0, 0, w, img.height, 0, 0, w, img.height)
-      ctx.fillStyle = '#fff'
-      ctx.fillRect(w, 0, 2, img.height)
-    }
+    wipe()
     tc.textContent = frameTime(at * shot.duration)
     pos.value = Math.round(at * pos.max)
     metrics.textContent = lookName(g) + ' · ' + Math.round(cameraAt(shot, at).lens) + ' mm'
-    if (!playing) histogram(hist, img)
+    if (!playing) histogram(hist, graded)
   }
   function stop() {
     cancelAnimationFrame(raf)
@@ -469,17 +541,23 @@ async function shelf({ get, pause, close, apply }) {
   })
   dialog.id = 'lpShelf'
   body.classList.add('lpLibrary')
-  const heading = node('div', body, undefined, 'lpLine')
-  node('h3', heading, '保存一个版本')
+  const history = node('div', body, undefined, 'lpHistory')
+  const saved = node('h3', history, '本机版本')
+  const heading = node('div', history, undefined, 'lpLine')
   const name = node('input', heading)
   Object.assign(name, { id: 'versionName', value: project.title, maxLength: 40 })
   name.setAttribute('aria-label', '版本名称')
+  name.placeholder = '输入版本名称'
+  name.onkeydown = (e) => {
+    if (e.key === 'Enter' && !e.isComposing) create.click()
+  }
   const create = button(heading, '保存版本', () => run(write), 'primary')
   create.id = 'versionSave'
   create.disabled = true
-  const versions = node('div', body, undefined, 'lpVersions')
-  node('h3', body, '从片场开始')
-  const strip = node('div', body, undefined, 'lpSetList')
+  const versions = node('div', history, undefined, 'lpVersions')
+  const sets = node('div', body, undefined, 'lpSets')
+  node('h3', sets, '从片场新建')
+  const strip = node('div', sets, undefined, 'lpSetList')
   for (const [key, label] of Object.entries(venues)) {
     const b = button(strip, label, () => {
       apply(sampleProject(key), 0)
@@ -542,8 +620,14 @@ async function shelf({ get, pause, close, apply }) {
   }
   async function list() {
     const rows = await transaction(db, 'readonly', (v) => v.getAll())
+    saved.textContent = '本机版本 · ' + rows.length
     versions.replaceChildren()
-    if (!rows.length) node('p', versions, '还没有版本。试剪前先留一份，随时可以切换回来。', 'lpSecondary')
+    if (!rows.length) {
+      const empty = node('div', versions, undefined, 'lpEmpty')
+      node('i', empty).innerHTML = ICONS.folders
+      node('strong', empty, '还没有保存的版本')
+      node('p', empty, '试剪前先保存一份，随时可以回来。', 'lpSecondary')
+    }
     for (const r of rows.sort((a, b) => b.created - a.created)) {
       const line = node('div', versions, undefined, 'lpVersion')
       if (r.pic?.startsWith('data:image/jpeg;base64,')) node('img', line).src = r.pic

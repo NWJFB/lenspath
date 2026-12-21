@@ -293,18 +293,18 @@ function gallery(canvas) {
 }
 
 const css = `
-#home .optic {color:#1d1d1f;background:white;padding:clamp(40px,6vw,88px) 0;line-height:1.35;color-scheme:light}
-#home .optic .opContent{width:min(89%,1240px);margin:auto}
+#home .optic {color:var(--fg);background:var(--bg);padding:clamp(40px,6vw,88px) 0;line-height:1.35}
+#home .optic .opContent{width:var(--page);margin:auto}
 #home .optic .opHeader{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:30px}
-#home .optic h2{font-size:clamp(32px,4vw,58px);font-weight:640;line-height:1.15;letter-spacing:-.037em;margin:0}
-#home .optic .opInfo{color:#67676c;margin:14px 0 0;font-size:clamp(15px,1.4vw,19px)}
-#home .optic .opView{position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:30px;background:linear-gradient(180deg,#e8edf1,#f5f5f7)}
+#home .optic h2{font-size:clamp(24px,2vw,36px);font-weight:640;line-height:1.15;letter-spacing:-.037em;margin:0}
+#home .optic .opInfo{color:var(--mute);margin:14px 0 0;font-size:16px}
+#home .optic .opView{position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:15px;background:linear-gradient(180deg,#e8edf1,#f5f5f7)}
 #home .optic canvas{display:block;width:100%;height:100%}
-#home .optic .opGlass{display:inline-flex;align-items:center;padding:5px;flex:none;border-radius:32px;background:#f2f2f5}
+#home .optic .opGlass{display:inline-flex;align-items:center;padding:5px;flex:none;border-radius:32px;background:var(--soft)}
 #home .optic .opGlass button{min-height:38px;border-radius:32px;font-size:15px;font-weight:540;padding:0 20px;letter-spacing:-.01em;white-space:nowrap}
-#home .optic .opGlass button:hover{background:#e2e2e6}
+#home .optic .opGlass button:hover{background:#383a40}
 #home .optic button[aria-pressed=true],#home .optic .opGlass button[aria-pressed=true]:hover{background:white;color:#19191b;box-shadow:0 2px 8px #0001}
-#home .optic .opMeta{position:absolute;left:34px;top:30px;display:grid;gap:2px;font-size:16px;font-variant-numeric:tabular-nums}
+#home .optic .opMeta{position:absolute;color:#191a1b;left:34px;top:30px;display:grid;gap:2px;font-size:16px;font-variant-numeric:tabular-nums}
 #home .optic .opMeta b{font-size:34px;font-weight:580;letter-spacing:-.04em}
 #home .optic .opMeta span{color:#47474b}
 #home .optic .opMeta{text-shadow:0 0 12px #fff9}
@@ -314,10 +314,10 @@ const css = `
  #home .optic .opView{width:100%}
 }
 #home .optic .opActions{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:14px}
-#home .optic .opActions button[aria-pressed=true],#home .optic .opActions button[aria-pressed=true]:hover{background:#1d1d1f;color:white}
+#home .optic .opActions button[aria-pressed=true],#home .optic .opActions button[aria-pressed=true]:hover{background:var(--signal);color:#121415}
 #home .optic .opActions .opGlass button{min-width:61px;font-variant-numeric:tabular-nums;font-size:16px}
-#home .optic [data-use]{font-size:16px;padding:0 22px;min-height:44px;background:#0071e3;color:white;border-radius:30px}
-#home .optic [data-use]:hover{background:#0077ed}
+#home .optic [data-use]{font-size:16px;padding:0 22px;min-height:44px;background:var(--signal);color:#121415;border-radius:15px}
+#home .optic [data-use]:hover{background:#ff956b}
 #home .optic .opFallback{position:absolute;inset:45% 10% auto;text-align:center;color:#4d4d51}
 @media(max-width:850px){
  #home .optic .opContent{width:92%}
@@ -327,7 +327,7 @@ const css = `
  #home .optic .opMeta{top:20px;left:22px;font-size:13px;gap:0}
  #home .optic .opMeta b{font-size:24px}
  #home .optic .opView{border-radius:19px;aspect-ratio:4/3}
- #home .optic h2{font-size:clamp(26px,6vw,38px)}
+ #home .optic h2{font-size:22px}
  #home .optic .opHeader{margin-bottom:18px}
 }
 @media(max-width:530px){

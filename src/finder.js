@@ -61,7 +61,7 @@ const jpg = (c) =>
   new Promise((resolve, reject) =>
     c.toBlob((blob) => (blob ? resolve(blob) : reject(Error('图像编码失败'))), 'image/jpeg', 0.945),
   )
-export function openFinder(plates, start) {
+export function openFinder(plates, start, initial) {
   if (document.getElementById('vfPanel')) return
   const d = document.createElement('dialog')
   d.id = 'vfPanel'
@@ -124,7 +124,7 @@ export function openFinder(plates, start) {
       ctx.stroke()
     }
   }
-  async function select(item) {
+  async function select(item, framing) {
     const v = ++rev,
       next = new Image()
     next.src = item.src
@@ -137,7 +137,7 @@ export function openFinder(plates, start) {
     if (v !== rev || !d.open) return
     src = item
     im = next
-    state = { ...reset(), aspect: state.aspect }
+    state = { ...reset(), aspect: state.aspect, ...framing }
     render()
     for (const b of $('Sources').children) b.setAttribute('aria-pressed', b.title === src.name)
     msg(item.name + ' · 拖动画面或用方向键构图')
@@ -315,5 +315,5 @@ export function openFinder(plates, start) {
   d.showModal()
   sources()
   strip()
-  select(plates[start])
+  select(plates[start], initial)
 }

@@ -17,7 +17,7 @@
   overflow: auto;
 }
 .pmView {
-  background: #121214;
+  background: var(--bg);
 }
 .pmRow {
   display: flex;
@@ -31,7 +31,7 @@
 }
 #pmDialog .pmRow select {
   width: auto;
-  background: #2c2c30;
+  background: var(--soft);
   font-size: 13px;
   padding: 6px 10px;
   border-radius: 8px;
@@ -43,7 +43,7 @@
 #pmPixels,
 #pmZoom {
   font: 12px var(--mono);
-  color: #c6c7cc;
+  color: var(--mute);
 }
 #pmStage {
   flex: 1;
@@ -70,7 +70,7 @@
   display: block;
 }
 #pmSourceBox:focus-visible {
-  outline: 2px solid #69b0ff;
+  outline: 2px solid var(--lp-focus);
   outline-offset: -2px;
 }
 #pmSourceBox .cropper-modal {
@@ -98,13 +98,13 @@
   color: #000;
 }
 #pmPlay:hover:not(:disabled) {
-  background: #d8e9ff;
+  background: var(--lp-hover);
   color: #000;
 }
 #pmDialog input[type='range'] {
   flex: none;
   max-width: 100%;
-  accent-color: #66aaff;
+  accent-color: var(--lp-action);
 }
 #pmDialog #pmScrub {
   flex: 1;
@@ -164,7 +164,7 @@
 }
 .pmControls summary {
   cursor: pointer;
-  color: #92c7ff;
+  color: var(--lp-focus);
 }
 #pmPrompt {
   margin-bottom: 8px;

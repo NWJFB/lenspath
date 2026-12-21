@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0
+
+- Replaced the scroll-driven opening, decorative particles and two-step tool previews with a film workspace, stage filters and direct launch cards. The framing preview shares its crop with the finder. Existing section links and venue autoplay still work.
+- Redesigned the 3D workspace, Cut, search, project library and tool windows for desktop and touch. Filter commands by production stage and keywords. Drag the grade comparison directly on the preview.
+- Compare a paused shot with the last frame of the previous shot using O. This reference overlay stays out of exports and clears on playback or shot change.
+- Review a clip or marked I/O range in a loop, including audio. The review range resets on edits and leaves the full export intact. Project formats and dependencies are unchanged.
+
 ## 0.9.0
 
 - Added a phone home screen with four shortcuts, a landscape layout and controls that respect screen insets. The page retains the current section on rotation.

@@ -105,7 +105,9 @@ export function setupEdit(api) {
     paintPending,
     painting = false
   const current = () => clips.find((c) => c.id === selection)
-  const view = () => ({ clips, assets, selection, frame })
+  // Preview marks are local to the current cut, never part of project or undo data.
+  let review = {}
+  const view = () => ({ clips, assets, selection, frame, review })
   const snapshot = () => ({ clips, selection, frame, aspect })
   const project = () => ({ title: safe($('Title').value), assets, clips, aspect })
   const timeline = mountTimeline(root, { get: view, select, seek, run, put, stop, notice })
@@ -165,10 +167,54 @@ export function setupEdit(api) {
     timeline.cursor()
     paint()
   }
+  function reviewTools() {
+    const { start, end, active } = review
+    $('MarkIn').disabled = $('MarkOut').disabled = $('Loop').disabled = !total()
+    $('ClearLoop').disabled = start == null && end == null
+    $('MarkIn').setAttribute('aria-pressed', start != null)
+    $('MarkOut').setAttribute('aria-pressed', end != null)
+    $('Loop').setAttribute('aria-pressed', !!active)
+    $('Codec').textContent =
+      start == null && end == null
+        ? '24 FPS'
+        : frameTime((start ?? 0) / 24) + ' – ' + frameTime((end ?? total()) / 24)
+  }
+  function mark(start, end, active = false) {
+    if (!total()) return
+    if ((start ?? 0) >= (end ?? total())) return notice('出点需晚于入点。请移动播放头，或清除已有标记。')
+    if (active) seek(start)
+    else stop()
+    review = { start, end, active }
+    reviewTools()
+    timeline.reviewBand()
+    notice(
+      $('ClearLoop').disabled
+        ? '已清除预览标记。'
+        : '仅预览 · ' + $('Codec').textContent + ' · 导出完整时间线',
+    )
+    if (active) {
+      timeline.cursor(true)
+      play()
+    }
+  }
+  on('MarkIn', () => mark(frame, review.end))
+  on('MarkOut', () => mark(review.start, frame))
+  on('ClearLoop', () => mark())
+  on('Loop', () => {
+    const { start, end, active } = review
+    const selected = start == null && end == null ? current() : null
+    mark(
+      start ?? selected?.start ?? 0,
+      end ?? (selected ? selected.start + selected.frames : total()),
+      !active,
+    )
+  })
   async function play() {
     if (playing) return stop()
     if (!total()) return
-    if (frame >= total()) frame = 0
+    const { start, end, active } = review
+    if (active && (frame < start || frame >= end)) seek(start)
+    else if (frame >= total()) frame = 0
     const token = ++epoch
     playing = true
     $('Play').innerHTML = ICONS['player-pause']
@@ -180,16 +226,23 @@ export function setupEdit(api) {
       if (token !== epoch) return
       const buffer = muted ? null : await mixEdit(clips, assets)
       if (token !== epoch) return
-      const origin = context.currentTime - frame / 24
+      const origin = context.currentTime,
+        first = frame
       if (buffer) {
         sound = context.createBufferSource()
         sound.buffer = buffer
         sound.connect(context.destination)
-        sound.start(0, frame / 24)
+        if (active) {
+          sound.loop = true
+          sound.loopStart = start / 24
+          sound.loopEnd = end / 24
+        }
+        sound.start(origin, first / 24)
       }
       const tick = () => {
         if (token !== epoch) return
-        const next = Math.floor((context.currentTime - origin) * 24)
+        const at = first + Math.floor((context.currentTime - origin) * 24)
+        const next = active ? start + ((at - start) % (end - start)) : at
         if (next >= total()) {
           seek(total())
           return
@@ -241,7 +294,9 @@ export function setupEdit(api) {
     props()
     timeline.cursor()
   }
-  function refresh() {
+  function refresh(resetReview = false) {
+    if (resetReview) review = {}
+    reviewTools()
     frame = clamp(frame, 0, total())
     $('Aspect').value = aspect
     $('Undo').disabled = !undo.length
@@ -264,7 +319,7 @@ export function setupEdit(api) {
     aspect = ratio
     demo = false
     dirty = true
-    refresh()
+    refresh(true)
     notice(clips.length + ' 个片段 · ' + frameTime(total() / 24) + ' · 已暂存于此页面')
   }
   function history(from, to) {
@@ -273,7 +328,7 @@ export function setupEdit(api) {
     to.push(snapshot())
     ;({ clips, selection, frame, aspect } = from.pop())
     dirty = true
-    refresh()
+    refresh(true)
     notice(from === undo ? '已撤销' : '已重做')
   }
   function run(op) {
@@ -385,6 +440,8 @@ export function setupEdit(api) {
       el = $('Inspector')
     const prev = el.scrollTop
     const same = el.dataset.clip === selection
+    for (const card of $('Shelf').children)
+      card.classList.toggle('inUse', !!c?.asset && card.dataset.asset === c.asset)
     el.dataset.clip = selection
     el.innerHTML = inspector(c, a)
     $('Kind').textContent = c ? rows.find((row) => row[0] === c.track).join(' · ') : ''
@@ -448,6 +505,7 @@ export function setupEdit(api) {
     for (const a of list) {
       const card = document.createElement('div')
       card.className = 'edAsset'
+      card.dataset.asset = a.id
       card.draggable = true
       card.ondragstart = (e) => e.dataTransfer.setData('application/x-lenspath', a.id)
       card.innerHTML =
@@ -460,6 +518,7 @@ export function setupEdit(api) {
       else waveform(card.querySelector('canvas'), a.audio)
       const main = card.querySelector('button')
       main.title = '追加到' + (a.type === 'audio' ? '配乐' : '主画面') + ' · ' + a.name
+      main.setAttribute('aria-label', main.title)
       main.onclick = () => put(a.id)
       card.querySelector('small').textContent = a.type === 'image' ? '图片' : frameTime(a.frames / 24)
       const name = card.querySelector('span')
@@ -490,7 +549,7 @@ export function setupEdit(api) {
     selection = list.find((c) => c.track === 'V1')?.id || list[0]?.id || ''
     drawer('')
     shelf()
-    refresh()
+    refresh(true)
     timeline.reset()
     const tip = compact.matches
       ? '导入将替换示例。双指缩放时间线，拖动标尺预览。'
@@ -881,6 +940,8 @@ export function setupEdit(api) {
     else if (key === ' ' && !e.defaultPrevented) play()
     else if (key === 'arrowleft') $('Back').click()
     else if (key === 'arrowright') $('Forward').click()
+    else if (key === 'i') $('MarkIn').click()
+    else if (key === 'o') $('MarkOut').click()
     else if (key === 's') split()
     else if (key === 'delete' || key === 'backspace') remove(e.shiftKey)
     else return

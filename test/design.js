@@ -27,9 +27,6 @@ try {
   ]) {
     await page.setViewportSize({ width, height })
     await page.evaluate(() => scrollTo(0, 0))
-    await page.waitForFunction(
-      () => document.getElementById('lpHero').style.getPropertyValue('--open') === '0',
-    )
     assert.ok(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       'overflow ' + width,
@@ -39,39 +36,40 @@ try {
     assert.ok(await page.locator('#lpLinks').isVisible())
     await page.keyboard.press('Escape')
     assert.ok(await page.locator('#lpLinks').isHidden())
-    if (![1440, 390].includes(width)) continue
-    await page.evaluate(() => scrollTo(0, document.querySelector('#opening').clientHeight * 0.36))
-    await page.waitForFunction(() => {
-      const f = +document.querySelector('#lpHero').style.getPropertyValue('--open')
-      return f > 0.1 && f < 0.6 && document.querySelector('.lensIntro').inert
-    })
-    assert.match(await page.locator('#irisGate').evaluate((el) => el.style.clipPath), /^ellipse/)
-    await page.evaluate(() => scrollTo(0, 0))
-    await page.waitForFunction(() => !document.querySelector('.lensIntro').inert)
-    await page.locator('#enterGate').click()
-    await page.waitForFunction(
-      () =>
-        Math.abs(
-          document.querySelector('#projection').getBoundingClientRect().top -
-            document.querySelector('.lpNav').offsetHeight,
-        ) < 2 && document.querySelector('#irisGate').style.clipPath === 'none',
-    )
-    await page.locator('#lpTop').click()
+
+    await page.click('#enterGate')
+    for (const key of ['16:9', '1:1', '2.39:1', '9:16']) {
+      await page.click('#framings [data-ratio="' + key + '"]')
+      const rect = await page.locator('#heroMatte').boundingBox()
+      if (width === 390 && key === '9:16') assert.ok(rect.width > 280)
+      const [w, h] = key.split(':').map(Number)
+      assert.ok(Math.abs(rect.width / rect.height - w / h) < 0.01, key)
+      assert.ok(rect.x >= -1 && rect.x + rect.width <= width + 1)
+    }
+    if ([1440, 390].includes(width)) {
+      await page.click('#findFrame')
+      await page.waitForFunction(() => document.querySelector('#vfPreview').height === 1920)
+      assert.equal(await page.textContent('#vfRatio [aria-pressed=true]'), '9:16')
+      await page.click('#vfClose')
+    }
+    await page.keyboard.press('Escape')
+    assert.ok(await page.isHidden('#framings'))
+    await page.click('#lpTop')
   }
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.waitForFunction(
-    () =>
-      getComputedStyle(document.querySelector('#opening')).position === 'relative' &&
-      getComputedStyle(document.querySelector('#irisGate')).clipPath === 'none',
-  )
-  await page.locator('.benchToggle[data-show="4"]').click()
-  assert.ok(await page.locator('#benchPicture').isVisible())
-  await page.keyboard.press('ArrowDown')
-  assert.ok(await page.locator('#lpWipe').isVisible())
-  assert.ok(await page.locator('#benchPicture').isHidden())
+  const expected = ['screenplay', 'shotwall', 'photomove', 'match']
+  for (const [i, id] of expected.entries()) {
+    await page.locator('#steps button').nth(i).click()
+    assert.equal(await page.locator('#toolGrid button').count(), 4)
+    assert.ok(await page.isVisible('#toolGrid [data-go=' + id + ']'))
+    if (i)
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('#toolGrid img')].every((im) => im.naturalWidth),
+      )
+  }
   assert.deepEqual(errors, [])
   console.log(
-    'Design OK: six viewports, menus, reversible iris, navigation, reduced motion and keyboard previews',
+    'Design OK: six viewports, menus, aspect ratios, finder handoff, stage filters and reduced motion',
   )
 } finally {
   await browser.close()
